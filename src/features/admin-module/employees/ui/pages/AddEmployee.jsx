@@ -8,12 +8,14 @@ import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsFo
 import FormActions from "../components/addEmployee/FormActions";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
 import useDepartments from "../../hooks/useDepartments";
+import EmployeePageSkeleton from "../components/skeleton/EmployeePageSkeleton";
 
 const AddEmployee = () => {
   const navigation = useNavigate();
 
   const { mutate, postPending } = useCreateEmployee();
-  const { getDepartmentsData } = useDepartments();
+  const { getDepartmentsData, departmentsPending } = useDepartments();
+
   const {
     register,
     handleSubmit,
@@ -35,6 +37,7 @@ const AddEmployee = () => {
       onSuccess: () => {
         reset();
         toast.success("Employee created successfully!");
+        navigation("/home/employee");
       },
 
       onError: () => {
@@ -42,8 +45,8 @@ const AddEmployee = () => {
       },
     });
   };
- 
 
+  if (departmentsPending) return <EmployeePageSkeleton />;
   return (
     <div className="w-full space-y-6">
       <AddEmployeeHeader />

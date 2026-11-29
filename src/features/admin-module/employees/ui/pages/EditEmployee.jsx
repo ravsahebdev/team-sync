@@ -13,13 +13,14 @@ import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsFo
 import FormActions from "../components/addEmployee/FormActions";
 
 import useDepartments from "../../hooks/useDepartments";
+import EmployeePageSkeleton from "../components/skeleton/EmployeePageSkeleton";
 
 const EditEmployee = () => {
   const { empId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { getDepartmentsData } = useDepartments();
+  const { getDepartmentsData, departmentsPending } = useDepartments();
 
   const {
     register,
@@ -50,7 +51,7 @@ const EditEmployee = () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       queryClient.invalidateQueries({ queryKey: ["employee", empId] });
       queryClient.invalidateQueries({ queryKey: ["total-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["active-employees"] }); 
+      queryClient.invalidateQueries({ queryKey: ["active-employees"] });
 
       toast.success("Employee updated successfully!");
       navigate("/home/employee");
@@ -78,9 +79,7 @@ const EditEmployee = () => {
     });
   };
 
-  if (isPending) {
-    return <p className="p-5">Loading employee...</p>;
-  }
+  if (isPending || departmentsPending) return <EmployeePageSkeleton />;
 
   if (error) {
     return <p className="p-5">Failed to load employee.</p>;

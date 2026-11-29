@@ -2,7 +2,7 @@ const AddEmployeeHeader = ({ isEdit = false }) => {
   return (
     <div className="mb-6">
       {/* Heading */}
-      <h1 className="mt-5 text-[2.1rem] font-semibold text-(--text-primary)">
+      <h1 className="text-[2.1rem] font-semibold text-(--text-primary)">
         {isEdit ? "Update Employee" : "Add Employee"}
       </h1>
 

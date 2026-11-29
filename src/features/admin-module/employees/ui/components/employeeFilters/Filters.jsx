@@ -29,16 +29,27 @@ const Filters = ({
     value: name,
   }));
 
+  const handleResetFilters = () => {
+    setRole("");
+    setDepartment("");
+    setStatus("");
+
+    setOpenDropdown(null);
+  };
+
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         {/* Filters Button */}
-        <div
-          className={`flex items-center gap-2 ${filterSelectWrapperClass} text-(--text-secondary)`}
+        {/* Reset Filters Button */}
+        <button
+          type="button"
+          onClick={handleResetFilters}
+          className={`flex items-center cursor-pointer gap-2 ${filterSelectWrapperClass} text-(--text-secondary) transition-colors  hover:bg-(--bg-hover)`}
         >
           <SlidersHorizontal size={18} />
-          <span>Filters</span>
-        </div>
+          <span>Reset Filters</span>
+        </button>
 
         {/* Role Filter */}
         <CustomDropdown

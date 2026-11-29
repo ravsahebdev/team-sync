@@ -56,7 +56,7 @@
    /* Pagination Button Background */
    --pagination-bg: #181620;
 
-    /* Employee Modal - Purple Accent */
+   /* Employee Modal - Purple Accent */
    --modal-accent: #a855f7;
    --modal-accent-hover: #9333ea;
    --modal-accent-soft: rgba(168, 85, 247, 0.14);
@@ -70,6 +70,14 @@
 
    /* Modal Overlay */
    --modal-overlay: rgba(0, 0, 0, 0.70);
+
+   --skeleton-bg: #252525;
+   --skeleton-shine: linear-gradient(110deg,
+         transparent 20%,
+         rgba(255, 255, 255, 0.04) 35%,
+         rgba(255, 255, 255, 0.22) 50%,
+         rgba(255, 255, 255, 0.04) 65%,
+         transparent 80%);
 }
 
 
@@ -141,6 +149,14 @@
 
    /* Modal Overlay */
    --modal-overlay: rgba(0, 0, 0, 0.45);
+
+   --skeleton-bg: #e5e7eb;
+   --skeleton-shine: linear-gradient(110deg,
+         transparent 20%,
+         rgba(255, 255, 255, 0.15) 35%,
+         rgba(255, 255, 255, 0.85) 50%,
+         rgba(255, 255, 255, 0.15) 65%,
+         transparent 80%);
 }
 
 /* =========================
@@ -165,6 +181,9 @@ body {
    cursor: pointer;
 }
 
+
+
+
 /* CSV button animation */
 .csv-export-button {
    position: relative;
@@ -172,7 +191,7 @@ body {
    align-items: center;
    gap: 8px;
    overflow: hidden;
-   padding: 10px 17px;
+   padding: 11px 17px;
    border: 1px solid var(--border-color);
    border-radius: 12px;
    background: var(--bg-surface);
@@ -240,31 +259,33 @@ input:-webkit-autofill:active {
 
 
 
+
+
+
+
+
+/* =========================
+   SKELETON SHIMMER
+========================= */
+
 @keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+   100% {
+      transform: translateX(100%);
+   }
 }
 
 .skeleton-shimmer {
-  position: relative;
-  overflow: hidden;
-  background: #252525;
-  border-radius: 8px;
+   position: relative;
+   overflow: hidden;
+   background: var(--skeleton-bg);
+   border-radius: 8px;
 }
 
 .skeleton-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.08) 35%,
-    rgba(255, 255, 255, 0.35) 50%,
-    rgba(255, 255, 255, 0.08) 65%,
-    transparent 80%
-  );
-  animation: shimmer 1.8s infinite;
+   content: "";
+   position: absolute;
+   inset: 0;
+   transform: translateX(-100%);
+   background: var(--skeleton-shine);
+   animation: shimmer 1.8s infinite;
 }

@@ -64,7 +64,7 @@ const Employee = () => {
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <EmployeeTopSection
         totalEmployees={totalEmployees}
         activeEmployees={activeEmployees}

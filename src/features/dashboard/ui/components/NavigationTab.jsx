@@ -5,7 +5,7 @@ const NavigationTab = ({ path, title, onClick }) => (
   <div>
     <NavLink
       className={({ isActive }) =>
-        `flex gap-3 pl-4 py-3 ${
+        `flex gap-3 pl-5 py-3 ${
           isActive ? "border-r-3 border-(--bg-primary) bg-(--row-hover-bg)" : ""
         }`
       }

@@ -145,7 +145,7 @@ const CustomDropdown = ({
                 aria-selected={isSelected}
                 tabIndex={-1}
                 onClick={() => handleSelect(option.value)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-3 py-2.5 rounded text-left text-sm transition-colors focus:outline-none focus:bg-(--bg-hover) ${
+                className={`flex w-full items-center justify-between gap-4 px-3 py-2.5 rounded text-left text-sm cursor-pointer transition-colors focus:outline-none focus:bg-(--bg-hover) ${
                   isSelected
                     ? "bg-(--bg-hover) text-(--text-primary)"
                     : "text-(--text-secondary) hover:bg-(--bg-hover)/50"

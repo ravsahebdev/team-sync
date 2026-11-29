@@ -1,11 +1,14 @@
-import { Bell, Menu, MoonStar, Search, SunIcon } from "lucide-react";
+import { Bell, CircleUserRound, Menu } from "lucide-react";
 import SearchInput from "../../../../shared/ui/components/SearchInput";
 
 import TeamSyncLogo from "../../../../assets/TeamSync_Logo.png";
+import { useNavigate } from "react-router";
 
 const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex justify-between items-center sticky top-0 left-0 py-4 bg-(--bg-surface)/70 backdrop-blur-xl border-b border-(--border-color)/40 z-50">
+    <div className="flex justify-between items-center sticky top-0 left-0 py-4 px-4.5 bg-(--bg-surface)/70 backdrop-blur-xl border-b border-(--border-color)/40 z-50">
       <div className="md:hidden flex shrink-0 items-center">
         <img
           src={TeamSyncLogo}
@@ -21,9 +24,18 @@ const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
         onChangeHandler={setTopSearch}
       />
 
-      <div className="flex gap-8">
-        <Bell size={23} className="cursor-pointer" />
-        {/* Menu icon already used as hamburger; keep for possible other usage */}
+      <div className="flex items-center gap-6">
+        <Bell size={25} className="cursor-pointer" title="Notification" />
+
+        {/* Profile Icon */}
+        <button
+          type="button"
+          onClick={() => navigate("/home/my-profile")}
+          className="flex items-center justify-center rounded-full p-1 text-(--text-secondary) transition-colors cursor-pointer"
+          title="My Profile"
+        >
+          <CircleUserRound size={28} />
+        </button>
 
         {/* Hamburger for mobile */}
         <Menu

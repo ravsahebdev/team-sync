@@ -9,12 +9,12 @@ const EmployeeStatsSkeleton = () => {
           className="p-5 rounded-xl border border-(--border-color) bg-(--bg-surface)"
         >
           <div className="flex justify-between items-center">
-            <Skeleton className="h-4 w-28" />
+            <Skeleton className="skeleton-shimmer h-4 w-28" />
 
-            <Skeleton className="h-10 w-10 rounded-lg" />
+            <Skeleton className="skeleton-shimmer h-10 w-10 rounded-lg" />
           </div>
 
-          <Skeleton className="mt-4 h-9 w-16 rounded-md" />
+          <Skeleton className="skeleton-shimmer mt-4 h-9 w-16 rounded-md" />
         </div>
       ))}
     </div>
