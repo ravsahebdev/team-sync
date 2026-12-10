@@ -1,0 +1,40 @@
+import { useNavigate } from "react-router";
+
+const ActionButton = ({
+  label,
+  icon: Icon,
+  iconPosition = "left",
+  goTo,
+  onClick,
+  type = "button",
+  className = "",
+}) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+      return;
+    }
+
+    if (goTo) {
+      navigate(goTo);
+    }
+  };
+
+  return (
+    <button
+      type={type}
+      onClick={handleClick}
+      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg bg-(--primary-button-bg) text-white font-semibold cursor-pointer hover:brightness-110 active:scale-95 transition-all ${className}`}
+    >
+      {Icon && iconPosition === "left" && <Icon size={20} />}
+
+      {label}
+
+      {Icon && iconPosition === "right" && <Icon size={20} />}
+    </button>
+  );
+};
+
+export default ActionButton;

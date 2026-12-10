@@ -14,7 +14,12 @@ const AddEmployee = () => {
   const navigation = useNavigate();
 
   const { mutate, postPending } = useCreateEmployee();
-  const { getDepartmentsData, departmentsPending } = useDepartments();
+  const {
+    getDepartmentsData,
+    departmentsPending,
+    departmentsError,
+    refetchDepartments,
+  } = useDepartments();
 
   const {
     register,
@@ -45,6 +50,10 @@ const AddEmployee = () => {
       },
     });
   };
+
+  if (departmentsError) {
+    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  }
 
   if (departmentsPending) return <EmployeePageSkeleton />;
   return (

@@ -1,17 +1,16 @@
+import PageHeader from "../../../../../../shared/ui/components/PageHeader";
+
 const AddEmployeeHeader = ({ isEdit = false }) => {
   return (
     <div className="mb-6">
-      {/* Heading */}
-      <h1 className="text-[2.1rem] font-semibold text-(--text-primary)">
-        {isEdit ? "Update Employee" : "Add Employee"}
-      </h1>
-
-      {/* Description */}
-      <p className="mt-1 text-(--text-secondary)">
-        {isEdit
-          ? "Update employee information and manage their organizational details."
-          : "Add a new member to your organization and configure their profile."}
-      </p>
+      <PageHeader
+        heading={isEdit ? "Update Employee" : "Add Employee"}
+        subtitle={
+          isEdit
+            ? "Update employee information and manage their organizational details."
+            : "Add a new member to your organization and configure their profile."
+        }
+      />
     </div>
   );
 };

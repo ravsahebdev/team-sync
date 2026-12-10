@@ -12,9 +12,7 @@ const Filters = ({
   getDepartmentsData,
 }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
-
-  const filterSelectWrapperClass =
-    "rounded-lg border border-(--border-color) px-3 py-[.55rem]";
+  const hasActiveFilters = Boolean(role || department || status);
 
   const toggleDropdown = (dropdown) => {
     setOpenDropdown((prev) => (prev === dropdown ? null : dropdown));
@@ -45,7 +43,11 @@ const Filters = ({
         <button
           type="button"
           onClick={handleResetFilters}
-          className={`flex items-center cursor-pointer gap-2 ${filterSelectWrapperClass} text-(--text-secondary) transition-colors  hover:bg-(--bg-hover)`}
+          className={`flex items-center cursor-pointer gap-2  
+            ${hasActiveFilters && "bg-(--bg-surface)"}  
+           text-(--text-secondary) transition-colors  hover:bg-(--bg-hover)
+           rounded-lg border border-(--border-color) px-3 py-2.5
+           `}
         >
           <SlidersHorizontal size={18} />
           <span>Reset Filters</span>

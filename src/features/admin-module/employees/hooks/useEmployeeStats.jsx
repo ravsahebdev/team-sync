@@ -3,7 +3,12 @@ import { getAllEmployees } from "../api/getAllEmployees";
 
 const useEmployeeStats = () => {
   // Total Employees
-  const { data: totalEmployees, isPending: totalPending } = useQuery({
+  const {
+    data: totalEmployees,
+    isPending: totalPending,
+    error: totalError,
+    refetch: refetchTotal,
+  } = useQuery({
     queryKey: ["total-employees"],
     queryFn: () =>
       getAllEmployees({
@@ -22,7 +27,12 @@ const useEmployeeStats = () => {
   const total = totalEmployees?.pagination?.total ?? 0;
 
   // Active Employees
-  const { data: activeEmployees, isPending: activePending } = useQuery({
+  const {
+    data: activeEmployees,
+    isPending: activePending,
+    error: activeError,
+    refetch: refetchActive,
+  } = useQuery({
     queryKey: ["active-employees"],
     queryFn: () =>
       getAllEmployees({
@@ -49,6 +59,10 @@ const useEmployeeStats = () => {
     activeEmployees,
     inActiveEmployees,
     isStatsPending: totalPending || activePending,
+
+    statsError: totalError || activeError,
+
+    refetchStats: () => Promise.all([refetchTotal(), refetchActive()]),
   };
 };
 

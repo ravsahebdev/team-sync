@@ -14,13 +14,19 @@ import FormActions from "../components/addEmployee/FormActions";
 
 import useDepartments from "../../hooks/useDepartments";
 import EmployeePageSkeleton from "../components/skeleton/EmployeePageSkeleton";
+import ErrorState from "../../../../../shared/ui/components/ErrorState";
 
 const EditEmployee = () => {
   const { empId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { getDepartmentsData, departmentsPending } = useDepartments();
+  const {
+    getDepartmentsData,
+    departmentsPending,
+    departmentsError,
+    refetchDepartments,
+  } = useDepartments();
 
   const {
     register,
@@ -30,7 +36,12 @@ const EditEmployee = () => {
   } = useForm();
 
   // Fetch employee by ID
-  const { data, isPending, error } = useQuery({
+  const {
+    data,
+    isPending,
+    error: employeeError,
+    refetch: refetchEmployee,
+  } = useQuery({
     queryKey: ["employee", empId],
     queryFn: () => getEmployeeById(empId),
     enabled: !!empId,
@@ -79,10 +90,16 @@ const EditEmployee = () => {
     });
   };
 
-  if (isPending || departmentsPending) return <EmployeePageSkeleton />;
+  if (departmentsPending || isPending) {
+    return <EmployeePageSkeleton />;
+  }
 
-  if (error) {
-    return <p className="p-5">Failed to load employee.</p>;
+  if (departmentsError) {
+    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  }
+
+  if (employeeError) {
+    return <ErrorState error={employeeError} onRetry={refetchEmployee} />;
   }
 
   return (

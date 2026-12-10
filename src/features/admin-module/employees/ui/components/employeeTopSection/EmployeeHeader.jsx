@@ -1,29 +1,15 @@
 import { UserPlus } from "lucide-react";
-import { useNavigate } from "react-router";
+import PageHeader from "../../../../../../shared/ui/components/PageHeader";
 
 const EmployeeHeader = () => {
-  const navigation = useNavigate();
   return (
-    <div className="flex justify-between items-center">
-      {/* Left */}
-      <div>
-        <h1 className="text-[2.1rem] font-semibold text-(--text-primary)">
-          Workforce Directory
-        </h1>
-        <p className="text-(--text-secondary)">
-          Manage your global team and organizational structure
-        </p>
-      </div>
-
-      {/* Right */}
-      <button
-        className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-(--primary-button-bg) text-white font-semibold cursor-pointer hover:brightness-110 active:scale-95 transition-all"
-        onClick={() => navigation("/home/add-employee")}
-      >
-        <UserPlus size={20} />
-        Add Employee
-      </button>
-    </div>
+    <PageHeader
+      heading="Workforce Directory"
+      subtitle="Manage your global team and organizational structure"
+      actionLabel="Add Employee"
+      actionIcon={UserPlus}
+      goTo="/home/add-employee"
+    />
   );
 };
 

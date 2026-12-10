@@ -1,7 +1,17 @@
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import getDashboardData from "../api/getDashboardData";
 
-const useDahboard = () => {
-  return <div>dashboard components</div>;
+export const useDashboard = () => {
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: ["dashboardData"],
+    queryFn: getDashboardData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  return {
+    data,
+    isPending,
+    error,
+    refetch,
+  };
 };
-
-export default useDahboard;

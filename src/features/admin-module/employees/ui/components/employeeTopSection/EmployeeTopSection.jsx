@@ -10,7 +10,7 @@ const EmployeeTopSection = ({
   isStatsPending,
 }) => {
   return (
-    <div className="px-1 flex flex-col gap-6">
+    <div className="px-1 flex flex-col gap-5.5">
       <EmployeeHeader />
 
       {isStatsPending ? (

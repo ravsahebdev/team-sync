@@ -7,9 +7,9 @@ import EmployeeToolbar from "../components/employeeFilters/EmployeeToolbar";
 import EmployeePagination from "../components/employeePagination/EmployeePagination";
 import EmployeeTable from "../components/employeeTable/EmployeeTable";
 import EmployeeTopSection from "../components/employeeTopSection/EmployeeTopSection";
+import ErrorState from "../../../../../shared/ui/components/ErrorState";
 
 const Employee = () => {
-
   // Employee List
   const {
     data,
@@ -29,11 +29,22 @@ const Employee = () => {
   } = useEmployeeList();
 
   // Employee Stats
-  const { totalEmployees, activeEmployees, inActiveEmployees, isStatsPending } =
-    useEmployeeStats();
+  const {
+    totalEmployees,
+    activeEmployees,
+    inActiveEmployees,
+    isStatsPending,
+    statsError,
+    refetchStats,
+  } = useEmployeeStats();
 
   // Departments
-  const { getDepartmentsData, departmentsPending } = useDepartments();
+  const {
+    getDepartmentsData,
+    departmentsPending,
+    departmentsError,
+    refetchDepartments,
+  } = useDepartments();
 
   const statsPending = isStatsPending || departmentsPending;
 
@@ -42,29 +53,19 @@ const Employee = () => {
     useEmployeeMutations();
 
   if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 py-16">
-        <h2 className="text-lg font-semibold text-(--text-primary)">
-          Failed to load employees.
-        </h2>
+    return <ErrorState error={error} onRetry={refetch} />;
+  }
 
-        <p className="text-sm text-(--text-secondary)">
-          Something went wrong while fetching employee data.
-        </p>
+  if (departmentsError) {
+    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  }
 
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          Try Again
-        </button>
-      </div>
-    );
+  if (statsError) {
+    return <ErrorState error={statsError} onRetry={refetchStats} />;
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5.5">
       <EmployeeTopSection
         totalEmployees={totalEmployees}
         activeEmployees={activeEmployees}
