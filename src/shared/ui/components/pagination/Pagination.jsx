@@ -2,13 +2,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import PaginationButtons from "./PaginationButtons";
 import PaginationArrowButton from "./PaginationArrowButton";
 
-const EmployeePagination = ({ pagination, handlePageChange }) => {
+const Pagination = ({ pagination, handlePageChange, itemLabel = "items" }) => {
   if (!pagination) return null;
 
   const { page = 1, totalPages = 1, limit = 10, total = 0 } = pagination;
 
-  let start = total > 0 ? (page - 1) * limit + 1 : 0;
-  let end = Math.min(page * limit, total);
+  const start = total > 0 ? (page - 1) * limit + 1 : 0;
+  const end = Math.min(page * limit, total);
 
   const pageNumbers = Array.from(
     { length: totalPages },
@@ -23,7 +23,7 @@ const EmployeePagination = ({ pagination, handlePageChange }) => {
       {/* Left */}
       <div>
         <p>
-          Showing {start} to {end} of {total} employees
+          Showing {start} to {end} of {total} {itemLabel}
         </p>
       </div>
 
@@ -54,4 +54,4 @@ const EmployeePagination = ({ pagination, handlePageChange }) => {
   );
 };
 
-export default EmployeePagination;
+export default Pagination;

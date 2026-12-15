@@ -1,6 +1,6 @@
 import { memo, useCallback, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
-import CustomDropdown from "./CustomDropdown";
+import CustomDropdown from "../../../../../../shared/ui/components/dropdown/CustomDropdown";
+import ResetFiltersButton from "../../../../../../shared/ui/components/filters/ResetFiltersButton";
 
 const Filters = ({
   role,
@@ -38,21 +38,6 @@ const Filters = ({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
-        {/* Filters Button */}
-        {/* Reset Filters Button */}
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className={`flex items-center cursor-pointer gap-2  
-            ${hasActiveFilters && "bg-(--bg-surface)"}  
-           text-(--text-secondary) transition-colors  hover:bg-(--bg-hover)
-           rounded-lg border border-(--border-color) px-3 py-2.5
-           `}
-        >
-          <SlidersHorizontal size={18} />
-          <span>Reset Filters</span>
-        </button>
-
         {/* Role Filter */}
         <CustomDropdown
           value={role}
@@ -89,6 +74,12 @@ const Filters = ({
           isOpen={openDropdown === "status"}
           onToggle={() => toggleDropdown("status")}
           onClose={closeDropdown}
+        />
+
+        {/* Reset Filters Button */}
+        <ResetFiltersButton
+          hasActiveFilters={hasActiveFilters}
+          onReset={handleResetFilters}
         />
       </div>
     </div>

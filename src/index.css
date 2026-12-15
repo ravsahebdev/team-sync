@@ -254,14 +254,49 @@ input:-webkit-autofill:active {
 }
 
 
+/* =========================
+   GLOBAL CUSTOM SCROLLBAR
+========================= */
 
+/* =========================
+   PREVENT LAYOUT SHIFT
+========================= */
 
+html {
+   scrollbar-gutter: stable;
+}
 
+/* Firefox + Standard Browsers */
+* {
+   scrollbar-width: thin;
+   scrollbar-color: var(--text-muted) var(--bg-surface);
+}
 
+/* Chrome, Edge, Safari */
+*::-webkit-scrollbar {
+   width: 6px;
+   height: 6px;
+}
 
+*::-webkit-scrollbar-track {
+   background: var(--bg-surface);
+   border-radius: 10px;
+}
 
+*::-webkit-scrollbar-thumb {
+   background: var(--text-muted);
+   border-radius: 10px;
+   transition: background 0.2s ease;
+}
 
+*::-webkit-scrollbar-thumb:hover {
+   background: var(--text-secondary);
+}
 
+/* Scrollbar Corner */
+*::-webkit-scrollbar-corner {
+   background: var(--bg-surface);
+}
 
 
 /* =========================

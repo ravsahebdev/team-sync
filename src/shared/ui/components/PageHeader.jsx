@@ -7,7 +7,7 @@ const PageHeader = ({
   actionIcon,
   goTo,
   onAction,
-  className = "",
+  className = "", 
 }) => {
   return (
     <div className={`flex justify-between items-center gap-4 ${className}`}>

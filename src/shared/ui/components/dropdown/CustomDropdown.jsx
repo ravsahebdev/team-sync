@@ -132,7 +132,7 @@ const CustomDropdown = ({
           role="listbox"
           aria-label="Select an option"
           onKeyDown={handleKeyDown}
-          className="absolute left-0 top-full z-50 mt-2 min-w-full overflow-hidden rounded-[5px] border border-(--table-border) bg-(--bg-surface) shadow-xl"
+          className="absolute left-0 top-full z-50 mt-2 min-w-full max-h-100 overflow-y-auto rounded-[5px] border border-(--table-border) bg-(--bg-surface) shadow-xl custom-dropdown-scrollbar"
         >
           {options.map((option, index) => {
             const isSelected = value === option.value;
@@ -145,7 +145,7 @@ const CustomDropdown = ({
                 aria-selected={isSelected}
                 tabIndex={-1}
                 onClick={() => handleSelect(option.value)}
-                className={`flex w-full items-center justify-between gap-4 px-3 py-2.5 rounded text-left text-sm cursor-pointer transition-colors focus:outline-none focus:bg-(--bg-hover) ${
+                className={`flex w-full items-center justify-between gap-4 whitespace-nowrap px-3 py-3 rounded text-left text-sm cursor-pointer transition-colors focus:outline-none focus:bg-(--bg-hover) ${
                   isSelected
                     ? "bg-(--bg-hover) text-(--text-primary)"
                     : "text-(--text-secondary) hover:bg-(--bg-hover)/50"

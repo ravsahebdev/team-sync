@@ -24,24 +24,32 @@ const EmployeeRow = ({ employee, deleteEmployee, isDeleting }) => {
 
   return (
     <tr className="hover:bg-(--row-hover-bg) transition-colors duration-200">
+      {/* Profile */}
       <EmployeeProfile employee={employee} randomColor={randomColor} />
 
+      {/* Status */}
       <EmployeeStatus status={status} />
 
+      {/* Role */}
       <td className="border-b border-(--row-border)">
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center justify-center">
           <Users size={20} /> {role}
         </div>
       </td>
+
+      {/* Department */}
       <td className="border-b border-(--row-border)">
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center justify-center">
           <Building2 size={20} /> {department}
         </div>
       </td>
-      <td className="border-b border-(--row-border)">
+
+      {/* Join Date */}
+      <td className="border-b border-(--row-border) text-center">
         {new Date(createdAt).toLocaleDateString("en-IN")}
       </td>
 
+      {/* Action */}
       <EmployeeAction
         employee={employee}
         deleteEmployee={deleteEmployee}

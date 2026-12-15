@@ -1,0 +1,210 @@
+import { memo, useState } from "react";
+import {
+  CalendarDays,
+  Flag,
+  ChevronDown,
+  EllipsisVertical,
+} from "lucide-react";
+import useUpdateTaskStatus from "../../../hooks/useUpdateTaskStatus";
+import TaskAction from "./TaskAction";
+
+const TaskRow = ({
+  task,
+  isStatusOpen,
+  onStatusToggle,
+  onStatusClose,
+  statusDropdownRef,
+}) => {
+  const { title, assignedTo, priority, status, dueDate } = task;
+
+  const [dropdownDirection, setDropdownDirection] = useState("down");
+
+  const { mutate: updateStatus, isPending } = useUpdateTaskStatus();
+
+  const statusLabels = {
+    todo: "To Do",
+    "in-progress": "In Progress",
+    completed: "Completed",
+  };
+
+  const priorityStyles = {
+    high: "bg-red-500/10 text-red-500",
+    medium: "bg-yellow-500/10 text-yellow-500",
+    low: "bg-green-500/10 text-green-500",
+  };
+
+  const formattedDate = dueDate
+    ? new Date(dueDate).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "No due date";
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const dueDateValue = dueDate ? new Date(dueDate) : null;
+  dueDateValue?.setHours(0, 0, 0, 0);
+
+  const isOverdue = dueDate && status !== "completed" && dueDateValue < today;
+
+  const initial = assignedTo?.name?.charAt(0).toUpperCase() || "N";
+
+  const handleStatusToggle = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+
+    setDropdownDirection(spaceBelow < 150 ? "up" : "down");
+    onStatusToggle();
+  };
+
+  const handleStatusChange = (value) => {
+    // Prevent unnecessary API request
+    if (value === status) {
+      onStatusClose();
+      return;
+    }
+
+    updateStatus(
+      {
+        taskId: task._id,
+        status: value,
+      },
+      {
+        onSuccess: () => {
+          onStatusClose();
+        },
+      },
+    );
+  };
+
+  return (
+    <tr className="hover:bg-(--row-hover-bg) transition-colors duration-200">
+      {/* Task */}
+      <td className="p-7 border-b border-(--table-border)">
+        <p
+          className="font-semibold text-(--text-primary) truncate"
+          title={title}
+        >
+          {title?.length > 15 ? `${title.slice(0, 15)}...` : title}
+        </p>
+      </td>
+
+      {/* Assignee */}
+      <td className="border-b border-(--table-border)">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 shrink-0 aspect-square rounded-full bg-yellow-500/10 text-yellow-500 flex items-center justify-center font-semibold">
+            {initial}
+          </div>
+
+          <div className="min-w-0">
+            <p className="font-semibold text-(--text-primary)">
+              {assignedTo?.name || "Unassigned"}
+            </p>
+
+            <p
+              className="text-sm text-(--text-secondary)"
+              title={assignedTo?.email}
+            >
+              {assignedTo?.email?.length > 22
+                ? `${assignedTo.email.slice(0, 22)}...`
+                : assignedTo?.email}
+            </p>
+          </div>
+        </div>
+      </td>
+
+      {/* Priority */}
+      <td className="border-b border-(--table-border) text-center">
+        <span
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-medium capitalize ${
+            priorityStyles[priority] || "bg-gray-500/10 text-gray-500"
+          }`}
+        >
+          <Flag size={15} />
+          {priority}
+        </span>
+      </td>
+
+      {/* Status */}
+      <td className="border-b border-(--table-border) text-center">
+        <div
+          className="relative inline-block"
+          ref={isStatusOpen ? statusDropdownRef : null}
+        >
+          <button
+            type="button"
+            onClick={handleStatusToggle}
+            className={`inline-flex items-center justify-between gap-3 px-4 py-2 rounded-full font-medium transition-colors ${
+              status === "todo"
+                ? "bg-blue-500/10 text-blue-400"
+                : status === "in-progress"
+                  ? "bg-yellow-500/10 text-yellow-500"
+                  : "bg-green-500/10 text-green-500"
+            }`}
+          >
+            <span>{statusLabels[status] || status}</span>
+
+            <ChevronDown
+              size={17}
+              className={`transition-transform ${
+                isStatusOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isStatusOpen && (
+            <div
+              className={`absolute left-0 z-50 min-w-36 overflow-hidden rounded-md border border-(--table-border) bg-(--bg-surface) shadow-xl ${
+                dropdownDirection === "up"
+                  ? "bottom-full mb-2"
+                  : "top-full mt-2"
+              }`}
+            >
+              {Object.entries(statusLabels).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleStatusChange(value)}
+                  className={`block w-full whitespace-nowrap px-4 py-2 text-left text-sm transition-colors ${
+                    isPending
+                      ? "opacity-50 cursor-not-allowed"
+                      : "hover:bg-(--bg-hover)"
+                  } ${
+                    status === value
+                      ? "bg-(--bg-hover) text-(--text-primary)"
+                      : "text-(--text-secondary)"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </td>
+
+      {/* Due Date */}
+      <td className="px-5 border-b border-(--table-border)">
+        <div
+          className={`flex items-center gap-3 ${
+            isOverdue ? "text-red-500" : "text-(--text-primary)"
+          }`}
+        >
+          <CalendarDays
+            size={20}
+            className={isOverdue ? "text-red-500" : "text-(--text-secondary)"}
+          />
+          {formattedDate}
+        </div>
+      </td>
+
+      {/* Actions */}
+      <TaskAction task={task} />
+    </tr>
+  );
+};
+
+export default memo(TaskRow);

@@ -6,13 +6,12 @@ const EmployeeTable = ({ employees, deleteEmployeeMutation, isPending }) => {
   return (
     <div>
       <table className="w-full table-fixed bg-(--bg-surface) border-separate border-spacing-0">
-        
         <colgroup>
-          <col className="w-[35%]" />
-          <col className="w-[20%]" />
+          <col className="w-[32%]" />
+          <col className="w-[14%]" />
+          <col className="w-[18%]" />
           <col className="w-[12%]" />
-          <col className="w-[15%]" />
-          <col className="w-[8%]" />
+          <col className="w-[14%]" />
           <col className="w-[10%]" />
         </colgroup>
 

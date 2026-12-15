@@ -1,11 +1,12 @@
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-const DeleteEmployeeData = ({
-  isDeleting,
-  setIsDeleteModalOpen,
-  handleDelete,
-  employee,
+const DeleteConfirmModal = ({
+  title = "Delete Confirmation",
+  itemName,
+  isDeleting = false,
+  onClose,
+  onConfirm,
 }) => {
   const dialogRef = useRef(null);
   const cancelButtonRef = useRef(null);
@@ -23,7 +24,7 @@ const DeleteEmployeeData = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         if (!isDeletingRef.current) {
-          setIsDeleteModalOpen(false);
+          onClose();
         }
         return;
       }
@@ -54,11 +55,11 @@ const DeleteEmployeeData = ({
       document.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus?.();
     };
-  }, [setIsDeleteModalOpen]);
+  }, [onClose]);
 
   const handleBackdropClick = () => {
     if (!isDeleting) {
-      setIsDeleteModalOpen(false);
+      onClose();
     }
   };
 
@@ -75,7 +76,7 @@ const DeleteEmployeeData = ({
         aria-describedby="delete-modal-description"
         tabIndex={-1}
         className="w-full max-w-md rounded-2xl border border-(--border-color) bg-(--bg-surface) p-6 shadow-2xl outline-none"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="mb-5 flex items-center justify-between">
@@ -88,7 +89,7 @@ const DeleteEmployeeData = ({
               id="delete-modal-title"
               className="text-lg font-semibold text-(--text-primary)"
             >
-              Delete Employee
+              {title}
             </h2>
           </div>
 
@@ -110,7 +111,7 @@ const DeleteEmployeeData = ({
         >
           Are you sure you want to delete{" "}
           <span className="font-semibold text-(--text-primary)">
-            {employee.name}
+            {itemName || "this item"}
           </span>
           ? This action cannot be undone.
         </p>
@@ -130,12 +131,12 @@ const DeleteEmployeeData = ({
           <button
             type="button"
             disabled={isDeleting}
-            onClick={handleDelete}
+            onClick={onConfirm}
             className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isDeleting && <LoaderCircle size={16} className="animate-spin" />}
 
-            {isDeleting ? "Deleting..." : "Delete Employee"}
+            {isDeleting ? "Deleting..." : "Delete"}
           </button>
         </div>
       </div>
@@ -143,4 +144,4 @@ const DeleteEmployeeData = ({
   );
 };
 
-export default DeleteEmployeeData;
+export default DeleteConfirmModal;

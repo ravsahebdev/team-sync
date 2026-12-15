@@ -1,0 +1,254 @@
+import { useForm } from "react-hook-form";
+import { ChevronDown, Plus, RotateCcw } from "lucide-react";
+
+import TaskModal from "./TaskModal";
+import ActionButton from "../../../../../../shared/ui/components/ActionButton";
+
+const priorities = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+];
+
+const statuses = [
+  { value: "todo", label: "To Do" },
+  { value: "in-progress", label: "In Progress" },
+  { value: "completed", label: "Completed" },
+];
+
+const defaultValues = {
+  title: "",
+  description: "",
+  assignedTo: "",
+  priority: "medium",
+  status: "todo",
+  dueDate: "",
+};
+
+const inputClass =
+  "w-full rounded-lg border border-(--border-color) bg-(--bg-surface) px-4 py-3 text-sm text-(--text-primary) outline-0 placeholder:text-(--text-secondary) focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition";
+
+const labelClass =
+  "text-sm font-medium text-(--text-primary)";
+
+const SelectField = ({ register, name, children, rules, disabled }) => (
+  <div className="relative">
+    <select
+      {...register(name, rules)}
+      disabled={disabled}
+      className={`${inputClass} appearance-none pr-10 disabled:cursor-not-allowed disabled:opacity-60`}
+    >
+      {children}
+    </select>
+
+    <ChevronDown
+      size={18}
+      className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--text-muted)"
+    />
+  </div>
+);
+
+const CreateTaskModal = ({
+  employees = [],
+  isLoadingEmployees = false,
+  createTask,
+  onClose,
+  onCreated,
+}) => {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm({ defaultValues });
+
+  const description = watch("description") || "";
+  const today = new Date().toISOString().split("T")[0];
+
+  const handleCreate = (formData) => {
+    const payload = {
+      ...formData,
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      dueDate: formData.dueDate || undefined,
+    };
+
+    createTask.mutate(payload, {
+      onSuccess: (result) => {
+        reset(defaultValues);
+        onCreated?.(result);
+      },
+    });
+  };
+
+  const handleReset = () => {
+    reset(defaultValues);
+    createTask.reset?.();
+  };
+
+  const apiError =
+    createTask.error?.response?.data?.message ||
+    createTask.error?.message ||
+    "Something went wrong. Please try again.";
+
+  return (
+    <TaskModal
+      title="Create Task"
+      subtitle="Create a task and assign it to your team."
+      icon={<Plus size={22} />}
+      onClose={onClose}
+    >
+      <form
+        onSubmit={handleSubmit(handleCreate)}
+        className="space-y-5 p-5 sm:p-6"
+      >
+        {/* Task title */}
+        <div>
+          <label className={labelClass}>
+            Task Title <span className="text-(--danger)">*</span>
+          </label>
+
+          <input
+            type="text"
+            placeholder="Enter task title"
+            {...register("title", {
+              required: "Task title is required.",
+              validate: (value) =>
+                value.trim().length > 0 || "Task title cannot be empty.",
+            })}
+            className={inputClass}
+          />
+
+          {errors.title && (
+            <p className="mt-1.5 text-xs text-(--danger)">
+              {errors.title.message}
+            </p>
+          )}
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className={labelClass}>Description</label>
+
+          <textarea
+            rows={4}
+            maxLength={500}
+            placeholder="Describe what needs to be done..."
+            {...register("description")}
+            className={`${inputClass} resize-y`}
+          />
+
+          <p className="mt-1.5 text-right text-xs text-(--text-muted)">
+            {description.length}/500
+          </p>
+        </div>
+
+        {/* Assign employee */}
+        <div>
+          <label className={labelClass}>
+            Assign To <span className="text-(--danger)">*</span>
+          </label>
+
+          <SelectField
+            register={register}
+            name="assignedTo"
+            disabled={isLoadingEmployees || employees.length === 0}
+            rules={{ required: "Please select an employee." }}
+          >
+            <option value="">
+              {isLoadingEmployees
+                ? "Loading employees..."
+                : employees.length === 0
+                  ? "No employees available"
+                  : "Select team member"}
+            </option>
+
+            {employees.map((employee) => (
+              <option key={employee._id} value={employee._id}>
+                {employee.name} — {employee.email}
+              </option>
+            ))}
+          </SelectField>
+
+          {errors.assignedTo && (
+            <p className="mt-1.5 text-xs text-(--danger)">
+              {errors.assignedTo.message}
+            </p>
+          )}
+        </div>
+
+        {/* Priority, status and due date */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label className={labelClass}>Priority</label>
+
+            <SelectField register={register} name="priority">
+              {priorities.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+
+          <div>
+            <label className={labelClass}>Status</label>
+
+            <SelectField register={register} name="status">
+              {statuses.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+
+          <div>
+            <label className={labelClass}>Due Date</label>
+
+            <input
+              type="date"
+              min={today}
+              {...register("dueDate")}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        {/* API error */}
+        {createTask.isError && (
+          <div className="rounded-xl border border-(--danger)/30 bg-(--danger)/10 px-4 py-3">
+            <p className="text-sm text-(--danger)">{apiError}</p>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse gap-3 border-t border-(--border-color) pt-5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            disabled={createTask.isPending}
+            onClick={handleReset}
+            className="flex items-center justify-center gap-2 rounded-xl border border-(--border-color) px-5 py-2.5 font-semibold text-(--text-secondary) transition hover:bg-(--bg-hover) disabled:opacity-50"
+          >
+            <RotateCcw size={16} />
+            Reset
+          </button>
+
+          <ActionButton
+            label={createTask.isPending ? "Creating..." : "Create Task"}
+            icon={Plus}
+            type="submit"
+            disabled={
+              createTask.isPending ||
+              isLoadingEmployees ||
+              employees.length === 0
+            }
+          />
+        </div>
+      </form>
+    </TaskModal>
+  );
+};
+
+export default CreateTaskModal;

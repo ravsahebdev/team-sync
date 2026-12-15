@@ -4,7 +4,7 @@ import useEmployeeMutations from "../../hooks/useEmployeeMutations";
 import useDepartments from "../../hooks/useDepartments";
 
 import EmployeeToolbar from "../components/employeeFilters/EmployeeToolbar";
-import EmployeePagination from "../components/employeePagination/EmployeePagination";
+import Pagination from "../../../../../shared/ui/components/pagination/Pagination";
 import EmployeeTable from "../components/employeeTable/EmployeeTable";
 import EmployeeTopSection from "../components/employeeTopSection/EmployeeTopSection";
 import ErrorState from "../../../../../shared/ui/components/ErrorState";
@@ -103,9 +103,10 @@ const Employee = () => {
           deleteEmployeeMutation={deleteEmployeeMutation}
         />
 
-        <EmployeePagination
+        <Pagination
           pagination={data?.pagination}
           handlePageChange={handlePageChange}
+          itemLabel="employees"
         />
       </div>
     </div>
