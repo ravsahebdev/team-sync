@@ -1,36 +1,36 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateTaskStatusApi from "../api/updateTaskStatusApi";
+import { toast } from "react-toastify";
 
 const useUpdateTaskStatus = () => {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, error } = useMutation({
+  const mutation = useMutation({
     mutationKey: ["status-update"],
-
     mutationFn: ({ taskId, status }) => updateTaskStatusApi(taskId, status),
-
-    onSuccess: () => {
-      // Refresh task list
-      queryClient.invalidateQueries({
-        queryKey: ["tasks"],
-      });
-
-      // Refresh task analytics
-      queryClient.invalidateQueries({
-        queryKey: ["taskAnalytics"],
-      });
-
-      // Refresh Kanban data, if cached
-      queryClient.invalidateQueries({
-        queryKey: ["kanban-data"],
-      });
+    onSuccess: async () => {
+      // Keep the mutation pending until the affected views have refreshed.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        queryClient.invalidateQueries({ queryKey: ["taskAnalytics"] }),
+        queryClient.invalidateQueries({ queryKey: ["kanban-data"] }),
+      ]);
+      toast.success("Task status updated successfully!");
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message || "Failed to update task status.",
+      );
     },
   });
 
   return {
-    mutate,
-    isPending,
-    error,
+    mutate: mutation.mutate,
+    mutateAsync: mutation.mutateAsync,
+    isPending: mutation.isPending,
+    isError: mutation.isError,
+    error: mutation.error,
+    reset: mutation.reset,
   };
 };
 

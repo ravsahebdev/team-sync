@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import deleteTaskApi from "../api/deleteTaskApi";
+import { toast } from "react-toastify";
 
 const useDeleteTask = () => {
   const queryClient = useQueryClient();
@@ -19,8 +20,14 @@ const useDeleteTask = () => {
       });
 
       queryClient.invalidateQueries({
-        queryKey: ["kanban"],
+        queryKey: ["kanban-data"],
       });
+
+      toast.success("Task deleted successfully!");
+    },
+
+    onError: (error) => {
+      toast.error(error?.response?.data?.message || "Failed to delete task.");
     },
   });
 

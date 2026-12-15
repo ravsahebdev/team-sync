@@ -19,7 +19,7 @@ export const TaskStatusBadge = ({ status }) => {
         styles[status] || "bg-(--bg-hover) text-(--text-secondary)"
       }`}
     >
-      {labels[status] || status}
+      {labels[status] || status || "Unknown"}
     </span>
   );
 };
@@ -46,7 +46,8 @@ export const AssigneeAvatar = ({ name, avatar, showName = false }) => {
   const initials = name
     ? name
         .trim()
-        .split(" ")
+        .split(/\s+/)
+        .filter(Boolean)
         .map((word) => word[0])
         .slice(0, 2)
         .join("")

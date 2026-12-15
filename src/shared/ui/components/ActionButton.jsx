@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useNavigate } from "react-router";
 
 const ActionButton = ({
@@ -41,4 +42,4 @@ const ActionButton = ({
   );
 };
 
-export default ActionButton;
+export default memo(ActionButton);

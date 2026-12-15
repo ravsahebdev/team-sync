@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import TaskRow from "./TaskRow";
 import TaskTableHeader from "./TaskTableHeader";
 
-const TaskTable = ({ tasks, isPending }) => {
+const TaskTable = ({ tasks }) => {
   const [openStatusTaskId, setOpenStatusTaskId] = useState(null);
   const statusDropdownRef = useRef(null);
 
@@ -38,16 +38,7 @@ const TaskTable = ({ tasks, isPending }) => {
         <TaskTableHeader />
 
         <tbody>
-          {isPending ? (
-            <tr>
-              <td
-                colSpan={6}
-                className="py-20 text-center text-(--text-secondary)"
-              >
-                Loading tasks...
-              </td>
-            </tr>
-          ) : tasks?.length > 0 ? (
+          {tasks?.length > 0 ? (
             tasks.map((task) => (
               <TaskRow
                 key={task._id}

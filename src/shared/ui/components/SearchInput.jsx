@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { memo } from "react";
 
 const SearchInput = ({ Inputplaceholder, searchValue, onChangeHandler }) => {
   return (
@@ -16,4 +17,4 @@ const SearchInput = ({ Inputplaceholder, searchValue, onChangeHandler }) => {
   );
 };
 
-export default SearchInput;
+export default memo(SearchInput);

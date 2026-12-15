@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getKanbanData } from "../api/taskApi";
 
 const useKanbanTasks = ({ enabled = true } = {}) => {
-  const { data, isPending, error } = useQuery({
+  const query = useQuery({
     queryKey: ["kanban-data"],
     queryFn: getKanbanData,
     enabled,
@@ -10,9 +10,12 @@ const useKanbanTasks = ({ enabled = true } = {}) => {
   });
 
   return {
-    board: data,
-    isKanbanPending: isPending,
-    kanbanError: error,
+    board: query.data ?? {},
+    isKanbanPending: query.isPending,
+    isKanbanFetching: query.isFetching,
+    kanbanError: query.error,
+    isKanbanError: query.isError,
+    refetchKanban: query.refetch,
   };
 };
 

@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { CalendarDays } from "lucide-react";
+import PageHeader from "../../../../shared/ui/components/PageHeader";
 
 const DashboardHeader = () => {
   const date = new Date();
@@ -11,15 +12,10 @@ const DashboardHeader = () => {
   return (
     <div className="relative overflow-hidden">
       <div className="relative z-10 px-1 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-[2.1rem] font-semibold text-(--text-primary)">
-            Welcome back!
-          </h1>
-
-          <p className="text-(--text-secondary)">
-            Here's what's happening with your team today.
-          </p>
-        </div>
+        <PageHeader
+          heading="Welcome back!"
+          subtitle="Here's what's happening with your team today."
+        />
 
         <div className="flex shrink-0 items-center gap-3 rounded-xl border border-(--border-color) bg-(--bg-surface) px-4 py-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-(--bg-hover) text-(--text-primary)">

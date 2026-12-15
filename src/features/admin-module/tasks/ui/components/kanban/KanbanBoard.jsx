@@ -1,11 +1,12 @@
+import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
 import KanbanColumn from "./KanbanColumn";
+import KanbanBoardSkeleton from "../taskSkeleton/KanbanBoardSkeleton";
 
 const columns = [
   {
     id: "todo",
     status: "todo",
     title: "To Do",
-    description: "Tasks waiting to be started",
     color: "bg-slate-400",
     previousStatus: null,
     nextStatus: "in-progress",
@@ -14,7 +15,6 @@ const columns = [
     id: "inProgress",
     status: "in-progress",
     title: "In Progress",
-    description: "Tasks currently being worked on",
     color: "bg-amber-400",
     previousStatus: "todo",
     nextStatus: "completed",
@@ -23,34 +23,68 @@ const columns = [
     id: "completed",
     status: "completed",
     title: "Completed",
-    description: "Finished tasks",
     color: "bg-green-500",
     previousStatus: "in-progress",
     nextStatus: null,
   },
 ];
-const KanbanBoard = ({ board = {}, onTaskMove }) => {
-  return (
-    <div className="overflow-x-auto p-4">
-      <div className="grid min-w-212.5 grid-cols-3 gap-5">
-        {columns.map((column) => {
-          const tasks = board[column.id] || [];
 
-          return (
-            <KanbanColumn
-              key={column.id}
-              board={board}
-              status={column.status}
-              title={column.title}
-              description={column.description}
-              color={column.color}
-              tasks={tasks}
-              previousStatus={column.previousStatus}
-              nextStatus={column.nextStatus}
-              onTaskMove={onTaskMove}
-            />
-          );
-        })}
+const getErrorMessage = (error) =>
+  error?.response?.data?.message ||
+  error?.message ||
+  "Something went wrong. Please try again.";
+
+const KanbanBoard = ({
+  board = {},
+  isUpdating = false,
+  updateError,
+  onTaskMove,
+  isKanbanPending = false,
+}) => {
+  if (isKanbanPending) {
+    return <KanbanBoardSkeleton />;
+  }
+
+  return (
+    <div className="p-4">
+      {updateError && (
+        <div
+          className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500"
+          role="alert"
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">Task status could not be updated.</p>
+            <p className="mt-0.5">{getErrorMessage(updateError)}</p>
+          </div>
+        </div>
+      )}
+
+      {isUpdating && (
+        <div
+          className="mb-4 flex items-center gap-2 text-xs text-(--text-secondary)"
+          role="status"
+        >
+          <LoaderCircle size={15} className="animate-spin" />
+          Updating task and refreshing the board...
+        </div>
+      )}
+
+      <div className="grid min-w-212.5 grid-cols-3 gap-5">
+        {columns.map((column) => (
+          <KanbanColumn
+            key={column.id}
+            board={board}
+            status={column.status}
+            title={column.title}
+            color={column.color}
+            tasks={Array.isArray(board[column.id]) ? board[column.id] : []}
+            previousStatus={column.previousStatus}
+            nextStatus={column.nextStatus}
+            onTaskMove={onTaskMove}
+            isUpdating={isUpdating}
+          />
+        ))}
       </div>
     </div>
   );

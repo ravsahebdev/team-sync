@@ -8,6 +8,8 @@ export const useDashboard = () => {
     staleTime: 10 * 60 * 1000,
   });
 
+  
+
   return {
     data,
     isPending,

@@ -3,7 +3,6 @@ import { useState } from "react";
 import TaskStats from "../components/taskTopSection/TaskStats";
 import TaskHeading from "../components/taskTopSection/TaskHeading";
 import OverallProgress from "../components/taskTopSection/OverallProgress";
-
 import TaskTable from "../components/taskTable/TaskTable";
 import KanbanBoard from "../components/kanban/KanbanBoard";
 
@@ -18,16 +17,21 @@ import useKanbanTasks from "../../hooks/useKanbanTasks";
 import useUpdateTaskStatus from "../../hooks/useUpdateTaskStatus";
 
 import CreateTaskModal from "../components/createTask/CreateTaskModal";
+import TaskSkeleton from "../components/taskSkeleton/TaskSkeleton";
+import KanbanBoardSkeleton from "../components/taskSkeleton/KanbanBoardSkeleton";
+import TaskTableSkeleton from "../components/taskSkeleton/TaskTableSkeleton";
 
 const Tasks = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeView, setActiveView] = useState("list");
 
+  // Employees
   const { data: employeeData, isLoading: isLoadingEmployees } =
     useTaskAssignees();
 
   const employees = employeeData?.employees ?? [];
 
+  // Task List
   const {
     data,
     isPending,
@@ -41,6 +45,7 @@ const Tasks = () => {
     setAssignedTo,
   } = useTasks();
 
+  // Task Analytics
   const {
     totalTasks,
     completed,
@@ -50,30 +55,44 @@ const Tasks = () => {
     highPriority,
     mediumPriority,
     lowPriority,
+    taskAnalyticsPending,
   } = useTaskAnalytics();
 
-  // Kanban data
-  const { board, isKanbanPending } = useKanbanTasks({
-    enabled: activeView === "board",
-  });
+  // Kanban Board
+  const { board, isKanbanPending, kanbanError, isKanbanError, refetchKanban } =
+    useKanbanTasks({
+      enabled: activeView === "board",
+    });
 
-  // Status update
-  const { mutate: updateTaskStatus } = useUpdateTaskStatus();
+  // Update Task Status
+  const {
+    mutate: updateTaskStatus,
+    isPending: isStatusUpdating,
+    error: statusUpdateError,
+    reset: resetStatusUpdate,
+  } = useUpdateTaskStatus();
 
   const handleStatusChange = (task, newStatus) => {
+    if (
+      !task?._id ||
+      !newStatus ||
+      task.status === newStatus ||
+      isStatusUpdating
+    ) {
+      return;
+    }
+
+    resetStatusUpdate();
+
     updateTaskStatus({
       taskId: task._id,
       status: newStatus,
     });
   };
 
-  const handleCreateTask = () => {
-    setShowCreateModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowCreateModal(false);
-  };
+  // Create Task Modal
+  const handleCreateTask = () => setShowCreateModal(true);
+  const handleCloseModal = () => setShowCreateModal(false);
 
   const {
     mutate: createTask,
@@ -82,18 +101,23 @@ const Tasks = () => {
     reset: createTaskReset,
   } = useCreateTask();
 
-  const handleTaskCreated = () => {
-    setShowCreateModal(false);
-  };
+  const handleTaskCreated = () => setShowCreateModal(false);
+
+  // Initial List Page Loading
+  if (activeView === "list" && (taskAnalyticsPending || isPending)) {
+    return <TaskSkeleton />;
+  }
 
   return (
     <div className="flex flex-col gap-5.5">
+      {/* Page Heading */}
       <TaskHeading
         onCreateTask={handleCreateTask}
         activeView={activeView}
         onViewChange={setActiveView}
       />
 
+      {/* Task Statistics */}
       <TaskStats
         total={totalTasks}
         completed={completed}
@@ -105,15 +129,18 @@ const Tasks = () => {
         completionPercentage={completionPercentage}
       />
 
+      {/* Overall Progress */}
       <OverallProgress
         completed={completed}
         inProgress={inProgress}
         todo={todo}
       />
 
+      {/* List / Board Content */}
       <div className="overflow-hidden rounded-md border border-(--table-border)">
         {activeView === "list" ? (
           <>
+            {/* Task Filters */}
             <TaskToolbar
               search={search}
               setSearch={setSearch}
@@ -126,20 +153,35 @@ const Tasks = () => {
               employees={employees}
             />
 
-            <TaskTable tasks={data?.tasks} isPending={isPending} />
+            {/* Task Table */}
+            {isPending ? (
+              <TaskTableSkeleton />
+            ) : (
+              <>
+                <TaskTable tasks={data?.tasks} />
 
-            <Pagination pagination={data?.pagination} itemLabel="task" />
+                <Pagination pagination={data?.pagination} itemLabel="task" />
+              </>
+            )}
           </>
+        ) : isKanbanPending ? (
+          /* Only Kanban Content Loading */
+          <KanbanBoardSkeleton />
         ) : (
           <KanbanBoard
             board={board}
-            isPending={isKanbanPending}
-            employees={employees}
+            isPending={false}
+            isError={isKanbanError}
+            error={kanbanError}
+            onRetry={refetchKanban}
+            isUpdating={isStatusUpdating}
+            updateError={statusUpdateError}
             onTaskMove={handleStatusChange}
           />
         )}
       </div>
 
+      {/* Create Task Modal */}
       {showCreateModal && (
         <CreateTaskModal
           employees={employees}

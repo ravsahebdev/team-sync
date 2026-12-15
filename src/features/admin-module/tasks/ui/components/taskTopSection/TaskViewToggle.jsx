@@ -17,7 +17,7 @@ const TaskViewToggle = ({ activeView = "list", onViewChange }) => {
             type="button"
             onClick={() => onViewChange?.(value)}
             aria-pressed={isActive}
-            className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.25 text-sm font-semibold transition-all ${
               isActive
                 ? "bg-(--primary-button-bg)/20 text-(--primary-button-bg)"
                 : "text-(--text-secondary) hover:bg-(--bg-hover) hover:text-(--text-primary)"

@@ -1,4 +1,6 @@
 import Skeleton from "../../../../../shared/ui/components/skeleton/Skeleton";
+import StatsCardSkeleton from "../../../../../shared/ui/components/skeleton/StatsCardSkeleton";
+import StatsGrid from "../../../../../shared/ui/components/StatsGrid";
 
 const DashboardSkeleton = () => {
   return (
@@ -22,21 +24,11 @@ const DashboardSkeleton = () => {
       </div>
 
       {/* Dashboard Stats Skeleton */}
-      <div className="grid grid-cols-4 gap-4 w-full px-1">
+      <StatsGrid>
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="rounded-xl border border-(--border-color) bg-(--bg-surface) p-4"
-          >
-            <div className="flex items-center justify-between">
-              <Skeleton className="skeleton-shimmer h-4 w-28 rounded-md" />
-              <Skeleton className="skeleton-shimmer size-11 rounded-xl" />
-            </div>
-
-            <Skeleton className="skeleton-shimmer mt-4 h-9 w-16 rounded-md" />
-          </div>
+          <StatsCardSkeleton key={index} />
         ))}
-      </div>
+      </StatsGrid>
 
       {/* Recent Tasks Skeleton */}
       <section className="w-full overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-7">
@@ -52,7 +44,7 @@ const DashboardSkeleton = () => {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <div className="min-w-[650px]">
+          <div className="min-w-162.5">
             {/* Table Heading */}
             <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1fr] gap-4 rounded-xl bg-(--bg-hover) px-5 py-3">
               {Array.from({ length: 4 }).map((_, index) => (
