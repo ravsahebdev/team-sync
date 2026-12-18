@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Outlet } from "react-router";
-import AsideNav from "../../features/dashboard/ui/components/AsideNav";
-import TopNav from "../../features/dashboard/ui/components/TopNav";
+import { Outlet } from "react-router"; 
+import AsideNav from "./components/AsideNav";
+import TopNav from "./components/TopNav";
 
 const DashboardLayout = () => {
   const { mode } = useSelector((store) => store.mode);

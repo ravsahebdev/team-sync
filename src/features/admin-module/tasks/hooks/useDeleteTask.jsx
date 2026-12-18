@@ -23,6 +23,8 @@ const useDeleteTask = () => {
         queryKey: ["kanban-data"],
       });
 
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+
       toast.success("Task deleted successfully!");
     },
 

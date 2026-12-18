@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, useRouteError } from "react-router";
 
-const DashboardError = () => {
+const AppErrorBoundary = () => {
   const error = useRouteError();
 
   const errorMessage = isRouteErrorResponse(error)
@@ -26,4 +26,4 @@ const DashboardError = () => {
   );
 };
 
-export default DashboardError;
+export default AppErrorBoundary;

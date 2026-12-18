@@ -7,7 +7,7 @@ const ProtectedRoutes = () => {
   if (isLoading) return <h1>Loading...</h1>;
 
   if (!employee) {
-    return <Navigate to={"/"} />;
+    return <Navigate to={"/"} replace />;
   }
 
   return <Outlet />;

@@ -1,44 +1,45 @@
 import {
-  ChartArea,
-  File,
+  Files,
   LayoutDashboard,
-  List,
-  Presentation,
+  ClipboardList,
   Settings,
-  User,
-  UserCircleIcon,
+  MessagesSquare,
+  Building2,
+  Users,
+  CalendarCheck,
+  ContactRound,
 } from "lucide-react";
 
 export let employeeNavigation = [
   {
     path: "/home",
     title: "Dashboard",
-    icon: <LayoutDashboard />,
+    icon: LayoutDashboard,
   },
   {
     path: "/home/myTask",
     title: "My-Task",
-    icon: <List />,
+    icon: ClipboardList,
   },
   {
     path: "/home/chat",
     title: "Chats",
-    icon: <ChartArea />,
+    icon: MessagesSquare,
   },
   {
     path: "/home/attendance",
     title: "Attendance",
-    icon: <Presentation />,
+    icon: CalendarCheck,
   },
   {
     path: "/home/profile",
     title: "Profile",
-    icon: <User />,
+    icon: ContactRound,
   },
   {
     path: "/home/setting",
     title: "Settings",
-    icon: <Settings />,
+    icon: Settings,
   },
 ];
 
@@ -46,36 +47,36 @@ export let adminNavigation = [
   {
     path: "/home",
     title: "Dashboard",
-    icon: <LayoutDashboard />,
+    icon: LayoutDashboard,
   },
   {
     path: "/home/tasks",
     title: "Task",
-    icon: <List />,
+    icon: ClipboardList,
   },
   {
     path: "/home/department",
     title: "Department",
-    icon: <UserCircleIcon />,
+    icon: Building2,
   },
   {
     path: "/home/chat",
     title: "Chats",
-    icon: <ChartArea />,
+    icon: MessagesSquare,
   },
   {
     path: "/home/employee",
     title: "Employee",
-    icon: <User />,
+    icon: Users,
   },
   {
     path: "/home/document",
     title: "Documents",
-    icon: <File />,
+    icon: Files,
   },
   {
     path: "/home/setting",
     title: "Settings",
-    icon: <Settings />,
+    icon: Settings,
   },
 ];

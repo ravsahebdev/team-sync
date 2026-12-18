@@ -1,11 +1,11 @@
 import { axiosInstance } from "../../../config/axiosInstance";
 
-const getDashboardData = async () => {
+const getDashboardData = async (signal) => {
   try {
-    let res = await axiosInstance.get("/dashboard/stats");
+    const res = await axiosInstance.get("/dashboard/stats", { signal });
     return res.data.data;
   } catch (error) {
-    console.log("error in getDashboardData", error);
+    console.log("error in getDashboardData", error.message);
     throw error;
   }
 };

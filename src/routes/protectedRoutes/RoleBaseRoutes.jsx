@@ -1,10 +1,10 @@
 import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router";
 
-const RoleBaseRoutes = ({ allowedRoles }) => { // admin
-  let { employee } = useSelector((store) => store.auth); // admin
+const RoleBaseRoutes = ({ allowedRoles }) => {  
+  let { employee } = useSelector((store) => store.auth);  
 
-  if (!allowedRoles.includes(employee?.role)) { // admin
+  if (!allowedRoles.includes(employee?.role)) { 
     return <Navigate to={"/unauthorized"} />;
   }
 

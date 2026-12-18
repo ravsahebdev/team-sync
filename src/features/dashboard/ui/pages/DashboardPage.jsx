@@ -1,14 +1,17 @@
 import ErrorState from "../../../../shared/ui/components/ErrorState";
-import { useDashboard } from "../../hooks/useDahboard";
+import useDashboard from "../../hooks/useDashboard";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardStats from "../components/DashboardStats";
 import RecentTasks from "../components/RecentTasks";
 import DashboardSkeleton from "../components/skeleton/DashboardSkeleton";
 
-const HomePage = () => {
-  const { data, isPending, error, refetch } = useDashboard();
+const DashboardPage = () => {
+  const { data, isPending, error, refetch, isFetching } = useDashboard();
 
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (error && !data)
+    return (
+      <ErrorState error={error} onRetry={refetch} isRetrying={isFetching} />
+    );
   if (isPending) return <DashboardSkeleton />;
 
   return (
@@ -25,4 +28,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+export default DashboardPage;

@@ -1,5 +1,11 @@
-import { memo } from "react";
-import { AlertTriangle, WifiOff, ShieldAlert, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  WifiOff,
+  ShieldAlert,
+  RefreshCw,
+  AlertCircle,
+  X,
+} from "lucide-react";
 
 const errorConfig = {
   400: {
@@ -54,7 +60,7 @@ const errorConfig = {
   },
 };
 
-const ErrorState = ({ error, onRetry }) => {
+const ErrorState = ({ error, onRetry, isRetrying }) => {
   const statusCode =
     error?.response?.status ??
     error?.response?.data?.statusCode ??
@@ -77,48 +83,73 @@ const ErrorState = ({ error, onRetry }) => {
     : errorConfig[statusCode] || {
         title: "Something Went Wrong",
         message: "An unexpected error occurred. Please try again.",
-        icon: AlertTriangle,
+        icon: AlertCircle,
       };
 
   const Icon = config.icon;
 
   return (
     <div className="flex min-h-[60vh] w-full items-center justify-center px-4 py-10">
-      <div className="flex max-w-md flex-col items-center text-center">
-        {/* Error Icon */}
-        <div className="mb-6 flex size-20 items-center justify-center rounded-2xl bg-(--bg-hover) text-(--text-secondary)">
-          <Icon size={38} strokeWidth={1.7} />
+      <div className="relative flex flex-col items-center w-full max-w-md overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) p-7 text-center shadow-xl sm:p-9">
+        {/* Top Accent */}
+        <div className="absolute left-0 top-0 h-1 w-full bg-(--tertiary)" />
+
+        {/* Decorative Background */}
+        <div className="pointer-events-none absolute -right-16 -top-16 size-40 rounded-full bg-(--tertiary)/5 blur-3xl" />
+
+        {/* Close / Status Icon */}
+        <div className="relative mx-auto mb-6 flex size-20 items-center justify-center rounded-2xl border border-(--tertiary)/20 bg-(--tertiary)/10">
+          <Icon size={38} strokeWidth={1.6} className="text-(--tertiary)" />
         </div>
 
+        {/* Error Label */}
+        <p className="mb-2 text-[11px] font-bold tracking-[0.2em] text-(--tertiary)">
+          ERROR OCCURRED
+        </p>
+
         {/* Error Information */}
-        <h2 className="text-2xl font-bold text-(--text-primary)">
+        <h2 className="text-2xl font-bold tracking-tight text-(--text-primary)">
           {config.title}
         </h2>
 
-        <p className="mt-3 text-sm leading-6 text-(--text-secondary)">
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-(--text-secondary)">
           {config.message}
         </p>
 
-        {/* Status Code */}
+        {/* Error Code */}
         {statusCode && (
-          <p className="mt-3 text-xs text-(--text-muted)">
-            Error Code: {statusCode}
-          </p>
+          <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-lg border border-(--border-color) bg-(--bg-hover) px-3 py-2">
+            <span className="size-1.5 rounded-full bg-(--tertiary)" />
+            <span className="text-xs text-(--text-muted)">Error Code</span>
+            <span className="text-xs font-semibold tabular-nums text-(--text-primary)">
+              {statusCode}
+            </span>
+          </div>
         )}
 
         {/* Retry Button */}
         {onRetry && (
           <button
-            onClick={onRetry}
-            className="mt-6 flex items-center gap-2 rounded-lg bg-(--primary-button-bg) px-5 py-3 font-semibold text-white transition hover:brightness-110 active:scale-95"
+            type="button"
+            onClick={() => onRetry()}
+            disabled={isRetrying}
+            aria-busy={isRetrying}
+            className="mt-7 inline-flex w-[50%] items-center justify-center gap-2 rounded-xl bg-(--primary-button-bg) px-5 py-3 text-sm font-semibold text-(--primary-button-text) shadow-sm transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-(--tertiary) focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            <RefreshCw size={17} />
-            Try Again
+            <RefreshCw size={16} className={isRetrying ? "animate-spin" : ""} />
+            {isRetrying ? "Retrying..." : "Try Again"}
           </button>
         )}
+
+        {/* Footer */}
+        <div className="mt-7 w-95 border-t border-(--border-color) pt-5">
+          <p className="text-xs text-(--text-muted)">
+            TeamSync · We're here to help
+          </p>
+        </div>
       </div>
     </div>
   );
 };
 
-export default memo(ErrorState);
+export default ErrorState;

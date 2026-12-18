@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { logoutApi } from "../api/logoutApi";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
@@ -6,6 +6,7 @@ import { removeEmployee } from "../../auth/state/authSlice";
 
 const useLogout = () => {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
 
   const handleLogout = () => {
     mutate();
@@ -16,6 +17,7 @@ const useLogout = () => {
     mutationFn: logoutApi,
     onSuccess: () => {
       dispatch(removeEmployee());
+      queryClient.clear();
       toast.success("User logged out");
     },
     onError: (error) => {

@@ -1,4 +1,3 @@
-import { memo } from "react";
 import Skeleton from "../../../../../shared/ui/components/skeleton/Skeleton";
 
 const RecentTasksSkeleton = () => {
@@ -76,4 +75,4 @@ const RecentTasksSkeleton = () => {
   );
 };
 
-export default memo(RecentTasksSkeleton);
+export default RecentTasksSkeleton;

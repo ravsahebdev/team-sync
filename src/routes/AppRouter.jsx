@@ -13,10 +13,10 @@ import RoleBaseRoutes from "./protectedRoutes/RoleBaseRoutes";
 import { adminRoutes } from "./adminRoutes";
 import { employeeRoutes } from "./employeeRoutes";
 
-import DashboardError from "../app/components/DashboardError";
+import AppErrorBoundary from "../app/components/AppErrorBoundary";
 import NotFound from "../app/components/NotFound";
 
-const AppRouter = () => { 
+const AppRouter = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -43,7 +43,7 @@ const AppRouter = () => {
         {
           path: "home",
           element: <ProtectedRoutes />,
-          errorElement: <DashboardError />,
+          errorElement: <AppErrorBoundary />,
           children: [
             {
               element: <DashboardLayout />,
@@ -61,7 +61,7 @@ const AppRouter = () => {
               ],
             },
           ],
-        }, 
+        },
         { path: "*", element: <NotFound /> },
       ],
     },

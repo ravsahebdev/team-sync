@@ -14,6 +14,7 @@ const useUpdateTaskStatus = () => {
         queryClient.invalidateQueries({ queryKey: ["tasks"] }),
         queryClient.invalidateQueries({ queryKey: ["taskAnalytics"] }),
         queryClient.invalidateQueries({ queryKey: ["kanban-data"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboardData"] }),
       ]);
       toast.success("Task status updated successfully!");
     },
