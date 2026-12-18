@@ -1,20 +1,15 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 
 const DepartmentToolbar = ({ search, setSearch, sort, setSort }) => {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-(--border-color) bg-(--bg-surface) p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col rounded-xl border border-(--border-color) bg-(--bg-surface) p-4 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1">
-        <Search
-          size={17}
-          className="absolute top-1/2 left-3 -translate-y-1/2 text-(--text-muted)"
-        />
-
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by department or manager..."
-          className="w-full rounded-lg border border-(--border-color) bg-(--bg-primary) py-2.5 pr-10 pl-10 text-sm text-(--text-primary) outline-none transition placeholder:text-(--text-muted) focus:border-(--tertiary)"
+        <SearchInput
+          searchValue={search}
+          onChangeHandler={setSearch}
+          Inputplaceholder="Search by department or manager..."
+          variant="golden"
         />
 
         {search && (
@@ -37,12 +32,32 @@ const DepartmentToolbar = ({ search, setSearch, sort, setSort }) => {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="w-full appearance-none rounded-lg border border-(--border-color) bg-(--bg-primary) py-2.5 pr-3 pl-9 text-sm text-(--text-primary) outline-none focus:border-(--tertiary)"
+          className="w-full appearance-none rounded-lg border border-(--border-color) bg-(--bg-primary) py-2.5 pr-3 pl-9 text-sm text-(--text-primary) outline-none"
         >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-          <option value="name">Name: A to Z</option>
-          <option value="members">Most Members</option>
+          <option
+            className="bg-(--bg-surface) text-(--text-primary)"
+            value="newest"
+          >
+            Newest First
+          </option>
+          <option
+            className="bg-(--bg-surface) text-(--text-primary)"
+            value="oldest"
+          >
+            Oldest First
+          </option>
+          <option
+            className="bg-(--bg-surface) text-(--text-primary)"
+            value="name"
+          >
+            Name: A to Z
+          </option>
+          <option
+            className="bg-(--bg-surface) text-(--text-primary)"
+            value="members"
+          >
+            Most Members
+          </option>
         </select>
       </div>
     </div>

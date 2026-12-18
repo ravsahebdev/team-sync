@@ -1,21 +1,27 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router";
 
 import { useDepartment } from "../../hooks/useDepartment";
 
 import AllDepartmentsHeader from "../components/all-departments/AllDepartmentsHeader";
-import DepartmentStats from "../components/department/DepartmentStats";
+import DepartmentStats from "../components/all-departments/DepartmentStats";
 import DepartmentToolbar from "../components/all-departments/DepartmentToolbar";
 import DepartmentGrid from "../components/all-departments/DepartmentGrid";
 import DepartmentEmptyState from "../components/all-departments/DepartmentEmptyState";
 
 import ErrorState from "../../../../../shared/ui/components/ErrorState";
+import AllDepartmentsSkeleton from "../components/departmentSkeleton/AllDepartmentsSkeleton";
+import DepartmentDetailsModal from "../components/all-departments/departmentModal/DepartmentDetailsModal";
 
 const AllDepartments = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("newest");
+  const navigate = useNavigate();
 
   const { data, isPending, error, refetch } = useDepartment();
+
+  const [selectedDepartment, setSelectedDepartment] = useState(null);
 
   // Normalize department response
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,24 +69,48 @@ const AllDepartments = () => {
     return result;
   }, [departments, search, sort]);
 
-  // View department
+  const actionLocks = useRef({
+    view: false,
+    edit: false,
+    delete: false,
+  });
+
+  const handleAction = (action, callback, department) => {
+    if (actionLocks.current[action]) return;
+
+    actionLocks.current[action] = true;
+
+    callback(department);
+
+    setTimeout(() => {
+      actionLocks.current[action] = false;
+    }, 3000); 
+  };
+
+  // View
   const handleView = (department) => {
-    toast.info(`Viewing ${department.name}`);
-    // Department details page baad mein connect karenge.
+    setSelectedDepartment(department);
   };
 
-  // Edit department
+  // Edit
   const handleEdit = (department) => {
-    toast.info(`Edit ${department.name} - Coming soon`);
-    // Edit functionality baad mein connect karenge.
+    navigate("/home/department", {
+      state: { department },
+    });
   };
 
-  // Delete department
+  // Delete
   const handleDelete = (department) => {
-    toast.info(`Delete ${department.name} - Coming soon`);
-    // Delete API baad mein connect karenge.
+    handleAction(
+      "delete",
+      (item) => {
+        toast.info(`Delete ${item.name} - Coming soon`);
+      },
+      department,
+    );
   };
 
+  // Error State
   if (error) {
     return (
       <main className="space-y-6 pb-8">
@@ -90,8 +120,13 @@ const AllDepartments = () => {
     );
   }
 
+  // Loading State
+  if (isPending) {
+    return <AllDepartmentsSkeleton />;
+  }
+
   return (
-    <main className="space-y-6 pb-8">
+    <main className="space-y-5.5 pb-8">
       {/* Page Header */}
       <AllDepartmentsHeader />
 
@@ -114,11 +149,11 @@ const AllDepartments = () => {
           <span className="text-sm text-(--text-muted)">
             Showing{" "}
             <span className="font-semibold text-(--text-primary)">
-              {isPending ? "—" : filteredDepartments.length}
+              {filteredDepartments.length}
             </span>{" "}
             of{" "}
             <span className="font-semibold text-(--text-primary)">
-              {isPending ? "—" : departments.length}
+              {departments.length}
             </span>{" "}
             departments
           </span>
@@ -132,18 +167,8 @@ const AllDepartments = () => {
           setSort={setSort}
         />
 
-        {/* Loading */}
-        {isPending ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-64 animate-pulse rounded-xl border border-(--border-color) bg-(--skeleton-bg)"
-              />
-            ))}
-          </div>
-        ) : filteredDepartments.length > 0 ? (
-          /* Department Cards */
+        {/* Department Cards / Empty State */}
+        {filteredDepartments.length > 0 ? (
           <DepartmentGrid
             departments={filteredDepartments}
             onView={handleView}
@@ -151,10 +176,16 @@ const AllDepartments = () => {
             onDelete={handleDelete}
           />
         ) : (
-          /* Empty State */
           <DepartmentEmptyState isSearching={search.trim().length > 0} />
         )}
       </section>
+
+      {/* Department Details Modal */}
+      <DepartmentDetailsModal
+        isOpen={Boolean(selectedDepartment)}
+        department={selectedDepartment}
+        onClose={() => setSelectedDepartment(null)}
+      />
     </main>
   );
 };

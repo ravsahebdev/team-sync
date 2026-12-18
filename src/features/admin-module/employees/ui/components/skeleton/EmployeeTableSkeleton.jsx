@@ -1,51 +1,28 @@
-import Skeleton from "../../../../../../shared/ui/components/skeleton/Skeleton";
+import EmployeeTableHeaderSkeleton from "./EmployeeTableHeaderSkeleton";
+import EmployeeTableRowSkeleton from "./EmployeeTableRowSkeleton";
 
-const EmployeeTableSkeleton = () => {
+const EmployeeTableSkeleton = ({ rows = 6 }) => {
   return (
-    <>
-      {[1, 2, 3, 4, 5, 6, 7, 8].map((row) => (
-        <tr key={row}>
-          {/* Profile */}
-          <td className="border-b border-(--row-border) py-5 pl-6">
-            <div className="flex gap-3 items-center">
-              <Skeleton className="skeleton-shimmer w-12 h-12 rounded-full shrink-0" />
+    <div>
+      <table className="w-full table-fixed border-separate border-spacing-0 bg-(--bg-surface)">
+        <colgroup>
+          <col className="w-[32%]" />
+          <col className="w-[14%]" />
+          <col className="w-[18%]" />
+          <col className="w-[12%]" />
+          <col className="w-[14%]" />
+          <col className="w-[10%]" />
+        </colgroup>
 
-              <div className="flex flex-col gap-2">
-                <Skeleton className="skeleton-shimmer h-4 w-28" />
-                <Skeleton className="skeleton-shimmer h-3 w-36" />
-              </div>
-            </div>
-          </td>
+        <EmployeeTableHeaderSkeleton />
 
-          {/* Status */}
-          <td className="border-b border-(--row-border)">
-            <div className="flex justify-center">
-              <Skeleton className="skeleton-shimmer h-7 w-20 rounded-full" />
-            </div>
-          </td>
-
-          {/* Role */}
-          <td className="border-b border-(--row-border)">
-            <Skeleton className="skeleton-shimmer h-4 w-24" />
-          </td>
-
-          {/* Department */}
-          <td className="border-b border-(--row-border)">
-            <Skeleton className="skeleton-shimmer h-4 w-28" />
-          </td>
-
-          {/* Join Date */}
-          <td className="border-b border-(--row-border)">
-            <Skeleton className="skeleton-shimmer h-4 w-24" />
-          </td>
-
-          {/* Action */}
-          <td className="border-b border-(--row-border)">
-            <Skeleton className="skeleton-shimmer h-8 w-20 rounded-lg" />
-          </td>
-        </tr>
-      ))}
-    </>
+        <tbody>
+          {Array.from({ length: rows }).map((_, index) => (
+            <EmployeeTableRowSkeleton key={index} />
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
 

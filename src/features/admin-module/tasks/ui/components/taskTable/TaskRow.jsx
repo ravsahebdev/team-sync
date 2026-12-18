@@ -3,7 +3,6 @@ import {
   CalendarDays,
   Flag,
   ChevronDown,
-  EllipsisVertical,
 } from "lucide-react";
 import useUpdateTaskStatus from "../../../hooks/useUpdateTaskStatus";
 import TaskAction from "./TaskAction";
@@ -82,18 +81,18 @@ const TaskRow = ({
   return (
     <tr className="hover:bg-(--row-hover-bg) transition-colors duration-200">
       {/* Task */}
-      <td className="p-7 border-b border-(--table-border)">
+      <td className="py-7 pl-5 border-b border-(--table-border)">
         <p
           className="font-semibold text-(--text-primary) truncate"
           title={title}
         >
-          {title?.length > 15 ? `${title.slice(0, 15)}...` : title}
+          {title?.length > 22 ? `${title.slice(0, 22)}...` : title}
         </p>
       </td>
 
       {/* Assignee */}
       <td className="border-b border-(--table-border)">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div className="w-12 h-12 shrink-0 aspect-square rounded-full bg-yellow-500/10 text-yellow-500 flex items-center justify-center font-semibold">
             {initial}
           </div>
@@ -118,7 +117,7 @@ const TaskRow = ({
       {/* Priority */}
       <td className="border-b border-(--table-border) text-center">
         <span
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-medium capitalize ${
+          className={`inline-flex items-center gap-2 px-4 py-1.75 text-[14px] rounded-full font-medium capitalize ${
             priorityStyles[priority] || "bg-gray-500/10 text-gray-500"
           }`}
         >
@@ -136,7 +135,7 @@ const TaskRow = ({
           <button
             type="button"
             onClick={handleStatusToggle}
-            className={`inline-flex items-center justify-between gap-3 px-4 py-2 rounded-full font-medium transition-colors ${
+            className={`inline-flex items-center justify-between gap-1 px-4 py-1.75 text-[14px] rounded-full font-medium transition-colors ${
               status === "todo"
                 ? "bg-blue-500/10 text-blue-400"
                 : status === "in-progress"
@@ -187,9 +186,9 @@ const TaskRow = ({
       </td>
 
       {/* Due Date */}
-      <td className="px-5 border-b border-(--table-border)">
+      <td className="border-b border-(--table-border)">
         <div
-          className={`flex items-center gap-3 ${
+          className={`flex items-center gap-2  ${
             isOverdue ? "text-red-500" : "text-(--text-primary)"
           }`}
         >

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { getAllEmployees } from "../api/getAllEmployees";
@@ -35,7 +35,7 @@ const useEmployeeList = () => {
         },
       }),
     staleTime: 10 * 60 * 1000,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
   });
 
   // Pagination Handler

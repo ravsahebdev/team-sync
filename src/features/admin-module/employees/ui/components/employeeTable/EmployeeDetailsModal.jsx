@@ -128,7 +128,7 @@ const EmployeeDetailsModal = ({ employee, onClose }) => {
               <img
                 src={avatar}
                 alt={name}
-                className="h-16 w-16 rounded-full border-2 object-cover"
+                className="h-30 w-30 rounded-full border-2 object-cover"
                 style={{ borderColor: "var(--border-color)" }}
               />
             ) : (

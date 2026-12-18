@@ -1,15 +1,17 @@
-import useEmployeeList from "../../../employees/hooks/useEmployeeList";
+import useAllEmployees from "../../../employees/hooks/useAllEmployees";
 import { useCreateDepartment } from "../../hooks/useCreateDepartment";
+import { useLocation } from "react-router";
 
 import CreateDepartment from "../components/department/CreateDepartment";
 import DepartmentHeader from "../components/department/DepartmentHeader";
 import DepartmentPreview from "../components/department/DepartmentPreview";
-import DepartmentStats from "../components/department/DepartmentStats";
 import DepartmentErrorModal from "../components/department/modals/DepartmentErrorModal";
 import SetupChecklist from "../components/department/SetupChecklist";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
+import DepartmentSkeleton from "../components/departmentSkeleton/DepartmentSkeleton";
+import useUpdateDepartment from "../../hooks/useUpdateDepartment";
 
 const initialFormData = {
   name: "",
@@ -23,7 +25,25 @@ const Department = () => {
   const [search, setSearch] = useState("");
   const [showErrorModal, setShowErrorModal] = useState(false);
 
-  const { data: employeeData, isPending: employeesPending } = useEmployeeList();
+  const location = useLocation();
+  const departmentToEdit = location.state?.department;
+
+  useEffect(() => {
+    if (!departmentToEdit) return;
+
+    setFormData({
+      name: departmentToEdit.name || "",
+      description: departmentToEdit.description || "",
+      manager: departmentToEdit.manager?._id || "",
+      employees:
+        departmentToEdit.employees?.map((employee) => employee._id) || [],
+    });
+  }, [departmentToEdit]);
+
+  const isEditMode = Boolean(departmentToEdit);
+
+  const { data: employeeData, isPending: employeesPending } = useAllEmployees();
+  const { updateDepartment, isPending: isUpdating } = useUpdateDepartment();
 
   const { createDepartment, isPending } = useCreateDepartment();
 
@@ -78,8 +98,28 @@ const Department = () => {
     submitDepartment();
   };
 
-  // Create department API call
+  // Create department and update department API call
   const submitDepartment = () => {
+    if (isEditMode) {
+      updateDepartment(
+        {
+          departmentId: departmentToEdit._id,
+          departmentData: formData,
+        },
+        {
+          onSuccess: () => {
+            toast.success("Department updated successfully");
+            setShowErrorModal(false);
+          },
+          onError: () => {
+            setShowErrorModal(true);
+          },
+        },
+      );
+
+      return;
+    }
+
     createDepartment(formData, {
       onSuccess: () => {
         setShowErrorModal(false);
@@ -103,11 +143,13 @@ const Department = () => {
     setShowErrorModal(false);
   };
 
-  return (
-    <main className="space-y-7 pb-8">
-      <DepartmentHeader />
+  if (employeesPending) {
+    return <DepartmentSkeleton />;
+  }
 
-      <DepartmentStats />
+  return (
+    <main className="space-y-5.5 pb-8">
+      <DepartmentHeader />
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* Left Side - Create Department Form */}
@@ -123,7 +165,8 @@ const Department = () => {
             handleEmployeeToggle={handleEmployeeToggle}
             resetForm={resetForm}
             handleSubmit={handleSubmit}
-            isPending={isPending || employeesPending}
+            isPending={isPending || isUpdating || employeesPending}
+            isEditMode={isEditMode}
           />
         </div>
 
@@ -146,7 +189,8 @@ const Department = () => {
         <DepartmentErrorModal
           onClose={handleCloseModal}
           onRetry={handleRetry}
-          isPending={isPending}
+          isPending={isPending || isUpdating}
+          isEditMode={isEditMode}
         />
       )}
     </main>

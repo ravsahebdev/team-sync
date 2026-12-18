@@ -1,6 +1,6 @@
-import { Plus, RotateCcw } from "lucide-react";
+import { Plus, RotateCcw, Save } from "lucide-react";
 
-const DepartmentFormActions = ({ resetForm, isPending }) => {
+const DepartmentFormActions = ({ resetForm, isPending, isEditMode }) => {
   return (
     <div className="flex flex-col-reverse gap-3 border-t border-(--border-color) pt-5 sm:flex-row sm:justify-end">
       <button
@@ -18,8 +18,15 @@ const DepartmentFormActions = ({ resetForm, isPending }) => {
         disabled={isPending}
         className="flex items-center gap-2.5 cursor-pointer rounded-lg px-4 py-2.5 bg-(--primary-button-bg) text-(--primary-button-text) font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <Plus size={18} />
-        {isPending ? "Creating..." : "Create Department"}
+        {isEditMode ? <Save size={18} /> : <Plus size={18} />}
+
+        {isPending
+          ? isEditMode
+            ? "Updating..."
+            : "Creating..."
+          : isEditMode
+            ? "Update Department"
+            : "Create Department"}
       </button>
     </div>
   );

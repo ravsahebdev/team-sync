@@ -1,4 +1,5 @@
-import { Check, Search, Users, X } from "lucide-react";
+import { Check, Users, X } from "lucide-react";
+import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 
 const DepartmentEmployees = ({
   employees = [],
@@ -8,9 +9,6 @@ const DepartmentEmployees = ({
   setSearch,
   handleEmployeeToggle,
 }) => {
-  const inputClass =
-    "w-full rounded-xl border border-(--border-color) bg-(--bg-main) px-4 py-3 text-sm text-(--text-primary) placeholder:text-(--text-muted) outline-none transition focus:border-(--tertiary) focus:ring-2 focus:ring-(--tertiary)/20";
-
   const getInitials = (name = "") =>
     name
       .split(" ")
@@ -42,17 +40,11 @@ const DepartmentEmployees = ({
       </p>
 
       <div className="relative mb-4">
-        <Search
-          size={18}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-(--text-muted)"
-        />
-
-        <input
-          type="search"
-          placeholder="Search employees by name or email..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className={`${inputClass} pl-11`}
+        <SearchInput
+          Inputplaceholder="Search employees..."
+          searchValue={search}
+          onChangeHandler={setSearch}
+          variant="golden"
         />
       </div>
 

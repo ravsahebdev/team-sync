@@ -28,10 +28,10 @@ const TaskTable = ({ tasks }) => {
       <table className="w-full table-fixed bg-(--bg-surface) border-separate border-spacing-0">
         <colgroup>
           <col className="w-[22%]" />
-          <col className="w-[20%]" />
-          <col className="w-[15%]" />
-          <col className="w-[16%]" />
-          <col className="w-[17%]" />
+          <col className="w-[24%]" />
+          <col className="w-[12%]" />
+          <col className="w-[18%]" />
+          <col className="w-[14%]" />
           <col className="w-[10%]" />
         </colgroup>
 

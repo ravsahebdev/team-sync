@@ -1,13 +1,27 @@
 import { Search } from "lucide-react";
 import { memo } from "react";
 
-const SearchInput = ({ Inputplaceholder, searchValue, onChangeHandler }) => {
+const SearchInput = ({
+  Inputplaceholder,
+  searchValue,
+  onChangeHandler,
+  variant = "gray",
+}) => {
+  const variants = {
+    golden:
+      "w-[98%] rounded-lg transition focus-within:border-(--tertiary) focus-within:ring-2 focus-within:ring-(--tertiary)/20",
+
+    gray: "w-100 rounded-sm transition focus-within:border-(--bg-hover) focus-within:ring-3 focus-within:ring-(--bg-hover)/20",
+  };
+
   return (
-    <div className="flex gap-4 items-center w-[40%] rounded px-3 py-2 bg-(--bg-surface) border border-(--border-color)">
-      <Search size={23} className="cursor-pointer" />
+    <div
+      className={`flex items-center gap-4 border border-(--border-color) bg-(--bg-surface) px-3 py-2 ${variants[variant]}`}
+    >
+      <Search size={20} className="shrink-0 cursor-pointer" />
 
       <input
-        className="outline-0 w-full"
+        className="w-full min-w-0 bg-transparent text-(--text-primary) outline-none placeholder:text-(--text-muted)"
         type="text"
         placeholder={Inputplaceholder}
         value={searchValue}

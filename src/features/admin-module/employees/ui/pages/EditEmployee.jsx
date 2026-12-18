@@ -13,7 +13,6 @@ import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsFo
 import FormActions from "../components/addEmployee/FormActions";
 
 import useDepartments from "../../hooks/useDepartments";
-import EmployeePageSkeleton from "../components/skeleton/EmployeePageSkeleton";
 import ErrorState from "../../../../../shared/ui/components/ErrorState";
 
 const EditEmployee = () => {
@@ -89,10 +88,6 @@ const EditEmployee = () => {
       data: updatedData,
     });
   };
-
-  if (departmentsPending || isPending) {
-    return <EmployeePageSkeleton />;
-  }
 
   if (departmentsError) {
     return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;

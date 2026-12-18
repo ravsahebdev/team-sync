@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 
-import AllDepartmentsHeader from "./AllDepartmentsHeader";
-import DepartmentStats from "../department/DepartmentStats";
+import AllDepartmentsHeader from "./AllDepartmentsHeader"; 
 import DepartmentToolbar from "./DepartmentToolbar";
 import DepartmentGrid from "./DepartmentGrid";
 import DepartmentEmptyState from "./DepartmentEmptyState";
+import DepartmentStats from "../department/DepartmentStats";
 
 const AllDepartments = ({
   departments = [],

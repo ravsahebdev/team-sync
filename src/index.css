@@ -89,7 +89,8 @@
    /* COLORS */
    --primary: #6063EE;
    --secondary: #475569;
-   --tertiary: #c2410c;
+   /* --tertiary: #c2410c; */
+   --tertiary: #b9912e;
 
    --success: #16a34a;
    --warning: #ca8a04;

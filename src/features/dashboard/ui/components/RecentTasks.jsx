@@ -72,14 +72,20 @@ const RecentTasks = ({ recentTasks = [] }) => {
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <div className="min-w-162.5">
-          {/* Table Header */}
-          <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1fr] items-center rounded-xl bg-(--bg-hover) px-5 py-3 text-sm font-semibold text-(--text-secondary)">
-            <span>Task Title</span>
-            <span>Assigned To</span>
-            <span>Priority</span>
-            <span>Status</span>
-          </div>
+        <table className="w-full min-w-162.5 table-fixed">
+          <thead>
+            <tr className="rounded-xl bg-(--bg-hover) text-sm font-semibold text-(--text-secondary)">
+              <th className="w-[35%] rounded-l-xl px-5 py-3 text-left">
+                Task Title
+              </th>
+              <th className="w-[20%] px-5 pl-7 py-3 text-left">Assigned To</th>
+              <th className="w-[25%] px-5 py-3 text-center">Priority</th>
+              <th className="w-[20%] rounded-r-xl px-5 py-3 text-center">
+                Status
+              </th>
+            </tr>
+          </thead>
+
           <TaskRow
             getPriorityStyle={getPriorityStyle}
             getStatusStyle={getStatusStyle}
@@ -87,7 +93,7 @@ const RecentTasks = ({ recentTasks = [] }) => {
             getInitials={getInitials}
             recentTasks={recentTasks}
           />
-        </div>
+        </table>
       </div>
     </section>
   );

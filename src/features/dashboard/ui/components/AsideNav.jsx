@@ -2,18 +2,12 @@ import {
   adminNavigation,
   employeeNavigation,
 } from "../../../../app/constants/navigations";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import NavigationTab from "./NavigationTab";
-import { toggleTheme } from "../../../../shared/state/themeSlice";
-import { MoonStar, SunIcon } from "lucide-react";
 import TeamSyncLogo from "../../../../assets/TeamSync_Logo.png";
-
 
 const AsideNav = ({ closeAside = () => {} }) => {
   const { employee } = useSelector((store) => store.auth);
-  const { mode } = useSelector((store) => store.mode);
-  const dispatch = useDispatch();
-
   const navigation =
     employee?.role === "admin" ? adminNavigation : employeeNavigation;
 
@@ -21,13 +15,9 @@ const AsideNav = ({ closeAside = () => {} }) => {
     if (closeAside) closeAside();
   };
 
-  const handleTheme = () => {
-    dispatch(toggleTheme());
-  };
-
   // Desktop sidebar (visible on md+)
   const desktopSidebar = (
-    <nav className="hidden md:flex w-58 flex-col gap-6 h-full bg-[--bg-surface]">
+    <nav className="hidden md:flex w-50 flex-col gap-6 h-full bg-[--bg-surface]">
       <div className="pl-4">
         <img
           src={TeamSyncLogo}
@@ -45,43 +35,6 @@ const AsideNav = ({ closeAside = () => {} }) => {
             onClick={handleLinkClick}
           />
         ))}
-      </div>
-
-      {/* Theme  */}
-      <div className="border-t border-(--border-color) pt-8">
-        <div className="flex items-center justify-center gap-8">
-          <span className="text-base font-medium text-(--text-primary)">
-            Theme
-          </span>
-
-          <div className="flex items-center gap-2.5">
-            <SunIcon
-              size={21}
-              className={mode === "light" ? "text-blue-500" : "text-gray-400"}
-            />
-
-            <button
-              type="button"
-              onClick={handleTheme}
-              aria-label="Toggle theme"
-              aria-pressed={mode === "dark"}
-              className={`relative h-7 w-14 rounded-full cursor-pointer transition-colors duration-300 ${
-                mode === "dark" ? "bg-blue-600" : "bg-gray-400"
-              }`}
-            >
-              <span
-                className={`absolute top-1 size-5 rounded-full bg-white shadow-md transition-all duration-300 ${
-                  mode === "dark" ? "left-8" : "left-1"
-                }`}
-              />
-            </button>
-
-            <MoonStar
-              size={21}
-              className={mode === "dark" ? "text-blue-400" : "text-gray-400"}
-            />
-          </div>
-        </div>
       </div>
     </nav>
   );

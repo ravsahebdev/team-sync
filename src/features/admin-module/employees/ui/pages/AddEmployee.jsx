@@ -8,7 +8,6 @@ import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsFo
 import FormActions from "../components/addEmployee/FormActions";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
 import useDepartments from "../../hooks/useDepartments";
-import EmployeePageSkeleton from "../components/skeleton/EmployeePageSkeleton";
 
 const AddEmployee = () => {
   const navigation = useNavigate();
@@ -55,7 +54,7 @@ const AddEmployee = () => {
     return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
   }
 
-  if (departmentsPending) return <EmployeePageSkeleton />;
+
   return (
     <div className="w-full space-y-6">
       <AddEmployeeHeader />

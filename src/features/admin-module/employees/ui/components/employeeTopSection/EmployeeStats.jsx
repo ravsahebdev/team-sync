@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Users, UserCheck, Building2, UserRoundX } from "lucide-react";
 
 import StatsCard from "../../../../../../shared/ui/components/StatsCard";
+import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
 
 const EmployeeStats = ({
   totalEmployees,
@@ -41,11 +42,11 @@ const EmployeeStats = ({
   ];
 
   return (
-    <div className="grid grid-cols-4 gap-4 w-full">
+    <StatsGrid>
       {cards.map((card) => (
         <StatsCard key={card.title} {...card} />
       ))}
-    </div>
+    </StatsGrid>
   );
 };
 

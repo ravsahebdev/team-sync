@@ -11,10 +11,10 @@ const OverallProgressSkeleton = () => {
       </div>
 
       {/* Progress Bar */}
-      <div className="skeleton-shimmer mt-4 h-2 w-full overflow-hidden rounded-full" />
+      <div className="skeleton-shimmer mt-4.25 h-2 w-full overflow-hidden rounded-full" />
 
       {/* Status Legend */}
-      <div className="mt-5 flex flex-wrap items-center gap-6">
+      <div className="mt-7 flex flex-wrap items-center gap-6">
         {/* Completed */}
         <div className="flex items-center gap-2">
           <div className="skeleton-shimmer h-3 w-3 rounded-full" />

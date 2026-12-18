@@ -5,11 +5,11 @@ import { toast } from "react-toastify";
 import useProfile from "../../hooks/useProfile";
 import { addEmployee } from "../../../auth/state/authSlice";
 
-import ProfileHeader from "../components/ProfileHeader";
 import AccountInformation from "../components/AccountInformation";
 import PersonalInformation from "../components/PersonalInformation";
 import ProfileCard from "../components/ProfileCard";
 import MyProfileSkeleton from "../components/MyProfileSkeleton";
+import PageHeader from "../../../../shared/ui/components/PageHeader";
 
 const MyProfile = () => {
   const { employee, isLoading } = useSelector((store) => store.auth);
@@ -91,7 +91,10 @@ const MyProfile = () => {
             : "invisible pointer-events-none absolute inset-0 w-full space-y-6"
         }
       >
-        <ProfileHeader />
+        <PageHeader
+          heading="My Profile"
+          subtitle="View your personal information and account details."
+        />
 
         <ProfileCard
           name={profile.name}

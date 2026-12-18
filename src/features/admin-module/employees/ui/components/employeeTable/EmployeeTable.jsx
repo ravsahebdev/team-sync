@@ -2,7 +2,7 @@ import EmployeeTableHeader from "./EmployeeTableHeader";
 import EmployeeRow from "./EmployeeRow";
 import EmployeeTableSkeleton from "../skeleton/EmployeeTableSkeleton";
 
-const EmployeeTable = ({ employees, deleteEmployeeMutation, isPending }) => {
+const EmployeeTable = ({ employees, deleteEmployeeMutation }) => {
   return (
     <div>
       <table className="w-full table-fixed bg-(--bg-surface) border-separate border-spacing-0">
@@ -18,9 +18,7 @@ const EmployeeTable = ({ employees, deleteEmployeeMutation, isPending }) => {
         <EmployeeTableHeader />
 
         <tbody>
-          {isPending ? (
-            <EmployeeTableSkeleton />
-          ) : employees?.length > 0 ? (
+          {employees?.length > 0 ? (
             employees.map((employee) => (
               <EmployeeRow
                 key={employee._id}
@@ -35,6 +33,7 @@ const EmployeeTable = ({ employees, deleteEmployeeMutation, isPending }) => {
                 <h3 className="text-lg font-semibold text-(--text-primary)">
                   No employees found
                 </h3>
+
                 <p className="mt-2 text-sm text-(--text-secondary)">
                   Try changing your search or filters.
                 </p>

@@ -1,5 +1,5 @@
+import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 import TaskFilterBar from "./TaskFilterBar";
-import TaskSearchInput from "./TaskSearchInput";
 
 const TaskToolbar = ({
   search,
@@ -14,7 +14,12 @@ const TaskToolbar = ({
 }) => {
   return (
     <div className="flex flex-col gap-4 p-6">
-      <TaskSearchInput search={search} setSearch={setSearch} />
+      <SearchInput
+        searchValue={search}
+        onChangeHandler={setSearch}
+        Inputplaceholder="Search by task..."
+        variant="gray"
+      />
 
       <TaskFilterBar
         priority={priority}

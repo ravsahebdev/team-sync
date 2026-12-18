@@ -1,10 +1,39 @@
-import React from "react";
+import PageHeader from "../../../../../shared/ui/components/PageHeader";
+import DocumentCategories from "../components/DocumentCategories";
+import DocumentFooterInfo from "../components/DocumentFooterInfo";
+import DocumentStats from "../components/DocumentStats";
+import DocumentWelcome from "../components/DocumentWelcome";
+import RecentDocuments from "../components/RecentDocuments";
 
 const Document = () => {
   return (
-    <div>
-      <h1>Document Page</h1>
-    </div>
+    <main className="space-y-6 pb-8">
+      {/* Page Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <PageHeader
+          heading="Documents"
+          subtitle="Manage, organize and share your team's important files."
+        />
+
+        <div className="flex w-fit items-center gap-2 rounded-full border border-(--tertiary)/30 bg-(--tertiary)/10 px-4 py-2">
+          <span className="size-2 rounded-full bg-(--tertiary)" />
+
+          <span className="text-xs font-semibold text-(--tertiary)">
+            Coming Soon
+          </span>
+        </div>
+      </div>
+
+      <DocumentStats />
+
+      <DocumentCategories />
+
+      <RecentDocuments />
+
+      <DocumentWelcome />
+
+      <DocumentFooterInfo />
+    </main>
   );
 };
 

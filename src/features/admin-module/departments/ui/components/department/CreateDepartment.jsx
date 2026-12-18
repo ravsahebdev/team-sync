@@ -16,6 +16,7 @@ const CreateDepartment = ({
   resetForm,
   handleSubmit,
   isPending = false,
+  isEditMode,
 }) => {
   return (
     <section className="overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) shadow-(--shadow-md)">
@@ -44,7 +45,11 @@ const CreateDepartment = ({
           handleEmployeeToggle={handleEmployeeToggle}
         />
 
-        <DepartmentFormActions resetForm={resetForm} isPending={isPending} />
+        <DepartmentFormActions
+          resetForm={resetForm}
+          isPending={isPending}
+          isEditMode={isEditMode}
+        />
       </form>
     </section>
   );

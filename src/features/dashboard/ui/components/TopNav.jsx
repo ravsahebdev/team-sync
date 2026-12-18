@@ -22,10 +22,16 @@ const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
         Inputplaceholder="Search workspace..."
         searchValue={topSearch}
         onChangeHandler={setTopSearch}
+        variant="gray"
       />
 
       <div className="flex items-center gap-6">
-        <Bell size={25} className="cursor-pointer" title="Notification" />
+        <Bell
+          size={25}
+          className="cursor-pointer"
+          title="Notification"
+          onClick={() => navigate("/home/notifications")}
+        />
 
         {/* Profile Icon */}
         <button

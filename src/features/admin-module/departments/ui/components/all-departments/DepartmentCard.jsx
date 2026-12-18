@@ -11,6 +11,7 @@ import {
 
 const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
   const manager = department.manager;
+
   const employees = Array.isArray(department.employees)
     ? department.employees
     : [];
@@ -24,43 +25,46 @@ const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
       .toUpperCase();
 
   return (
-    <article className="group rounded-xl border border-(--border-color) bg-(--bg-surface) p-5 transition duration-200 hover:-translate-y-0.5 hover:border-(--tertiary) hover:shadow-lg">
-      <div className="flex items-start justify-between">
-        <div className="flex size-12 items-center justify-center rounded-xl border border-(--border-color) bg-(--bg-hover) text-(--tertiary)">
-          <Building2 size={23} />
+    <article className="group rounded-xl border border-(--border-color) bg-(--bg-surface) py-4 transition-all duration-200 hover:border-(--tertiary) hover:shadow-lg">
+      {/* Header */}
+      <div className="flex items-start justify-between px-8">
+        <div className="flex size-12 items-center justify-center rounded-xl bg-(--bg-hover)/75 text-(--tertiary)">
+          <Building2 size={24} />
         </div>
 
-        <div className="flex items-center gap-1">
+        {/* Actions */}
+        <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => onView?.(department)}
             title="View Department"
-            className="rounded-lg p-2 text-(--text-muted) transition hover:bg-(--bg-hover) hover:text-(--text-primary)"
+            className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:text-(--tertiary)"
           >
-            <Eye size={17} />
+            <Eye size={18} />
           </button>
 
           <button
             type="button"
             onClick={() => onEdit?.(department)}
             title="Edit Department"
-            className="rounded-lg p-2 text-(--text-muted) transition hover:bg-(--bg-hover) hover:text-(--tertiary)"
+            className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:text-(--tertiary)"
           >
-            <Pencil size={16} />
+            <Pencil size={17} />
           </button>
 
           <button
             type="button"
             onClick={() => onDelete?.(department)}
             title="Delete Department"
-            className="rounded-lg p-2 text-(--text-muted) transition hover:bg-red-500/10 hover:text-red-500"
+            className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:bg-red-500/10 hover:text-red-500"
           >
-            <Trash2 size={16} />
+            <Trash2 size={18} />
           </button>
         </div>
       </div>
 
-      <div className="mt-4">
+      {/* Department Details */}
+      <div className="mt-4 px-8">
         <h3 className="text-lg font-semibold text-(--text-primary)">
           {department.name || "Unnamed Department"}
         </h3>
@@ -70,49 +74,53 @@ const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
         </p>
       </div>
 
-      <div className="my-5 border-t border-(--border-color)" />
+      {/* Divider */}
+      <div className="my-3 border-t border-(--border-color)" />
 
-      <div className="flex items-center justify-between gap-3">
+      {/* Manager and Members */}
+      <div className="flex items-center justify-between gap-3 px-8">
+        {/* Manager */}
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--bg-hover) text-xs font-semibold text-(--tertiary)">
-            {manager?.name ? initials(manager.name) : <UserRound size={16} />}
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--bg-hover) text-sm font-semibold text-(--tertiary)">
+            {manager?.name ? initials(manager.name) : <UserRound size={17} />}
           </div>
 
           <div className="min-w-0">
-            <p className="text-xs text-(--text-muted)">Department Manager</p>
-            <p className="truncate text-sm font-medium text-(--text-primary)">
+            <p className="text-xs text-(--text-secondary)">
+              Department Manager
+            </p>
+
+            <p className="mt-1 truncate text-sm font-semibold text-(--text-primary)">
               {manager?.name || "Not assigned"}
             </p>
           </div>
         </div>
 
+        {/* Members */}
         <div className="shrink-0 text-right">
-          <div className="flex items-center justify-end gap-1.5 text-(--tertiary)">
-            <Users size={17} />
-            <span className="text-base font-semibold text-(--text-primary)">
+          <div className="flex items-center justify-end gap-2 text-(--tertiary)">
+            <Users size={19} />
+
+            <span className="text-lg font-semibold text-(--text-primary)">
               {employees.length}
             </span>
           </div>
-          <p className="text-xs text-(--text-muted)">Members</p>
+
+          <p className="mt-0.5 text-xs text-(--text-secondary)">Members</p>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-(--border-color) pt-4">
-        <div className="flex items-center gap-1.5 text-xs text-(--text-muted)">
-          <CalendarDays size={14} />
-          {department.createdAt
-            ? new Date(department.createdAt).toLocaleDateString()
-            : "Date unavailable"}
-        </div>
+      {/* Footer */}
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-(--border-color) pt-4 px-8">
+        <div className="flex items-center gap-1.5 text-(--text-secondary)">
+          <CalendarDays size={15} />
 
-        <button
-          type="button"
-          onClick={() => onView?.(department)}
-          className="flex items-center gap-1 text-xs font-semibold text-(--tertiary) transition hover:opacity-75"
-        >
-          View Details
-          <MoreHorizontal size={15} />
-        </button>
+          <span className="text-xs">
+            {department.createdAt
+              ? new Date(department.createdAt).toLocaleDateString("en-GB")
+              : "Date unavailable"}
+          </span>
+        </div>
       </div>
     </article>
   );

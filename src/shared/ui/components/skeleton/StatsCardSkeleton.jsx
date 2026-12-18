@@ -5,7 +5,7 @@ const StatsCardSkeleton = ({ showExtraInfo = false }) => {
     <div className="rounded-xl border border-(--border-color) bg-(--bg-surface) p-5 animate-pulse">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="skeleton-shimmer h-4 w-24 rounded-md" />
+        <div className="skeleton-shimmer h-[15.90px] w-24 rounded-md" />
 
         <div className="flex items-center gap-2">
           {showExtraInfo && (
@@ -13,12 +13,12 @@ const StatsCardSkeleton = ({ showExtraInfo = false }) => {
           )}
 
           {/* Icon */}
-          <div className="skeleton-shimmer h-10 w-10 shrink-0 rounded-lg" />
+          <div className="skeleton-shimmer h-9.5 w-10 shrink-0 rounded-lg" />
         </div>
       </div>
 
       {/* Value */}
-      <div className="skeleton-shimmer mt-4 h-9 w-16 rounded-md" />
+      <div className="skeleton-shimmer mt-4 h-8.5 w-16 rounded-md" />
     </div>
   );
 };

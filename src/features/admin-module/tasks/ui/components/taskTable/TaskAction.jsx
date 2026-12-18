@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Eye, UserPlus, Trash2 } from "lucide-react";
-import { toast } from "react-toastify";
 
 import TaskDetailsModal from "./TaskDetailsModal";
 import ReassignTaskModal from "./ReassignTaskModal";
@@ -23,10 +22,6 @@ const TaskAction = ({ task }) => {
     deleteTask(task._id, {
       onSuccess: () => {
         setIsDeleteModalOpen(false);
-        toast.success("Task deleted successfully!");
-      },
-      onError: () => {
-        toast.error("Failed to delete task!");
       },
     });
   };
@@ -40,10 +35,6 @@ const TaskAction = ({ task }) => {
       {
         onSuccess: () => {
           setIsReassignModalOpen(false);
-          toast.success("Task reassigned successfully!");
-        },
-        onError: () => {
-          toast.error("Failed to reassign task!");
         },
       },
     );

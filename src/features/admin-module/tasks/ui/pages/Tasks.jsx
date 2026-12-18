@@ -11,8 +11,8 @@ import TaskToolbar from "../components/taskFilter/TaskToolbar";
 
 import useTasks from "../../hooks/useTasks";
 import useTaskAnalytics from "../../hooks/useTaskAnalytics";
-import useTaskAssignees from "../../hooks/useTaskAssignees";
 import useCreateTask from "../../hooks/useCreateTask";
+import useAllEmployees from "../../../employees/hooks/useAllEmployees";
 import useKanbanTasks from "../../hooks/useKanbanTasks";
 import useUpdateTaskStatus from "../../hooks/useUpdateTaskStatus";
 
@@ -27,7 +27,7 @@ const Tasks = () => {
 
   // Employees
   const { data: employeeData, isLoading: isLoadingEmployees } =
-    useTaskAssignees();
+    useAllEmployees();
 
   const employees = employeeData?.employees ?? [];
 
@@ -43,6 +43,7 @@ const Tasks = () => {
     setStatus,
     assignedTo,
     setAssignedTo,
+    handlePageChange,
   } = useTasks();
 
   // Task Analytics
@@ -160,7 +161,11 @@ const Tasks = () => {
               <>
                 <TaskTable tasks={data?.tasks} />
 
-                <Pagination pagination={data?.pagination} itemLabel="task" />
+                <Pagination
+                  pagination={data?.pagination}
+                  handlePageChange={handlePageChange}
+                  itemLabel="task"
+                />
               </>
             )}
           </>

@@ -8,6 +8,7 @@ import Pagination from "../../../../../shared/ui/components/pagination/Paginatio
 import EmployeeTable from "../components/employeeTable/EmployeeTable";
 import EmployeeTopSection from "../components/employeeTopSection/EmployeeTopSection";
 import ErrorState from "../../../../../shared/ui/components/ErrorState";
+import EmployeeSkeleton from "../components/skeleton/EmployeeSkeleton";
 
 const Employee = () => {
   // Employee List
@@ -62,6 +63,10 @@ const Employee = () => {
 
   if (statsError) {
     return <ErrorState error={statsError} onRetry={refetchStats} />;
+  }
+
+  if (isPending || statsPending) {
+    return <EmployeeSkeleton />;
   }
 
   return (

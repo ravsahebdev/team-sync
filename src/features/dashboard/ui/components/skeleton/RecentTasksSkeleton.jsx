@@ -5,56 +5,72 @@ const RecentTasksSkeleton = () => {
   return (
     <section className="w-full overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-7">
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Skeleton className="skeleton-shimmer size-7 rounded-lg" />
-          <Skeleton className="skeleton-shimmer h-6 w-32 rounded-md" />
+          <Skeleton className="size-7 rounded-lg" />
+          <Skeleton className="h-6 w-32 rounded-md" />
         </div>
 
-        <Skeleton className="skeleton-shimmer h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-24 rounded-lg" />
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[650px]">
+      <div className="overflow-x-auto mt-8">
+        <table className="w-full min-w-162.5 table-fixed">
           {/* Table Heading */}
-          <div className="grid grid-cols-[2fr_1.5fr_1.2fr_1fr] gap-4 rounded-xl bg-(--bg-hover) px-5 py-3">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton
-                key={index}
-                className="skeleton-shimmer h-4 w-20 rounded-md"
-              />
-            ))}
-          </div>
+          <thead>
+            <tr className="rounded-xl bg-(--bg-hover)">
+              <th className="w-[35%] rounded-l-xl px-5 py-3 text-left">
+                <Skeleton className="h-5 w-24 rounded-md" />
+              </th>
+
+              <th className="w-[20%] px-5 py-3 pl-7 text-left">
+                <Skeleton className="h-5 w-24 rounded-md" />
+              </th>
+
+              <th className="w-[25%] px-5 py-3 text-center">
+                <Skeleton className="mx-auto h-5 w-20 rounded-md" />
+              </th>
+
+              <th className="w-[20%] rounded-r-xl px-5 py-3 text-center">
+                <Skeleton className="mx-auto h-5 w-16 rounded-md" />
+              </th>
+            </tr>
+          </thead>
 
           {/* Task Rows */}
-          <div className="mt-2 divide-y divide-(--border-color)">
+          <tbody>
             {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-[2fr_1.5fr_1.2fr_1fr] items-center gap-4 rounded-lg px-5 py-4"
-              >
+              <tr key={index} className="border-b border-(--border-color)">
                 {/* Task Title */}
-                <div className="flex items-center gap-3">
-                  <Skeleton className="skeleton-shimmer size-6 shrink-0 rounded-md" />
-                  <Skeleton className="skeleton-shimmer h-4 w-36 rounded-md" />
-                </div>
+                <td className="px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-[21px] shrink-0 rounded-md" />
+                    <Skeleton className="h-5 w-36 max-w-full rounded-md" />
+                  </div>
+                </td>
 
                 {/* Assigned To */}
-                <div className="flex items-center gap-3">
-                  <Skeleton className="skeleton-shimmer size-9 shrink-0 rounded-full" />
-                  <Skeleton className="skeleton-shimmer h-4 w-24 rounded-md" />
-                </div>
+                <td className="px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-9 shrink-0 rounded-full" />
+                    <Skeleton className="h-4 w-24 rounded-md" />
+                  </div>
+                </td>
 
                 {/* Priority */}
-                <Skeleton className="skeleton-shimmer h-9 w-20 rounded-full" />
+                <td className="px-5 py-4 text-center">
+                  <Skeleton className="mx-auto h-9 w-24 rounded-full" />
+                </td>
 
                 {/* Status */}
-                <Skeleton className="skeleton-shimmer h-9 w-24 rounded-full" />
-              </div>
+                <td className="px-5 py-4 text-center">
+                  <Skeleton className="mx-auto h-9 w-28 rounded-full" />
+                </td>
+              </tr>
             ))}
-          </div>
-        </div>
+          </tbody>
+        </table>
       </div>
     </section>
   );

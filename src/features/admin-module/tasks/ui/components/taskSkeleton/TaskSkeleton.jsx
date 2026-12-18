@@ -3,8 +3,9 @@ import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/S
 import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
 import TaskTableSkeleton from "./TaskTableSkeleton";
 import OverallProgressSkeleton from "./OverallProgressSkeleton";
-import TaskToolbarSkeleton from "./TaskToolbarSkeleton";
 import PageHeaderSkeleton from "../../../../../../shared/ui/components/skeleton/PageHeaderSkeleton";
+import PaginationSkeleton from "../../../../../../shared/ui/components/skeleton/PaginationSkeleton";
+import ToolbarSkeleton from "./ToolbarSkeleton";
 
 const TaskSkeleton = () => {
   return (
@@ -21,8 +22,9 @@ const TaskSkeleton = () => {
       <OverallProgressSkeleton />
 
       <div className="overflow-hidden rounded-md border border-(--table-border)">
-        <TaskToolbarSkeleton />
+        <ToolbarSkeleton />
         <TaskTableSkeleton />
+        <PaginationSkeleton />
       </div>
     </div>
   );

@@ -1,7 +1,12 @@
 import { AlertCircle, X, RotateCcw } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-const DepartmentErrorModal = ({ onClose, onRetry, isPending = false }) => {
+const DepartmentErrorModal = ({
+  onClose,
+  onRetry,
+  isPending = false,
+  isEditMode,
+}) => {
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -83,7 +88,9 @@ const DepartmentErrorModal = ({ onClose, onRetry, isPending = false }) => {
                 className="text-lg font-semibold"
                 style={{ color: "var(--text-primary)" }}
               >
-                Department Creation Failed
+                {isEditMode
+                  ? "Department Update Failed"
+                  : "Department Creation Failed"}
               </h2>
 
               <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
@@ -117,7 +124,9 @@ const DepartmentErrorModal = ({ onClose, onRetry, isPending = false }) => {
             className="mb-2 text-base font-semibold"
             style={{ color: "var(--text-primary)" }}
           >
-            We couldn't create your department
+            {isEditMode
+              ? "We couldn't update your department"
+              : "We couldn't create your department"}
           </h3>
 
           <p
@@ -125,8 +134,9 @@ const DepartmentErrorModal = ({ onClose, onRetry, isPending = false }) => {
             className="max-w-sm text-sm leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
           >
-            A technical issue prevented your department from being created. Your
-            entered information is safe. Please try again.
+            {isEditMode
+              ? "A technical issue prevented your department from being updated. Your entered information is safe. Please try again."
+              : "A technical issue prevented your department from being created. Your entered information is safe. Please try again."}
           </p>
         </div>
 

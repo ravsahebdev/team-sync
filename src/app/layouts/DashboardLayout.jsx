@@ -26,7 +26,7 @@ const DashboardLayout = () => {
     <div className="min-h-screen">
       {/* Desktop layout */}
       <div className="hidden md:grid grid-cols-[1fr_7fr]">
-        <aside className="self-start sticky top-0 h-screen border-r border-gray-500 pt-2 px-0.75">
+        <aside className="self-start sticky top-0 h-screen border-r border-gray-500 pt-2 px-0.5">
           <AsideNav />
         </aside>
         <main className="flex flex-col gap-4 pb-4">
