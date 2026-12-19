@@ -4,7 +4,6 @@ import {
   ShieldAlert,
   RefreshCw,
   AlertCircle,
-  X,
 } from "lucide-react";
 
 const errorConfig = {

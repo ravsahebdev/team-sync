@@ -13,7 +13,7 @@ import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsFo
 import FormActions from "../components/addEmployee/FormActions";
 
 import useDepartments from "../../hooks/useDepartments";
-import ErrorState from "../../../../../shared/ui/components/ErrorState";
+import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
 const EditEmployee = () => {
   const { empId } = useParams();

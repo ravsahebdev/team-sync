@@ -7,7 +7,7 @@ import EmployeeToolbar from "../components/employeeFilters/EmployeeToolbar";
 import Pagination from "../../../../../shared/ui/components/pagination/Pagination";
 import EmployeeTable from "../components/employeeTable/EmployeeTable";
 import EmployeeTopSection from "../components/employeeTopSection/EmployeeTopSection";
-import ErrorState from "../../../../../shared/ui/components/ErrorState";
+import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 import EmployeeSkeleton from "../components/skeleton/EmployeeSkeleton";
 
 const Employee = () => {

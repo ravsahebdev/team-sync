@@ -10,7 +10,7 @@ import DepartmentToolbar from "../components/all-departments/DepartmentToolbar";
 import DepartmentGrid from "../components/all-departments/DepartmentGrid";
 import DepartmentEmptyState from "../components/all-departments/DepartmentEmptyState";
 
-import ErrorState from "../../../../../shared/ui/components/ErrorState";
+import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 import AllDepartmentsSkeleton from "../components/departmentSkeleton/AllDepartmentsSkeleton";
 import DepartmentDetailsModal from "../components/all-departments/departmentModal/DepartmentDetailsModal";
 

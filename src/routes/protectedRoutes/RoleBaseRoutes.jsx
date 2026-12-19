@@ -5,7 +5,7 @@ const RoleBaseRoutes = ({ allowedRoles }) => {
   let { employee } = useSelector((store) => store.auth);  
 
   if (!allowedRoles.includes(employee?.role)) { 
-    return <Navigate to={"/unauthorized"} />;
+    return <Navigate to={"/unauthorized"} replace />;
   }
 
   return <Outlet />;

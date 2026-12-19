@@ -1,4 +1,4 @@
-import ErrorState from "../../../../shared/ui/components/ErrorState";
+import ErrorState from "../../../../shared/ui/components/error-handling/ErrorState";
 import useDashboard from "../../hooks/useDashboard";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardStats from "../components/DashboardStats";

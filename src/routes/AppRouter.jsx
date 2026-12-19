@@ -13,8 +13,57 @@ import RoleBaseRoutes from "./protectedRoutes/RoleBaseRoutes";
 import { adminRoutes } from "./adminRoutes";
 import { employeeRoutes } from "./employeeRoutes";
 
-import AppErrorBoundary from "../app/components/AppErrorBoundary";
-import NotFound from "../app/components/NotFound";
+import Unauthorized from "../app/ui/pages/Unauthorized";
+import NotFound from "../app/ui/pages/NotFound";
+import AppErrorBoundary from "../app/ui/components/AppErrorBoundary";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Outlet />,
+    children: [
+      {
+        element: <AuthProtected />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { index: true, element: <LoginPage /> },
+              { path: "register", element: <RegisterPage /> },
+            ],
+          },
+        ],
+      },
+      {
+        path: "home",
+        element: <ProtectedRoutes />,
+        errorElement: <AppErrorBoundary />,
+        children: [
+          {
+            element: <DashboardLayout />,
+            children: [
+              ...commonRoutes,
+              {
+                element: <RoleBaseRoutes allowedRoles={["admin"]} />,
+                children: adminRoutes,
+              },
+              {
+                element: <RoleBaseRoutes allowedRoles={["employee"]} />,
+                children: employeeRoutes,
+              },
+              { path: "*", element: <NotFound /> },
+            ],
+          },
+        ],
+      },
+      {
+        path: "unauthorized",
+        element: <Unauthorized />,
+      },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
 
 const AppRouter = () => {
   const dispatch = useDispatch();
@@ -22,50 +71,6 @@ const AppRouter = () => {
   useEffect(() => {
     dispatch(currentLoggedEmployee());
   }, [dispatch]);
-
-  const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <Outlet />,
-      children: [
-        {
-          element: <AuthProtected />,
-          children: [
-            {
-              element: <AuthLayout />,
-              children: [
-                { index: true, element: <LoginPage /> },
-                { path: "register", element: <RegisterPage /> },
-              ],
-            },
-          ],
-        },
-        {
-          path: "home",
-          element: <ProtectedRoutes />,
-          errorElement: <AppErrorBoundary />,
-          children: [
-            {
-              element: <DashboardLayout />,
-              children: [
-                ...commonRoutes,
-                {
-                  element: <RoleBaseRoutes allowedRoles={["admin"]} />,
-                  children: adminRoutes,
-                },
-                {
-                  element: <RoleBaseRoutes allowedRoles={["employee"]} />,
-                  children: employeeRoutes,
-                },
-                { path: "*", element: <NotFound /> },
-              ],
-            },
-          ],
-        },
-        { path: "*", element: <NotFound /> },
-      ],
-    },
-  ]);
 
   return <RouterProvider router={router} />;
 };
