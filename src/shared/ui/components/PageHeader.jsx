@@ -11,13 +11,15 @@ const PageHeader = ({
   className = "",
 }) => {
   return (
-    <div className={`flex justify-between items-center gap-4 ${className}`}>
+    <div className={`flex justify-between items-center sm:px-[clamp(4px,1vw,8px)] ${className}`}>
       <div>
-        <h1 className="text-[2.1rem] font-semibold text-(--text-primary)">
+        <h1 className="text-[clamp(1rem,7.5vmin,2.1rem)] font-semibold text-(--text-primary)">
           {heading}
         </h1>
 
-        <p className="text-(--text-secondary)">{subtitle}</p>
+        <p className="text-sm w-[60vw] sm:text-base text-(--text-secondary)">
+          {subtitle}
+        </p>
       </div>
 
       {actionLabel && (

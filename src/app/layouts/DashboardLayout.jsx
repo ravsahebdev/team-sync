@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Outlet } from "react-router"; 
+import { Outlet } from "react-router";
 import AsideNav from "./components/AsideNav";
 import TopNav from "./components/TopNav";
 
 const DashboardLayout = () => {
   const { mode } = useSelector((store) => store.mode);
   const [topSearch, setTopSearch] = useState("");
-  // const [isAsideOpen, setIsAsideOpen] = useState(false);
+  const [isAsideOpen, setIsAsideOpen] = useState(false);
 
-  // const toggleAside = () => setIsAsideOpen((prev) => !prev);
-  // const closeAside = () => setIsAsideOpen(false);
+  const toggleAside = () => setIsAsideOpen((prev) => !prev);
+  const closeAside = () => setIsAsideOpen(false);
 
   // Light mode body class
- 
+
   useEffect(() => {
     if (mode === "light") {
       document.body.classList.add("light");
@@ -21,11 +21,11 @@ const DashboardLayout = () => {
       document.body.classList.remove("light");
     }
   }, [mode]);
-  
+
   return (
     <div className="min-h-screen">
       {/* Desktop layout */}
-      <div className="hidden md:grid grid-cols-[1fr_7fr]">
+      <div className="hidden lg:grid grid-cols-[1fr_7fr]">
         <aside className="self-start sticky top-0 h-screen border-r border-gray-500 pt-2 px-0.5">
           <AsideNav />
         </aside>
@@ -33,16 +33,20 @@ const DashboardLayout = () => {
           {/* <TopNav topSearch={topSearch} setTopSearch={setTopSearch} toggleAside={toggleAside} /> */}
           <TopNav topSearch={topSearch} setTopSearch={setTopSearch} />
           <div className="px-4.5">
-          <Outlet />
+            <Outlet />
           </div>
         </main>
       </div>
 
-      {/* Mobile layout */}
-      {/* <div className="md:hidden">
-        <TopNav topSearch={topSearch} setTopSearch={setTopSearch} toggleAside={toggleAside} />
+      {/* ResponsiveNavigation layout */} 
+      <div className="lg:hidden">
+        <TopNav toggleAside={toggleAside} />
         <AsideNav isOpen={isAsideOpen} closeAside={closeAside} />
-      </div> */}
+
+        <main className="px-2 md:px-[clamp(15px,2.1%,30px)] pb-2">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };

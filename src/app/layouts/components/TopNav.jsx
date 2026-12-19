@@ -6,7 +6,7 @@ import { Link } from "react-router";
 const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
   return (
     <div className="flex justify-between items-center sticky top-0 py-4 px-4.5 bg-(--bg-surface)/70 backdrop-blur-xl border-b border-(--border-color)/40 z-50">
-      <div className="md:hidden flex shrink-0 items-center">
+      <div className="lg:hidden flex shrink-0 items-center">
         <img
           src={TeamSyncLogo}
           alt="Team-Sync"
@@ -14,12 +14,14 @@ const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
         />
       </div>
 
-      <SearchInput
-        Inputplaceholder="Search workspace..."
-        searchValue={topSearch}
-        onChangeHandler={setTopSearch}
-        variant="gray"
-      />
+      <div className="hidden lg:flex">
+        <SearchInput
+          Inputplaceholder="Search workspace..."
+          searchValue={topSearch}
+          onChangeHandler={setTopSearch}
+          variant="gray"
+        />
+      </div>
 
       <div className="flex items-center gap-6">
         {/* Notifications */}
@@ -42,13 +44,13 @@ const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
           <CircleUserRound size={28} />
         </Link>
 
-        {/* Hamburger for mobile */}
+        {/* Hamburger for ResponsiveNavigation */}
         <button
           type="button"
           aria-label="Open navigation menu"
           title="Open navigation menu"
           onClick={toggleAside}
-          className="md:hidden flex items-center justify-center rounded-full p-1 text-(--text-secondary) transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-(--tertiary) focus-visible:outline-offset-2"
+          className="lg:hidden flex items-center justify-center rounded-full p-1 text-(--text-secondary) transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-(--tertiary) focus-visible:outline-offset-2"
         >
           <Menu size={23} />
         </button>
