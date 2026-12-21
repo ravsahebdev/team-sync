@@ -84,7 +84,7 @@ const AllDepartments = () => {
 
     setTimeout(() => {
       actionLocks.current[action] = false;
-    }, 3000); 
+    }, 3000);
   };
 
   // View
@@ -113,7 +113,7 @@ const AllDepartments = () => {
   // Error State
   if (error) {
     return (
-      <main className="space-y-6 pb-8">
+      <main className="space-y-4 sm:space-y-5.5 pb-8">
         <AllDepartmentsHeader />
         <ErrorState error={error} onRetry={refetch} />
       </main>
@@ -126,7 +126,7 @@ const AllDepartments = () => {
   }
 
   return (
-    <main className="space-y-5.5 pb-8">
+    <main className="space-y-4 sm:space-y-5.5 pb-8">
       {/* Page Header */}
       <AllDepartmentsHeader />
 
@@ -134,7 +134,7 @@ const AllDepartments = () => {
       <DepartmentStats departments={departments} />
 
       {/* Department Directory */}
-      <section className="space-y-5">
+      <section className="space-y-4 sm:space-y-5.5">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold text-(--text-primary)">

@@ -4,7 +4,7 @@ const StatsCard = ({ title, value, icon: Icon, color, bg, extraInfo }) => {
   return (
     <div className="py-[clamp(12px,4vmin,16px)] px-[clamp(8px,3vmin,20px)] sm:px-[clamp(4px,1.8vw,20px)] rounded-xl border border-(--border-color) bg-(--bg-surface)">
       <div className="flex justify-between items-center">
-        <p className="text-sm text-(--text-secondary) whitespace-nowrap">
+        <p className="text-sm sm:text-[clamp(12px,1.8vw,14px)] md:text-sm text-(--text-secondary) whitespace-nowrap">
           {title}
         </p>
 

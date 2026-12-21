@@ -1,54 +1,11 @@
-import { ClipboardList, ChevronUp, Minus, ChevronDown } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 
-// Priority styling
-const getPriorityStyle = (priority) => {
-  switch (priority?.toLowerCase()) {
-    case "high":
-      return "bg-red-500/15 text-red-400";
-    case "medium":
-      return "bg-amber-500/15 text-amber-400";
-    case "low":
-      return "bg-emerald-500/15 text-emerald-400";
-    default:
-      return "bg-(--bg-hover) text-(--text-secondary)";
-  }
-};
-
-// Status styling
-const getStatusStyle = (status) => {
-  switch (status?.toLowerCase()) {
-    case "completed":
-      return "bg-emerald-500/15 text-emerald-400";
-    case "in-progress":
-      return "bg-blue-500/15 text-blue-400";
-    case "pending":
-    case "todo":
-      return "bg-cyan-500/15 text-cyan-400";
-    default:
-      return "bg-(--bg-hover) text-(--text-secondary)";
-  }
-};
-
-// Priority icon
-const getPriorityIcon = (priority) => {
-  switch (priority?.toLowerCase()) {
-    case "high":
-      return <ChevronUp size={17} strokeWidth={3} />;
-    case "low":
-      return <ChevronDown size={17} strokeWidth={3} />;
-    default:
-      return <Minus size={17} strokeWidth={3} />;
-  }
-};
-
-// Employee initials
-const getInitials = (name) =>
-  name
-    ?.split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "NA";
+import {
+  getPriorityStyle,
+  getStatusStyle,
+  getPriorityIcon,
+  getInitials,
+} from "../../utils/taskUtils";
 
 const RecentTasksBody = ({ recentTasks }) => {
   const tasks = recentTasks ?? [];
@@ -74,7 +31,7 @@ const RecentTasksBody = ({ recentTasks }) => {
                   />
 
                   <span
-                    className="max-w-70 truncate text-sm font-medium text-(--text-primary) sm:text-base"
+                    className={`max-w-70 truncate text-sm md:text-[clamp(12px,1.7vw,16px)] font-medium text-(--text-primary)`}
                     title={task.title || "Untitled Task"}
                   >
                     {task.title || "Untitled Task"}
@@ -83,13 +40,13 @@ const RecentTasksBody = ({ recentTasks }) => {
               </td>
 
               {/* Assigned To */}
-              <td className="px-5 py-4 text-center">
-                <div className="flex items-center gap-3">
+              <td className="py-4 text-center">
+                <div className="flex items-center gap-[clamp(8px,1.2vw,12px)]">
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-500">
                     {getInitials(assignedName)}
                   </div>
 
-                  <span className="max-w-36 truncate text-sm text-(--text-primary)">
+                  <span className={`max-w-40 truncate text-sm md:text-[clamp(13px,1.7vw,16px)] text-(--text-primary)`}>
                     {assignedName}
                   </span>
                 </div>
@@ -98,7 +55,7 @@ const RecentTasksBody = ({ recentTasks }) => {
               {/* Priority */}
               <td className="px-5 py-4 text-center">
                 <span
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold capitalize ${getPriorityStyle(task.priority)}`}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm md:text-[clamp(12.5px,1.7vw,14px)] font-semibold capitalize ${getPriorityStyle(task.priority)}`}
                 >
                   {getPriorityIcon(task.priority)}
                   {task.priority || "Unknown"}
@@ -106,9 +63,9 @@ const RecentTasksBody = ({ recentTasks }) => {
               </td>
 
               {/* Status */}
-              <td className="px-5 py-4 text-center">
+              <td className="py-4 text-center">
                 <span
-                  className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold capitalize ${getStatusStyle(task.status)}`}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm md:text-[clamp(12.5px,1.7vw,14px)] font-semibold capitalize ${getStatusStyle(task.status)}`}
                 >
                   <span className="size-2.5 rounded-full bg-current" />
                   {task.status?.toLowerCase().replaceAll("-", " ") || "Unknown"}

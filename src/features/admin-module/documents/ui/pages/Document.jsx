@@ -7,7 +7,7 @@ import RecentDocuments from "../components/RecentDocuments";
 
 const Document = () => {
   return (
-    <main className="space-y-6 pb-8">
+    <main className="space-y-4 sm:space-y-5.5 pb-8">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <PageHeader

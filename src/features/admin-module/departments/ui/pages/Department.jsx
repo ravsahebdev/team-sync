@@ -148,7 +148,7 @@ const Department = () => {
   }
 
   return (
-    <main className="space-y-5.5 pb-8">
+    <main className="space-y-4 sm:space-y-5.5 pb-8">
       <DepartmentHeader />
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">

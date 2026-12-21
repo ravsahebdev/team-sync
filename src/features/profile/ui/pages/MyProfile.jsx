@@ -87,7 +87,7 @@ const MyProfile = () => {
       <div
         className={
           imagesReady
-            ? "w-full space-y-6"
+            ? "w-full space-y-4 sm:space-y-5.5"
             : "invisible pointer-events-none absolute inset-0 w-full space-y-6"
         }
       >

@@ -1,7 +1,7 @@
 import { ClipboardList, Clock3, CircleCheck, Flame } from "lucide-react";
 import { memo } from "react";
-
-import StatsCard from "../../../../../../shared/ui/components/StatsCard";
+import StatsCard from "../../../../../../shared/ui/components/cards/StatsCard";
+import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
 
 const TaskStats = ({
   total,
@@ -54,11 +54,11 @@ const TaskStats = ({
   ];
 
   return (
-    <div className="grid grid-cols-4 px-1 gap-4  w-full">
+    <StatsGrid>
       {taskStats.map((stat) => (
         <StatsCard key={stat.title} {...stat} />
       ))}
-    </div>
+    </StatsGrid>
   );
 };
 

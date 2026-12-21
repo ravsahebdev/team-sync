@@ -7,7 +7,7 @@ import DangerZone from "../components/DangerZone";
 
 const Setting = () => {
   return (
-    <main className="space-y-6 pb-8">
+    <main className="space-y-4 ms:space-y-5.5 pb-8">
       {/* Page Header */}
       <PageHeader
         heading="Settings"

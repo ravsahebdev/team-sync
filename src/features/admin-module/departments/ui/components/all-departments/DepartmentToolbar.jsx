@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 
 const DepartmentToolbar = ({ search, setSearch, sort, setSort }) => {

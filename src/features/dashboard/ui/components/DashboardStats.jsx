@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { Users, ListTodo, CheckCircle2, Clock3 } from "lucide-react";
+import StatsGrid from "../../../../shared/ui/components/cards/StatsGrid";
+import StatsCard from "../../../../shared/ui/components/cards/StatsCard";
 
-import StatsCard from "../../../../shared/ui/components/StatsCard";
-import StatsGrid from "../../../../shared/ui/components/StatsGrid";
 
 const DashboardStats = ({
   totalEmployees,

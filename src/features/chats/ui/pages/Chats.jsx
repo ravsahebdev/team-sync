@@ -6,7 +6,7 @@ import RecentConversations from "../components/RecentConversations";
 
 const Chats = () => {
   return (
-    <main className="space-y-6 pb-8">
+    <main className="space-y-4 md:space-y-5.5 pb-8">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <PageHeader

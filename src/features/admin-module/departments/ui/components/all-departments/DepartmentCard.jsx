@@ -1,7 +1,6 @@
 import {
   Building2,
   CalendarDays,
-  MoreHorizontal,
   Users,
   UserRound,
   Pencil,

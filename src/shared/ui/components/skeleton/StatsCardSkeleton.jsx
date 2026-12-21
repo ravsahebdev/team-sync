@@ -1,24 +1,30 @@
 import { memo } from "react";
+import Skeleton from "./Skeleton";
 
 const StatsCardSkeleton = ({ showExtraInfo = false }) => {
   return (
-    <div className="rounded-xl border border-(--border-color) bg-(--bg-surface) p-5 animate-pulse">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="skeleton-shimmer h-[15.90px] w-24 rounded-md" />
+    <div className="py-[clamp(12px,4vmin,16px)] px-[clamp(8px,3vmin,20px)] sm:px-[clamp(4px,1.8vw,20px)] rounded-xl border border-(--border-color) bg-(--bg-surface)">
+      <div className="flex justify-between items-center">
+        <div className="text-sm sm:text-[clamp(12px,1.8vw,14px)] md:text-sm whitespace-nowrap">
+          <Skeleton className="inline-block h-[1em] w-24 rounded-sm" />
+        </div>
 
         <div className="flex items-center gap-2">
           {showExtraInfo && (
-            <div className="skeleton-shimmer h-3 w-16 rounded-md" />
+            <div className="text-xs whitespace-nowrap">
+              <Skeleton className="inline-block h-[1em] w-16 rounded-sm" />
+            </div>
           )}
 
-          {/* Icon */}
-          <div className="skeleton-shimmer h-9.5 w-10 shrink-0 rounded-lg" />
+          <div className="p-1 md:p-2 rounded-lg shrink-0">
+            <Skeleton className="size-4.5 rounded-sm" />
+          </div>
         </div>
       </div>
 
-      {/* Value */}
-      <div className="skeleton-shimmer mt-4 h-8.5 w-16 rounded-md" />
+      <h2 className="mt-3.25 md:mt-4 pl-0.5 md:pl-0 text-2xl md:text-3xl font-bold">
+        <Skeleton className="inline-block h-[1em] w-16 rounded-sm" />
+      </h2>
     </div>
   );
 };

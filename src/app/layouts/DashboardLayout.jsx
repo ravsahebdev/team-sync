@@ -29,8 +29,7 @@ const DashboardLayout = () => {
         <aside className="self-start sticky top-0 h-screen border-r border-gray-500 pt-2 px-0.5">
           <AsideNav />
         </aside>
-        <main className="flex flex-col gap-4 pb-4">
-          {/* <TopNav topSearch={topSearch} setTopSearch={setTopSearch} toggleAside={toggleAside} /> */}
+        <main className="flex flex-col gap-2 pb-4"> 
           <TopNav topSearch={topSearch} setTopSearch={setTopSearch} />
           <div className="px-4.5">
             <Outlet />

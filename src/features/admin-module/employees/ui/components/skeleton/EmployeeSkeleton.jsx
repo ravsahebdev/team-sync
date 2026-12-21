@@ -1,10 +1,11 @@
 import { memo } from "react";
 import PageHeaderSkeleton from "../../../../../../shared/ui/components/skeleton/PageHeaderSkeleton";
 import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/StatsCardSkeleton";
-import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
+ 
 import EmployeeTableSkeleton from "./EmployeeTableSkeleton";
 import PaginationSkeleton from "../../../../../../shared/ui/components/skeleton/PaginationSkeleton";
 import ToolbarSkeleton from "../../../../tasks/ui/components/taskSkeleton/ToolbarSkeleton";
+import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
 
 const EmployeeSkeleton = () => {
   return (

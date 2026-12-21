@@ -15,7 +15,7 @@ const DashboardPage = () => {
   if (isPending) return <DashboardSkeleton />;
 
   return (
-    <div className="flex flex-col gap-5.5">
+    <div className="flex flex-col gap-4 sm:gap-5.5">
       <DashboardHeader />
       <DashboardStats
         totalEmployees={data?.totalEmployees}

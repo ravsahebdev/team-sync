@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Search, UserRound, Check } from "lucide-react";
+import { ChevronDown,  UserRound, Check } from "lucide-react";
 import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 
 const DepartmentManager = ({

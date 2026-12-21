@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
 import TaskViewToggle from "./TaskViewToggle";
-import ActionButton from "../../../../../../shared/ui/components/ActionButton";
+import ActionButton from "../../../../../../shared/ui/components/buttons/ActionButton";
 
 const TaskHeading = ({ onCreateTask, activeView, onViewChange }) => {
   return (

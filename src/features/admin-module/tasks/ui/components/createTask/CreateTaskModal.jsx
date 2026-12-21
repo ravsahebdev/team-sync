@@ -1,8 +1,8 @@
 import { useForm } from "react-hook-form";
 import { ChevronDown, Plus, RotateCcw } from "lucide-react";
 
-import TaskModal from "./TaskModal";
-import ActionButton from "../../../../../../shared/ui/components/ActionButton";
+import TaskModal from "./TaskModal"; 
+import ActionButton from "../../../../../../shared/ui/components/buttons/ActionButton";
 
 const priorities = [
   { value: "low", label: "Low" },

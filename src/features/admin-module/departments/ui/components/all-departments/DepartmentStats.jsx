@@ -1,6 +1,6 @@
 import { Building2, Users, UserRound } from "lucide-react";
-import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
-import StatsCard from "../../../../../../shared/ui/components/StatsCard";
+import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
+import StatsCard from "../../../../../../shared/ui/components/cards/StatsCard";
  
 
 const DepartmentStats = ({ departments = [] }) => {

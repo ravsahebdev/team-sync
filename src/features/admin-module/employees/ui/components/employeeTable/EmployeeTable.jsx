@@ -1,6 +1,5 @@
 import EmployeeTableHeader from "./EmployeeTableHeader";
 import EmployeeRow from "./EmployeeRow";
-import EmployeeTableSkeleton from "../skeleton/EmployeeTableSkeleton";
 
 const EmployeeTable = ({ employees, deleteEmployeeMutation }) => {
   return (

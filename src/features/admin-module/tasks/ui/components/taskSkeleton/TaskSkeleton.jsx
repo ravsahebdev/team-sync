@@ -1,6 +1,7 @@
 import { memo } from "react";
 import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/StatsCardSkeleton";
-import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
+import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
+ 
 import TaskTableSkeleton from "./TaskTableSkeleton";
 import OverallProgressSkeleton from "./OverallProgressSkeleton";
 import PageHeaderSkeleton from "../../../../../../shared/ui/components/skeleton/PageHeaderSkeleton";

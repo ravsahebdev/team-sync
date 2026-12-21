@@ -98,7 +98,7 @@ const EditEmployee = () => {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4 sm:space-y-5.5">
       <AddEmployeeHeader isEdit />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

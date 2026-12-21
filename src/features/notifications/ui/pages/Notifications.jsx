@@ -36,7 +36,7 @@ const notificationCategories = [
 
 const Notifications = () => {
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4  sm:space-y-5.5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between">
         <PageHeader

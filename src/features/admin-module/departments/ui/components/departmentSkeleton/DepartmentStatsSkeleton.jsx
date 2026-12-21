@@ -1,5 +1,5 @@
+import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
 import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/StatsCardSkeleton";
-import StatsGrid from "../../../../../../shared/ui/components/StatsGrid";
 
 const DepartmentStatsSkeleton = () => {
   return (

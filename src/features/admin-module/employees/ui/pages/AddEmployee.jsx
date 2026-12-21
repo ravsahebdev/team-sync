@@ -15,7 +15,6 @@ const AddEmployee = () => {
   const { mutate, postPending } = useCreateEmployee();
   const {
     getDepartmentsData,
-    departmentsPending,
     departmentsError,
     refetchDepartments,
   } = useDepartments();
@@ -54,9 +53,8 @@ const AddEmployee = () => {
     return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
   }
 
-
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4 sm:space-y-5.5">
       <AddEmployeeHeader />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
