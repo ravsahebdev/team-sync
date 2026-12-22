@@ -1,12 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { getAllEmployees } from "../api/getAllEmployees";
 import useDebounce from "../../../../shared/hooks/useDebounce";
 
 const useEmployeeList = () => {
-  const [page, setPage] = useState(1);
-
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
   const [department, setDepartment] = useState("");
@@ -15,10 +13,9 @@ const useEmployeeList = () => {
   const debouncedSearch = useDebounce(search, 600);
   const normalizedSearch = debouncedSearch.trim();
 
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [role, department, status, normalizedSearch]);
+  const filterKey = `${normalizedSearch}|${role}|${department}|${status}`;
+  const [pagination, setPagination] = useState({ page: 1, filterKey });
+  const page = pagination.filterKey === filterKey ? pagination.page : 1;
 
   // Employee Table Query
   const { data, isPending, isFetching, error, refetch } = useQuery({
@@ -43,7 +40,7 @@ const useEmployeeList = () => {
     if (newPage < 1) return;
     if (newPage > data?.pagination?.totalPages) return;
 
-    setPage(newPage);
+    setPagination({ page: newPage, filterKey });
   };
 
   return {

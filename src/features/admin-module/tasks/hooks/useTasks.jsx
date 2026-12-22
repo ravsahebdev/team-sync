@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import useDebounce from "../../../../shared/hooks/useDebounce";
 
 const useTasks = (params = {}) => {
-  const [page, setPage] = useState(1);
-
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("");
   const [status, setStatus] = useState("");
@@ -14,10 +12,16 @@ const useTasks = (params = {}) => {
   const debouncedSearch = useDebounce(search, 700);
   const normalizedSearch = debouncedSearch.trim();
 
-  // Reset page when filters change
+  const filterKey = `${normalizedSearch}|${priority}|${status}|${assignedTo}`;
+  const [pagination, setPagination] = useState({ page: 1, filterKey });
+  const page = pagination.filterKey === filterKey ? pagination.page : 1;
+
+  // Keep pagination state synchronized with filterKey so reverting to an earlier filter never restores a stale page
   useEffect(() => {
-    setPage(1);
-  }, [priority, status, assignedTo, normalizedSearch]);
+    if (pagination.filterKey !== filterKey) {
+      setPagination({ page: 1, filterKey });
+    }
+  }, [pagination.filterKey, filterKey]);
 
   const filters = {
     ...params,
@@ -29,25 +33,48 @@ const useTasks = (params = {}) => {
     assignedTo,
   };
 
-  const { data, isPending, error } = useQuery({
-    queryKey: ["tasks", filters, page],
+  const {
+    data,
+    isPending,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["tasks", filters],
     queryFn: () => getTasks(filters),
     staleTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
+
+  // Navigate to the last valid page if current page becomes out of bounds (e.g., after deleting the last item on the last page)
+  useEffect(() => {
+    if (isPlaceholderData || !data?.pagination) return;
+
+    const totalPages = data.pagination.totalPages ?? 1;
+    const targetPage = Math.max(1, totalPages);
+
+    if (page > targetPage) {
+      setPagination({ page: targetPage, filterKey });
+    }
+  }, [data, isPlaceholderData, page, filterKey]);
 
   // Pagination Handler
   const handlePageChange = (newPage) => {
     if (newPage < 1) return;
     if (newPage > data?.pagination?.totalPages) return;
 
-    setPage(newPage);
+    setPagination({ page: newPage, filterKey });
   };
 
   return {
     data,
     isPending,
+    isError,
+    isFetching,
     error,
+    refetch,
     search,
     setSearch,
     handlePageChange,

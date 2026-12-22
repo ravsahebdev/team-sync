@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import TaskStats from "../components/taskTopSection/TaskStats";
 import TaskHeading from "../components/taskTopSection/TaskHeading";
@@ -20,14 +20,19 @@ import CreateTaskModal from "../components/createTask/CreateTaskModal";
 import TaskSkeleton from "../components/taskSkeleton/TaskSkeleton";
 import KanbanBoardSkeleton from "../components/taskSkeleton/KanbanBoardSkeleton";
 import TaskTableSkeleton from "../components/taskSkeleton/TaskTableSkeleton";
+import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
 const Tasks = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeView, setActiveView] = useState("list");
 
   // Employees
-  const { data: employeeData, isLoading: isLoadingEmployees } =
-    useAllEmployees();
+  const {
+    data: employeeData,
+    isLoading: isLoadingEmployees,
+    isError: isEmployeesError,
+    refetch: refetchEmployees,
+  } = useAllEmployees();
 
   const employees = employeeData?.employees ?? [];
 
@@ -35,6 +40,10 @@ const Tasks = () => {
   const {
     data,
     isPending,
+    isError: isTasksError,
+    isFetching: isTasksFetching,
+    error: tasksError,
+    refetch: refetchTasks,
     search,
     setSearch,
     priority,
@@ -57,13 +66,23 @@ const Tasks = () => {
     mediumPriority,
     lowPriority,
     taskAnalyticsPending,
+    taskAnalyticsError,
+    isTaskAnalyticsError,
+    isTaskAnalyticsFetching,
+    refetchTaskAnalytics,
   } = useTaskAnalytics();
 
   // Kanban Board
-  const { board, isKanbanPending, kanbanError, isKanbanError, refetchKanban } =
-    useKanbanTasks({
-      enabled: activeView === "board",
-    });
+  const {
+    board,
+    isKanbanPending,
+    isKanbanFetching,
+    kanbanError,
+    isKanbanError,
+    refetchKanban,
+  } = useKanbanTasks({
+    enabled: activeView === "board",
+  });
 
   // Update Task Status
   const {
@@ -91,9 +110,15 @@ const Tasks = () => {
     });
   };
 
-  // Create Task Modal
-  const handleCreateTask = () => setShowCreateModal(true);
-  const handleCloseModal = () => setShowCreateModal(false);
+  const handleViewChange = (nextView) => {
+    if (!nextView || nextView === activeView) return;
+
+    if (!isStatusUpdating) {
+      resetStatusUpdate();
+    }
+
+    setActiveView(nextView);
+  };
 
   const {
     mutate: createTask,
@@ -102,7 +127,23 @@ const Tasks = () => {
     reset: createTaskReset,
   } = useCreateTask();
 
-  const handleTaskCreated = () => setShowCreateModal(false);
+  // Create Task Modal
+  const handleCreateTask = () => {
+    createTaskReset();
+    setShowCreateModal(true);
+  };
+
+  const handleCloseModal = useCallback(() => {
+    if (createTaskPending) return;
+
+    createTaskReset();
+    setShowCreateModal(false);
+  }, [createTaskPending, createTaskReset]);
+
+  const handleTaskCreated = useCallback(() => {
+    createTaskReset();
+    setShowCreateModal(false);
+  }, [createTaskReset]);
 
   // Initial List Page Loading
   if (activeView === "list" && (taskAnalyticsPending || isPending)) {
@@ -115,27 +156,37 @@ const Tasks = () => {
       <TaskHeading
         onCreateTask={handleCreateTask}
         activeView={activeView}
-        onViewChange={setActiveView}
+        onViewChange={handleViewChange}
       />
 
-      {/* Task Statistics */}
-      <TaskStats
-        total={totalTasks}
-        completed={completed}
-        inProgress={inProgress}
-        todo={todo}
-        highPriority={highPriority}
-        mediumPriority={mediumPriority}
-        lowPriority={lowPriority}
-        completionPercentage={completionPercentage}
-      />
+      {isTaskAnalyticsError || taskAnalyticsError ? (
+        <ErrorState
+          error={taskAnalyticsError}
+          onRetry={refetchTaskAnalytics}
+          isRetrying={isTaskAnalyticsFetching}
+        />
+      ) : (
+        <>
+          {/* Task Statistics */}
+          <TaskStats
+            total={totalTasks}
+            completed={completed}
+            inProgress={inProgress}
+            todo={todo}
+            highPriority={highPriority}
+            mediumPriority={mediumPriority}
+            lowPriority={lowPriority}
+            completionPercentage={completionPercentage}
+          />
 
-      {/* Overall Progress */}
-      <OverallProgress
-        completed={completed}
-        inProgress={inProgress}
-        todo={todo}
-      />
+          {/* Overall Progress */}
+          <OverallProgress
+            completed={completed}
+            inProgress={inProgress}
+            todo={todo}
+          />
+        </>
+      )}
 
       {/* List / Board Content */}
       <div className="overflow-hidden rounded-md border border-(--table-border)">
@@ -157,6 +208,12 @@ const Tasks = () => {
             {/* Task Table */}
             {isPending ? (
               <TaskTableSkeleton />
+            ) : (isTasksError || tasksError) && !data ? (
+              <ErrorState
+                error={tasksError}
+                onRetry={refetchTasks}
+                isRetrying={isTasksFetching}
+              />
             ) : (
               <>
                 <TaskTable tasks={data?.tasks} />
@@ -175,10 +232,10 @@ const Tasks = () => {
         ) : (
           <KanbanBoard
             board={board}
-            isPending={false}
             isError={isKanbanError}
             error={kanbanError}
             onRetry={refetchKanban}
+            isRetrying={isKanbanFetching}
             isUpdating={isStatusUpdating}
             updateError={statusUpdateError}
             onTaskMove={handleStatusChange}
@@ -191,6 +248,8 @@ const Tasks = () => {
         <CreateTaskModal
           employees={employees}
           isLoadingEmployees={isLoadingEmployees}
+          isEmployeesError={isEmployeesError}
+          onRetryEmployees={refetchEmployees}
           createTask={{
             mutate: createTask,
             isPending: createTaskPending,

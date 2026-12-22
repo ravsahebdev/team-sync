@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 
 import { useEffect, useRef } from "react";
+import { TASK_STATUS_LABELS } from "../../../utils/taskStatus";
+import { formatTaskDate } from "../../../utils/formatTaskDate";
 import DetailItem from "./DetailItem";
 
 const TaskDetailsModal = ({ task, onClose }) => {
@@ -25,22 +27,6 @@ const TaskDetailsModal = ({ task, onClose }) => {
 
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
-
-  const statusLabels = {
-    todo: "To Do",
-    "in-progress": "In Progress",
-    completed: "Completed",
-  };
-
-  const formatDate = (date) => {
-    return date
-      ? new Date(date).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      : "N/A";
-  };
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement;
@@ -185,25 +171,25 @@ const TaskDetailsModal = ({ task, onClose }) => {
             <DetailItem
               icon={CheckCircle2}
               label="Status"
-              value={statusLabels[status] || status}
+              value={TASK_STATUS_LABELS[status] || status}
             />
 
             <DetailItem
               icon={CalendarDays}
               label="Due Date"
-              value={formatDate(dueDate)}
+              value={formatTaskDate(dueDate)}
             />
 
             <DetailItem
               icon={Clock}
               label="Created Date"
-              value={formatDate(createdAt)}
+              value={formatTaskDate(createdAt)}
             />
 
             <DetailItem
               icon={Clock}
               label="Last Updated"
-              value={formatDate(updatedAt)}
+              value={formatTaskDate(updatedAt)}
             />
           </div>
         </div>

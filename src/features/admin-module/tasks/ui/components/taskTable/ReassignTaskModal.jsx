@@ -5,8 +5,10 @@ import useAllEmployees from "../../../../employees/hooks/useAllEmployees";
 const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
   const { data: employeeData, isLoading, isError } = useAllEmployees();
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const employees = employeeData.employees || [];
+  const employees = useMemo(
+    () => (Array.isArray(employeeData?.employees) ? employeeData.employees : []),
+    [employeeData],
+  );
 
   const [search, setSearch] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState(

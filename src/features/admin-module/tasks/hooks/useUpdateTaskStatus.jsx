@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateTaskStatusApi from "../api/updateTaskStatusApi";
 import { toast } from "react-toastify";
+import { invalidateTaskQueries } from "../utils/invalidateTaskQueries";
 
 const useUpdateTaskStatus = () => {
   const queryClient = useQueryClient();
@@ -10,12 +11,7 @@ const useUpdateTaskStatus = () => {
     mutationFn: ({ taskId, status }) => updateTaskStatusApi(taskId, status),
     onSuccess: async () => {
       // Keep the mutation pending until the affected views have refreshed.
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["tasks"] }),
-        queryClient.invalidateQueries({ queryKey: ["taskAnalytics"] }),
-        queryClient.invalidateQueries({ queryKey: ["kanban-data"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboardData"] }),
-      ]);
+      await invalidateTaskQueries(queryClient);
       toast.success("Task status updated successfully!");
     },
     onError: (error) => {

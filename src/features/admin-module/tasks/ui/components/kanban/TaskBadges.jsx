@@ -1,29 +1,5 @@
 import { CircleUserRound } from "lucide-react";
 
-export const TaskStatusBadge = ({ status }) => {
-  const styles = {
-    todo: "bg-slate-500/10 text-slate-500",
-    "in-progress": "bg-blue-500/10 text-blue-500",
-    completed: "bg-green-500/10 text-green-500",
-  };
-
-  const labels = {
-    todo: "To Do",
-    "in-progress": "In Progress",
-    completed: "Completed",
-  };
-
-  return (
-    <span
-      className={`inline-flex rounded-md px-2.5 py-1 text-xs font-semibold ${
-        styles[status] || "bg-(--bg-hover) text-(--text-secondary)"
-      }`}
-    >
-      {labels[status] || status || "Unknown"}
-    </span>
-  );
-};
-
 export const TaskPriorityBadge = ({ priority }) => {
   const styles = {
     low: "bg-green-500/10 text-green-500",

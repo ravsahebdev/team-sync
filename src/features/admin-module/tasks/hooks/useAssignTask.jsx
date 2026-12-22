@@ -1,20 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import assignTaskApi from "../api/assignTaskApi";
 import { toast } from "react-toastify";
+import { invalidateTaskQueries } from "../utils/invalidateTaskQueries";
 
 const useAssignTask = () => {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, error } = useMutation({
+  const { mutate, isPending, error, reset } = useMutation({
     mutationKey: ["assign-task"],
 
     mutationFn: ({ taskId, employeeId }) => assignTaskApi(taskId, employeeId),
 
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["taskAnalytics"] });
-      queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
+      invalidateTaskQueries(queryClient);
 
       toast.success("Task assigned successfully!");
     },
@@ -28,6 +26,7 @@ const useAssignTask = () => {
     mutate,
     isPending,
     error,
+    reset,
   };
 };
 

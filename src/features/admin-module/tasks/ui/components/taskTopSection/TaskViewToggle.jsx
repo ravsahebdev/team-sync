@@ -17,13 +17,13 @@ const TaskViewToggle = ({ activeView = "list", onViewChange }) => {
             type="button"
             onClick={() => onViewChange?.(value)}
             aria-pressed={isActive}
-            className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.25 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-lg px-[clamp(12px,1vw,16px)] py-[clamp(6px,1vw,9px)]  text-sm font-semibold transition-all ${
               isActive
                 ? "bg-(--primary-button-bg)/20 text-(--primary-button-bg)"
                 : "text-(--text-secondary) hover:bg-(--bg-hover) hover:text-(--text-primary)"
             }`}
           >
-            <Icon size={19} />
+            <Icon className="size-4 sm:size-4.75" />
             {label}
           </button>
         );

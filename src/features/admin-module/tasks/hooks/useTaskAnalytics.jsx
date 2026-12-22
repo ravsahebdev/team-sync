@@ -5,7 +5,10 @@ const useTaskAnalytics = () => {
   const {
     data: taskAnalytics,
     error: taskAnalyticsError,
+    isError: isTaskAnalyticsError,
     isPending: taskAnalyticsPending,
+    isFetching: isTaskAnalyticsFetching,
+    refetch: refetchTaskAnalytics,
   } = useQuery({
     queryKey: ["taskAnalytics"],
     queryFn: getTaskAnalytics,
@@ -44,7 +47,10 @@ const useTaskAnalytics = () => {
   return {
     taskAnalytics,
     taskAnalyticsError,
+    isTaskAnalyticsError,
     taskAnalyticsPending,
+    isTaskAnalyticsFetching,
+    refetchTaskAnalytics,
 
     totalTasks,
     completed,

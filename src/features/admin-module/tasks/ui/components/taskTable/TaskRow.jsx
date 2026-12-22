@@ -5,6 +5,11 @@ import {
   ChevronDown,
 } from "lucide-react";
 import useUpdateTaskStatus from "../../../hooks/useUpdateTaskStatus";
+import {
+  TASK_STATUS_LABELS,
+  TASK_STATUS_OPTIONS,
+} from "../../../utils/taskStatus";
+import { formatTaskDate } from "../../../utils/formatTaskDate";
 import TaskAction from "./TaskAction";
 
 const TaskRow = ({
@@ -20,25 +25,22 @@ const TaskRow = ({
 
   const { mutate: updateStatus, isPending } = useUpdateTaskStatus();
 
-  const statusLabels = {
-    todo: "To Do",
-    "in-progress": "In Progress",
-    completed: "Completed",
-  };
-
   const priorityStyles = {
     high: "bg-red-500/10 text-red-500",
     medium: "bg-yellow-500/10 text-yellow-500",
     low: "bg-green-500/10 text-green-500",
   };
 
-  const formattedDate = dueDate
-    ? new Date(dueDate).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "No due date";
+  const statusStyles = {
+    todo: "bg-blue-500/10 text-blue-400",
+    "in-progress": "bg-yellow-500/10 text-yellow-500",
+    completed: "bg-green-500/10 text-green-500",
+  };
+
+  const formattedDate = formatTaskDate(dueDate, {
+    emptyFallback: "No due date",
+    locale: "en-GB",
+  });
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -59,6 +61,8 @@ const TaskRow = ({
   };
 
   const handleStatusChange = (value) => {
+    if (!task?._id) return;
+
     // Prevent unnecessary API request
     if (value === status) {
       onStatusClose();
@@ -136,14 +140,10 @@ const TaskRow = ({
             type="button"
             onClick={handleStatusToggle}
             className={`inline-flex items-center justify-between gap-1 px-4 py-1.75 text-[14px] rounded-full font-medium transition-colors ${
-              status === "todo"
-                ? "bg-blue-500/10 text-blue-400"
-                : status === "in-progress"
-                  ? "bg-yellow-500/10 text-yellow-500"
-                  : "bg-green-500/10 text-green-500"
+              statusStyles[status] || "bg-gray-500/10 text-gray-500"
             }`}
           >
-            <span>{statusLabels[status] || status}</span>
+            <span>{TASK_STATUS_LABELS[status] || status}</span>
 
             <ChevronDown
               size={17}
@@ -161,7 +161,7 @@ const TaskRow = ({
                   : "top-full mt-2"
               }`}
             >
-              {Object.entries(statusLabels).map(([value, label]) => (
+              {TASK_STATUS_OPTIONS.map(({ value, label }) => (
                 <button
                   key={value}
                   type="button"

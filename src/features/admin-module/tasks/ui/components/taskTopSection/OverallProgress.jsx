@@ -15,7 +15,7 @@
             Overall progress
           </h3>
 
-          <p className="text-(--text-secondary) text-sm">
+          <p className="text-(--text-secondary) text-[clamp(10px,3.5vw,14px)]">
             {completed} of {total} tasks completed
           </p>
         </div>

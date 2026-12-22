@@ -18,12 +18,17 @@ const useCreateEmployee = () => {
       });
 
       queryClient.invalidateQueries({
+        queryKey: ["all-employees"],
+      });
+
+      queryClient.invalidateQueries({
         queryKey: ["total-employees"],
       });
 
       queryClient.invalidateQueries({
         queryKey: ["active-employees"],
-      }); 
+      });
+
     },
 
     onError: (error) => {

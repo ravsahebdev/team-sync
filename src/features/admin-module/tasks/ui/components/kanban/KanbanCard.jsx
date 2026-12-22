@@ -5,19 +5,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { TaskPriorityBadge, AssigneeAvatar } from "./TaskBadges";
-
-const formatDueDate = (date) => {
-  if (!date) return "No due date";
-
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime())) return "Invalid due date";
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
+import { formatTaskDate } from "../../../utils/formatTaskDate";
 
 const KanbanCard = ({
   task,
@@ -56,7 +44,12 @@ const KanbanCard = ({
         <TaskPriorityBadge priority={task.priority} />
         <div className="flex items-center gap-2 text-xs text-(--text-secondary)">
           <CalendarDays size={17} className="shrink-0" aria-hidden="true" />
-          <span>{formatDueDate(task.dueDate)}</span>
+          <span>
+            {formatTaskDate(task.dueDate, {
+              emptyFallback: "No due date",
+              invalidFallback: "Invalid due date",
+            })}
+          </span>
         </div>
       </div>
 

@@ -8,10 +8,11 @@ const TaskModal = ({
   onClose,
   children,
   width = "max-w-2xl",
+  isPending = false,
 }) => {
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !isPending) {
         onClose();
       }
     };
@@ -21,12 +22,14 @@ const TaskModal = ({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, isPending]);
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+      onMouseDown={(event) =>
+        !isPending && event.target === event.currentTarget && onClose()
+      }
     >
       <div
         role="dialog"
@@ -59,9 +62,10 @@ const TaskModal = ({
 
           <button
             type="button"
+            disabled={isPending}
             onClick={onClose}
             aria-label="Close"
-            className="flex size-10 items-center justify-center rounded-xl text-(--text-muted) transition hover:bg-(--bg-hover) hover:text-(--text-primary)"
+            className="flex size-10 items-center justify-center rounded-xl text-(--text-muted) transition hover:bg-(--bg-hover) hover:text-(--text-primary) disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={20} />
           </button>

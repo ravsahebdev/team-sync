@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Eye, UserPlus, Trash2 } from "lucide-react";
 
 import TaskDetailsModal from "./TaskDetailsModal";
@@ -18,7 +18,19 @@ const TaskAction = ({ task }) => {
   const { mutate: assignTask, isPending: isAssigning } = useAssignTask();
   const { mutate: deleteTask, isPending: isDeleting } = useDeleteTask();
 
+  const handleCloseViewModal = useCallback(() => setIsViewModalOpen(false), []);
+  const handleCloseReassignModal = useCallback(
+    () => setIsReassignModalOpen(false),
+    [],
+  );
+  const handleCloseDeleteModal = useCallback(
+    () => setIsDeleteModalOpen(false),
+    [],
+  );
+
   const handleDelete = () => {
+    if (!task?._id) return;
+
     deleteTask(task._id, {
       onSuccess: () => {
         setIsDeleteModalOpen(false);
@@ -27,6 +39,8 @@ const TaskAction = ({ task }) => {
   };
 
   const handleAssign = (employeeId) => {
+    if (!task?._id || !employeeId) return;
+
     assignTask(
       {
         taskId: task._id,
@@ -69,7 +83,7 @@ const TaskAction = ({ task }) => {
       {isViewModalOpen && (
         <TaskDetailsModal
           task={task}
-          onClose={() => setIsViewModalOpen(false)}
+          onClose={handleCloseViewModal}
         />
       )}
 
@@ -78,7 +92,7 @@ const TaskAction = ({ task }) => {
         <ReassignTaskModal
           task={task}
           isAssigning={isAssigning}
-          onClose={() => setIsReassignModalOpen(false)}
+          onClose={handleCloseReassignModal}
           onAssign={handleAssign}
         />
       )}
@@ -89,7 +103,7 @@ const TaskAction = ({ task }) => {
           title="Delete Task"
           itemName={task.title}
           isDeleting={isDeleting}
-          onClose={() => setIsDeleteModalOpen(false)}
+          onClose={handleCloseDeleteModal}
           onConfirm={handleDelete}
         />
       )}

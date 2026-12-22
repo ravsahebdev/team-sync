@@ -3,17 +3,13 @@ import { ChevronDown, Plus, RotateCcw } from "lucide-react";
 
 import TaskModal from "./TaskModal"; 
 import ActionButton from "../../../../../../shared/ui/components/buttons/ActionButton";
+import { TASK_STATUS_OPTIONS } from "../../../utils/taskStatus";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 const priorities = [
   { value: "low", label: "Low" },
   { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
-];
-
-const statuses = [
-  { value: "todo", label: "To Do" },
-  { value: "in-progress", label: "In Progress" },
-  { value: "completed", label: "Completed" },
 ];
 
 const defaultValues = {
@@ -51,6 +47,8 @@ const SelectField = ({ register, name, children, rules, disabled }) => (
 const CreateTaskModal = ({
   employees = [],
   isLoadingEmployees = false,
+  isEmployeesError = false,
+  onRetryEmployees,
   createTask,
   onClose,
   onCreated,
@@ -64,7 +62,8 @@ const CreateTaskModal = ({
   } = useForm({ defaultValues });
 
   const description = watch("description") || "";
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   const handleCreate = (formData) => {
     const payload = {
@@ -87,10 +86,7 @@ const CreateTaskModal = ({
     createTask.reset?.();
   };
 
-  const apiError =
-    createTask.error?.response?.data?.message ||
-    createTask.error?.message ||
-    "Something went wrong. Please try again.";
+  const apiError = getErrorMessage(createTask.error);
 
   return (
     <TaskModal
@@ -98,6 +94,7 @@ const CreateTaskModal = ({
       subtitle="Create a task and assign it to your team."
       icon={<Plus size={22} />}
       onClose={onClose}
+      isPending={createTask.isPending}
     >
       <form
         onSubmit={handleSubmit(handleCreate)}
@@ -153,15 +150,17 @@ const CreateTaskModal = ({
           <SelectField
             register={register}
             name="assignedTo"
-            disabled={isLoadingEmployees || employees.length === 0}
+            disabled={isLoadingEmployees || isEmployeesError || employees.length === 0}
             rules={{ required: "Please select an employee." }}
           >
             <option value="">
               {isLoadingEmployees
                 ? "Loading employees..."
-                : employees.length === 0
-                  ? "No employees available"
-                  : "Select team member"}
+                : isEmployeesError
+                  ? "Failed to load employees"
+                  : employees.length === 0
+                    ? "No employees available"
+                    : "Select team member"}
             </option>
 
             {employees.map((employee) => (
@@ -170,6 +169,22 @@ const CreateTaskModal = ({
               </option>
             ))}
           </SelectField>
+
+          {isEmployeesError && !isLoadingEmployees && (
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-(--danger)">
+              <span>Failed to load employees.</span>
+              {onRetryEmployees && (
+                <button
+                  type="button"
+                  onClick={() => onRetryEmployees()}
+                  disabled={createTask.isPending}
+                  className="font-semibold underline hover:opacity-80 disabled:opacity-50"
+                >
+                  Retry
+                </button>
+              )}
+            </div>
+          )}
 
           {errors.assignedTo && (
             <p className="mt-1.5 text-xs text-(--danger)">
@@ -196,7 +211,7 @@ const CreateTaskModal = ({
             <label className={labelClass}>Status</label>
 
             <SelectField register={register} name="status">
-              {statuses.map((item) => (
+              {TASK_STATUS_OPTIONS.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
                 </option>
@@ -242,6 +257,7 @@ const CreateTaskModal = ({
             disabled={
               createTask.isPending ||
               isLoadingEmployees ||
+              isEmployeesError ||
               employees.length === 0
             }
           />

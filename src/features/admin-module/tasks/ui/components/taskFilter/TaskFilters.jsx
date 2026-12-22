@@ -1,6 +1,7 @@
 import { memo, useCallback, useState } from "react";
 import CustomDropdown from "../../../../../../shared/ui/components/dropdown/CustomDropdown";
 import ResetFiltersButton from "../../../../../../shared/ui/components/filters/ResetFiltersButton";
+import { TASK_STATUS_OPTIONS } from "../../../utils/taskStatus";
 
 const Filters = ({
   priority,
@@ -47,9 +48,7 @@ const Filters = ({
           onChange={setStatus}
           options={[
             { label: "All Status", value: "" },
-            { label: "To Do", value: "todo" },
-            { label: "In Progress", value: "in-progress" },
-            { label: "Completed", value: "completed" },
+            ...TASK_STATUS_OPTIONS,
           ]}
           isOpen={openDropdown === "status"}
           onToggle={() => toggleDropdown("status")}

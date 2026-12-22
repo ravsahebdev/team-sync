@@ -3,7 +3,7 @@ import Skeleton from "./Skeleton";
 
 const StatsCardSkeleton = ({ showExtraInfo = false }) => {
   return (
-    <div className="py-[clamp(12px,4vmin,16px)] px-[clamp(8px,3vmin,20px)] sm:px-[clamp(4px,1.8vw,20px)] rounded-xl border border-(--border-color) bg-(--bg-surface)">
+    <div className="py-[clamp(12px,4vmin,16px)] px-[clamp(8px,3vmin,20px)] sm:px-[clamp(4px,1.8vw,20px)] lg:py-4.5 rounded-xl border border-(--border-color) bg-(--bg-surface)">
       <div className="flex justify-between items-center">
         <div className="text-sm sm:text-[clamp(12px,1.8vw,14px)] md:text-sm whitespace-nowrap">
           <Skeleton className="inline-block h-[1em] w-24 rounded-sm" />

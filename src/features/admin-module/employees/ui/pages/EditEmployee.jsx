@@ -22,7 +22,6 @@ const EditEmployee = () => {
 
   const {
     getDepartmentsData,
-    departmentsPending,
     departmentsError,
     refetchDepartments,
   } = useDepartments();
@@ -37,7 +36,6 @@ const EditEmployee = () => {
   // Fetch employee by ID
   const {
     data,
-    isPending,
     error: employeeError,
     refetch: refetchEmployee,
   } = useQuery({
@@ -59,9 +57,13 @@ const EditEmployee = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["all-employees"] });
       queryClient.invalidateQueries({ queryKey: ["employee", empId] });
       queryClient.invalidateQueries({ queryKey: ["total-employees"] });
       queryClient.invalidateQueries({ queryKey: ["active-employees"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
 
       toast.success("Employee updated successfully!");
       navigate("/home/employee");

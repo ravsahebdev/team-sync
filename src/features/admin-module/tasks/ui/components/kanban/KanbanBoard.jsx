@@ -1,6 +1,8 @@
-import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, LoaderCircle } from "lucide-react";
 import KanbanColumn from "./KanbanColumn";
 import KanbanBoardSkeleton from "../taskSkeleton/KanbanBoardSkeleton";
+import ErrorState from "../../../../../../shared/ui/components/error-handling/ErrorState";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 const columns = [
   {
@@ -29,20 +31,25 @@ const columns = [
   },
 ];
 
-const getErrorMessage = (error) =>
-  error?.response?.data?.message ||
-  error?.message ||
-  "Something went wrong. Please try again.";
-
 const KanbanBoard = ({
   board = {},
   isUpdating = false,
   updateError,
   onTaskMove,
   isKanbanPending = false,
+  isError = false,
+  error,
+  onRetry,
+  isRetrying = false,
 }) => {
   if (isKanbanPending) {
     return <KanbanBoardSkeleton />;
+  }
+
+  if (isError || error) {
+    return (
+      <ErrorState error={error} onRetry={onRetry} isRetrying={isRetrying} />
+    );
   }
 
   return (

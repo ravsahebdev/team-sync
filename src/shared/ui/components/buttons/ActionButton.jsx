@@ -31,7 +31,7 @@ const ActionButton = ({
       type={type}
       onClick={handleClick}
       disabled={disabled}
-      className={`flex items-center gap-2 px-4 py-2.5 rounded-lg bg-(--primary-button-bg) text-white font-semibold cursor-pointer hover:brightness-110 active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 disabled:hover:brightness-100 ${className}`}
+      className={`flex items-center gap-[clamp(4px,0.6vw,8px)] px-[clamp(12px,1vw,16px)] py-[clamp(8px,1vw,10px)] rounded-lg bg-(--primary-button-bg) text-white font-semibold cursor-pointer hover:brightness-110 active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 disabled:hover:brightness-100 ${className}`}
     >
       {Icon && iconPosition === "left" && <Icon size={20} />}
 
