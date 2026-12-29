@@ -7,7 +7,7 @@ const TaskViewToggle = ({ activeView = "list", onViewChange }) => {
   ];
 
   return (
-    <div className="flex items-center rounded-xl border border-(--border-color) bg-(--bg-surface) p-1">
+    <div className="flex items-center rounded-md md:rounded-xl border border-(--border-color) bg-(--bg-surface) p-1">
       {views.map(({ value, label, icon: Icon }) => {
         const isActive = activeView === value;
 

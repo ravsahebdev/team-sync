@@ -1,203 +1,96 @@
-import { memo, useState } from "react";
-import {
-  CalendarDays,
-  Flag,
-  ChevronDown,
-} from "lucide-react";
-import useUpdateTaskStatus from "../../../hooks/useUpdateTaskStatus";
-import {
-  TASK_STATUS_LABELS,
-  TASK_STATUS_OPTIONS,
-} from "../../../utils/taskStatus";
-import { formatTaskDate } from "../../../utils/formatTaskDate";
+import { memo } from "react";
 import TaskAction from "./TaskAction";
+import {
+  TaskAssignee,
+  TaskPriorityBadge,
+  TaskDueDate,
+  TaskStatusDropdown,
+} from "./TaskParts";
 
 const TaskRow = ({
   task,
+  variant = "table",
   isStatusOpen,
   onStatusToggle,
   onStatusClose,
   statusDropdownRef,
 }) => {
-  const { title, assignedTo, priority, status, dueDate } = task;
+  const { _id, title, assignedTo, priority, status, dueDate } = task;
 
-  const [dropdownDirection, setDropdownDirection] = useState("down");
+  if (variant === "responsive") {
+    return (
+      <div className="flex flex-col gap-3 rounded-xl border border-(--table-border) bg-(--bg-surface) p-4">
+        {/* Top Row: Title + Actions */}
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <p className="min-w-0 flex-1 truncate font-semibold text-(--text-primary) mt-2">
+            {title}
+          </p>
 
-  const { mutate: updateStatus, isPending } = useUpdateTaskStatus();
+          <TaskAction task={task} asCell={false} />
+        </div>
 
-  const priorityStyles = {
-    high: "bg-red-500/10 text-red-500",
-    medium: "bg-yellow-500/10 text-yellow-500",
-    low: "bg-green-500/10 text-green-500",
-  };
+        {/* Middle Row: Assignee */}
+        <TaskAssignee assignedTo={assignedTo} compact />
 
-  const statusStyles = {
-    todo: "bg-blue-500/10 text-blue-400",
-    "in-progress": "bg-yellow-500/10 text-yellow-500",
-    completed: "bg-green-500/10 text-green-500",
-  };
+        {/* Bottom Row: Priority, Due Date & Status */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-(--table-border)">
+          <div className="flex flex-wrap items-center gap-3">
+            <TaskPriorityBadge priority={priority} compact />
+            <TaskDueDate dueDate={dueDate} status={status} compact />
+          </div>
 
-  const formattedDate = formatTaskDate(dueDate, {
-    emptyFallback: "No due date",
-    locale: "en-GB",
-  });
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const dueDateValue = dueDate ? new Date(dueDate) : null;
-  dueDateValue?.setHours(0, 0, 0, 0);
-
-  const isOverdue = dueDate && status !== "completed" && dueDateValue < today;
-
-  const initial = assignedTo?.name?.charAt(0).toUpperCase() || "N";
-
-  const handleStatusToggle = (event) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-
-    setDropdownDirection(spaceBelow < 150 ? "up" : "down");
-    onStatusToggle();
-  };
-
-  const handleStatusChange = (value) => {
-    if (!task?._id) return;
-
-    // Prevent unnecessary API request
-    if (value === status) {
-      onStatusClose();
-      return;
-    }
-
-    updateStatus(
-      {
-        taskId: task._id,
-        status: value,
-      },
-      {
-        onSuccess: () => {
-          onStatusClose();
-        },
-      },
+          <TaskStatusDropdown
+            taskId={_id}
+            status={status}
+            isOpen={isStatusOpen}
+            onToggle={onStatusToggle}
+            onClose={onStatusClose}
+            dropdownRef={statusDropdownRef}
+            align="right"
+            compact
+          />
+        </div>
+      </div>
     );
-  };
+  }
 
   return (
     <tr className="hover:bg-(--row-hover-bg) transition-colors duration-200">
       {/* Task */}
-      <td className="py-7 pl-5 border-b border-(--table-border)">
+      <td className="py-7 pl-2.5 lg:pl-5 border-b border-(--table-border)">
         <p
-          className="font-semibold text-(--text-primary) truncate"
+          className="font-semibold text-(--text-primary) text-[clamp(15px,1.9vw,16px)] truncate"
           title={title}
         >
-          {title?.length > 22 ? `${title.slice(0, 22)}...` : title}
+          {title}
         </p>
       </td>
 
       {/* Assignee */}
       <td className="border-b border-(--table-border)">
-        <div className="flex items-center gap-2.5">
-          <div className="w-12 h-12 shrink-0 aspect-square rounded-full bg-yellow-500/10 text-yellow-500 flex items-center justify-center font-semibold">
-            {initial}
-          </div>
-
-          <div className="min-w-0">
-            <p className="font-semibold text-(--text-primary)">
-              {assignedTo?.name || "Unassigned"}
-            </p>
-
-            <p
-              className="text-sm text-(--text-secondary)"
-              title={assignedTo?.email}
-            >
-              {assignedTo?.email?.length > 22
-                ? `${assignedTo.email.slice(0, 22)}...`
-                : assignedTo?.email}
-            </p>
-          </div>
-        </div>
+        <TaskAssignee assignedTo={assignedTo} />
       </td>
 
       {/* Priority */}
       <td className="border-b border-(--table-border) text-center">
-        <span
-          className={`inline-flex items-center gap-2 px-4 py-1.75 text-[14px] rounded-full font-medium capitalize ${
-            priorityStyles[priority] || "bg-gray-500/10 text-gray-500"
-          }`}
-        >
-          <Flag size={15} />
-          {priority}
-        </span>
+        <TaskPriorityBadge priority={priority} />
       </td>
 
       {/* Status */}
       <td className="border-b border-(--table-border) text-center">
-        <div
-          className="relative inline-block"
-          ref={isStatusOpen ? statusDropdownRef : null}
-        >
-          <button
-            type="button"
-            onClick={handleStatusToggle}
-            className={`inline-flex items-center justify-between gap-1 px-4 py-1.75 text-[14px] rounded-full font-medium transition-colors ${
-              statusStyles[status] || "bg-gray-500/10 text-gray-500"
-            }`}
-          >
-            <span>{TASK_STATUS_LABELS[status] || status}</span>
-
-            <ChevronDown
-              size={17}
-              className={`transition-transform ${
-                isStatusOpen ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-
-          {isStatusOpen && (
-            <div
-              className={`absolute left-0 z-50 min-w-36 overflow-hidden rounded-md border border-(--table-border) bg-(--bg-surface) shadow-xl ${
-                dropdownDirection === "up"
-                  ? "bottom-full mb-2"
-                  : "top-full mt-2"
-              }`}
-            >
-              {TASK_STATUS_OPTIONS.map(({ value, label }) => (
-                <button
-                  key={value}
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => handleStatusChange(value)}
-                  className={`block w-full whitespace-nowrap px-4 py-2 text-left text-sm transition-colors ${
-                    isPending
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:bg-(--bg-hover)"
-                  } ${
-                    status === value
-                      ? "bg-(--bg-hover) text-(--text-primary)"
-                      : "text-(--text-secondary)"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <TaskStatusDropdown
+          taskId={_id}
+          status={status}
+          isOpen={isStatusOpen}
+          onToggle={onStatusToggle}
+          onClose={onStatusClose}
+          dropdownRef={statusDropdownRef}
+        />
       </td>
 
       {/* Due Date */}
       <td className="border-b border-(--table-border)">
-        <div
-          className={`flex items-center gap-2  ${
-            isOverdue ? "text-red-500" : "text-(--text-primary)"
-          }`}
-        >
-          <CalendarDays
-            size={20}
-            className={isOverdue ? "text-red-500" : "text-(--text-secondary)"}
-          />
-          {formattedDate}
-        </div>
+        <TaskDueDate dueDate={dueDate} status={status} />
       </td>
 
       {/* Actions */}

@@ -13,7 +13,7 @@ const TaskToolbar = ({
   employees,
 }) => {
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-4 p-3 sm:p-5 md:p-6">
       <SearchInput
         searchValue={search}
         onChangeHandler={setSearch}

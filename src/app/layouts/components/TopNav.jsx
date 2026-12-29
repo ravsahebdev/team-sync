@@ -5,7 +5,7 @@ import { Link } from "react-router";
 
 const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
   return (
-    <div className="flex justify-between items-center sticky top-0 py-4 px-4.5 bg-(--bg-surface)/70 backdrop-blur-xl border-b border-(--border-color)/40 z-50">
+    <div className="flex justify-between items-center sticky top-0 py-4 px-4.5 bg-(--bg-surface) backdrop-blur-xl border-b border-(--border-color)/40 z-50">
       <div className="lg:hidden flex shrink-0 items-center">
         <img
           src={TeamSyncLogo}

@@ -2,20 +2,17 @@ import { Plus } from "lucide-react";
 
 import TaskViewToggle from "./TaskViewToggle";
 import ActionButton from "../../../../../../shared/ui/components/buttons/ActionButton";
+import PageHeader from "../../../../../../shared/ui/components/PageHeader";
 
 const TaskHeading = ({ onCreateTask, activeView, onViewChange }) => {
   return (
-    <div className="h-auto flex flex-col justify-between gap-4 md:flex-row md:items-center sm:px-[clamp(4px,1vw,8px)]">
+    <div className="flex flex-col justify-between md:flex-row md:items-center sm:gap-6.25 sm:h-36 md:h-20">
       {/* Heading */}
-      <div>
-        <h1 className="text-[clamp(1rem,7.5vmin,2.1rem)]  font-semibold text-(--text-primary)">
-          Task Management
-        </h1>
-
-        <p className="text-(--text-secondary) text-sm sm:text-base">
-          Organize, assign, and track your team's tasks efficiently.
-        </p>
-      </div>
+      <PageHeader
+        heading="Task Management"
+        subtitle="Organize, assign, and track team tasks efficiently."
+        vw="full"
+      />
 
       {/* Actions */}
       <div className="flex flex-wrap items-center  gap-3 md:flex-nowrap">

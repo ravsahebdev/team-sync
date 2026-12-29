@@ -8,7 +8,7 @@ const EmployeeTopSection = ({
   getDepartmentsData,
 }) => {
   return (
-    <div className="px-1 flex flex-col gap-5.5">
+    <div className="flex flex-col gap-4 sm:gap-5.5">
       <EmployeeHeader />
 
       <EmployeeStats

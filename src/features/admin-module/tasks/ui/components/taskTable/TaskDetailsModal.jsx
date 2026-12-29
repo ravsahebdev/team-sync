@@ -9,7 +9,7 @@ import {
   AlignLeft,
 } from "lucide-react";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { TASK_STATUS_LABELS } from "../../../utils/taskStatus";
 import { formatTaskDate } from "../../../utils/formatTaskDate";
 import DetailItem from "./DetailItem";
@@ -25,6 +25,7 @@ const TaskDetailsModal = ({ task, onClose }) => {
     updatedAt,
   } = task;
 
+  const titleId = useId();
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -77,7 +78,7 @@ const TaskDetailsModal = ({ task, onClose }) => {
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="task-modal-title"
+        aria-labelledby={titleId}
         tabIndex={-1}
         className="w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl outline-none"
         style={{
@@ -105,7 +106,7 @@ const TaskDetailsModal = ({ task, onClose }) => {
 
             <div>
               <h2
-                id="task-modal-title"
+                id={titleId}
                 className="text-lg font-semibold text-left" 
                 style={{ color: "var(--text-primary)" }}
               >
@@ -151,7 +152,7 @@ const TaskDetailsModal = ({ task, onClose }) => {
             </div>
 
             <p
-              className="wrap-break-word text-sm leading-relaxed text-left"
+              className="whitespace-pre-line wrap-break-word text-sm leading-relaxed text-left"
               style={{ color: "var(--text-primary)" }}
             >
               {description || "No description available."}

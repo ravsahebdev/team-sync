@@ -10,7 +10,7 @@ const RecentTaskSkeleton = () => {
         </div>
 
         {/* ActionButton dimensions */}
-        <Skeleton className="h-10 w-27 rounded-lg" />
+        <Skeleton className="h-11 w-27 rounded-lg" />
       </div>
 
       {/* Responsee Cards */}

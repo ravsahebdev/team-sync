@@ -53,7 +53,7 @@ const KanbanBoard = ({
   }
 
   return (
-    <div className="p-4">
+    <div className="p-3.5 xl:p-5">
       {updateError && (
         <div
           className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500"
@@ -77,7 +77,7 @@ const KanbanBoard = ({
         </div>
       )}
 
-      <div className="grid min-w-212.5 grid-cols-3 gap-5">
+      <div className="grid xl:min-w-212.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 xl:gap-5">
         {columns.map((column) => (
           <KanbanColumn
             key={column.id}

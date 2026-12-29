@@ -16,13 +16,13 @@ const AsideNav = ({ closeAside = () => {}, isOpen }) => {
   const desktopSidebar = (
     <nav
       aria-label="Main navigation"
-      className="hidden lg:flex w-50 flex-col gap-6 h-full bg-(--bg-surface)"
+      className="hidden lg:flex w-44 xl:w-50 flex-col gap-6 h-full bg-(--bg-surface)"
     >
       <div className="pl-4">
         <img
           src={TeamSyncLogo}
           alt="Team-Sync"
-          className="h-12 w-auto max-w-42"
+          className="h-11.5 w-auto max-w-38"
         />
       </div>
 

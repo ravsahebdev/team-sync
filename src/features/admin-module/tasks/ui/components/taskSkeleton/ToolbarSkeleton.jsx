@@ -7,14 +7,11 @@ const ToolbarSkeleton = () => {
       {/* Search Input */}
       <Skeleton className="h-11 w-full max-w-md rounded-lg" />
 
-      {/* Filters */}
+      {/* Filters + Reset */}
       <div className="flex flex-wrap items-center gap-3">
-        <Skeleton className="h-11 w-36 rounded-lg" />
-
-        <Skeleton className="h-11 w-36 rounded-lg" />
-
-        <Skeleton className="h-11 w-40 rounded-lg" />
-
+        <Skeleton className="h-10.5 w-[clamp(115px,14vw,144px)] rounded-lg" />
+        <Skeleton className="h-10.5 w-[clamp(115px,14vw,144px)] rounded-lg" />
+        <Skeleton className="h-10.5 w-[clamp(125px,16vw,160px)] rounded-lg" />
       </div>
     </div>
   );

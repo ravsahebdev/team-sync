@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { X, Search, Check, UserRoundPlus } from "lucide-react";
 import useAllEmployees from "../../../../employees/hooks/useAllEmployees";
 
 const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
   const { data: employeeData, isLoading, isError } = useAllEmployees();
+
+  const titleId = useId();
+  const modalRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const isAssigningRef = useRef(isAssigning);
+
+  isAssigningRef.current = isAssigning;
 
   const employees = useMemo(
     () => (Array.isArray(employeeData?.employees) ? employeeData.employees : []),
@@ -32,16 +39,51 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
   };
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    modalRef.current?.focus();
+
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isAssigning) {
-        onClose();
+      if (event.key === "Escape") {
+        if (!isAssigningRef.current) {
+          onClose();
+        }
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = modalRef.current?.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+
+      if (!focusableElements?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (
+        event.shiftKey &&
+        (document.activeElement === firstElement ||
+          document.activeElement === modalRef.current)
+      ) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
 
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, isAssigning]);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [onClose]);
 
   return (
     <div
@@ -49,10 +91,12 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
       onClick={!isAssigning ? onClose : undefined}
     >
       <div
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="reassign-modal-title"
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) shadow-2xl"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) shadow-2xl outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
@@ -64,7 +108,7 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
 
             <div>
               <h2
-                id="reassign-modal-title"
+                id={titleId}
                 className="text-lg font-semibold text-(--text-primary)"
               >
                 Reassign Task
@@ -114,7 +158,11 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
           </div>
 
           {/* Employee List */}
-          <div className="space-y-2">
+          <div
+            role="listbox"
+            aria-label="Employees"
+            className="space-y-2"
+          >
             {isLoading ? (
               <p className="py-8 text-center text-sm text-(--text-secondary)">
                 Loading employees...
@@ -135,6 +183,8 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
                   <button
                     key={employee._id}
                     type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     disabled={isAssigning}
                     onClick={() => setSelectedEmployee(employee._id)}
                     className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
@@ -161,6 +211,7 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
                       <Check
                         size={19}
                         className="shrink-0 text-(--modal-accent)"
+                        aria-hidden="true"
                       />
                     )}
                   </button>

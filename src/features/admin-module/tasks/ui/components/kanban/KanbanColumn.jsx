@@ -66,7 +66,7 @@ const KanbanColumn = ({
         </span>
       </header>
 
-      <div className="flex flex-1 flex-col gap-4 p-4">
+      <div className="flex flex-1 flex-col gap-4 p-3.5 xl:p-4">
         {tasks.length > 0 ? (
           tasks.map((task) => (
             <KanbanCard

@@ -1,30 +1,27 @@
 import { memo } from "react";
-import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/StatsCardSkeleton";
-import StatsGrid from "../../../../../../shared/ui/components/cards/StatsGrid";
- 
-import TaskTableSkeleton from "./TaskTableSkeleton";
-import OverallProgressSkeleton from "./OverallProgressSkeleton";
 import PageHeaderSkeleton from "../../../../../../shared/ui/components/skeleton/PageHeaderSkeleton";
 import PaginationSkeleton from "../../../../../../shared/ui/components/skeleton/PaginationSkeleton";
+import OverallProgressSkeleton from "./OverallProgressSkeleton";
 import ToolbarSkeleton from "./ToolbarSkeleton";
+import TaskTableSkeleton from "./TaskTableSkeleton";
+import StatsGridSkeleton from "../../../../../../shared/ui/components/skeleton/StatsGridSkeleton";
 
-const TaskSkeleton = () => {
+const TaskSkeleton = ({ rows = 5 }) => {
   return (
-    <div className="flex flex-col gap-5.5">
-      <PageHeaderSkeleton showAction showViewToggle />
-      {
-        <StatsGrid>
-          {Array.from({ length: 4 }).map((_, index) => (
-            <StatsCardSkeleton key={index} />
-          ))}
-        </StatsGrid>
-      }
+    <div className="flex flex-col gap-4 sm:gap-5.5">
+      {/* Page Heading */}
+      <PageHeaderSkeleton showAction showViewToggle className="sm:gap-6.25 h-33.5 sm:h-36 md:h-20" />
 
+      {/* Task Statistics */}
+      <StatsGridSkeleton showExtraInfo extraInfoFromIndex={1} />
+
+      {/* Overall Progress */}
       <OverallProgressSkeleton />
 
+      {/* List Content Container */}
       <div className="overflow-hidden rounded-md border border-(--table-border)">
         <ToolbarSkeleton />
-        <TaskTableSkeleton />
+        <TaskTableSkeleton rows={rows} />
         <PaginationSkeleton />
       </div>
     </div>

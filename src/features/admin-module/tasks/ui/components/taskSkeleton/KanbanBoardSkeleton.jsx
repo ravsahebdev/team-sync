@@ -9,8 +9,8 @@ const columns = [
 
 const KanbanBoardSkeleton = () => {
   return (
-    <div className="p-4 animate-pulse">
-      <div className="grid min-w-212.5 grid-cols-3 gap-5">
+    <div className="p-3.5 xl:p-5 animate-pulse">
+      <div className="grid xl:min-w-212.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 xl:gap-5">
         {columns.map((column) => (
           <section
             key={column.id}

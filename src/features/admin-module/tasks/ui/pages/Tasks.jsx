@@ -149,7 +149,7 @@ const Tasks = () => {
   if (activeView === "list" && (taskAnalyticsPending || isPending)) {
     return <TaskSkeleton />;
   }
-
+  // return <TaskSkeleton />;
   return (
     <div className="flex flex-col gap-4 sm:gap-5.5">
       {/* Page Heading */}

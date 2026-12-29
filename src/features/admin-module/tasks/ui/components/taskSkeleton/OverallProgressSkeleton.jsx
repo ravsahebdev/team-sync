@@ -1,36 +1,33 @@
 import { memo } from "react";
+import Skeleton from "../../../../../../shared/ui/components/skeleton/Skeleton";
 
 const OverallProgressSkeleton = () => {
   return (
-    <div className="animate-pulse rounded-xl border border-(--border-color) bg-(--bg-surface) p-5">
+    <div className="rounded-xl border border-(--border-color) bg-(--bg-surface) py-5.75 p-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <div className="skeleton-shimmer h-5 w-36 rounded-md" />
-
-        <div className="skeleton-shimmer h-4 w-40 rounded-md" />
+        <Skeleton className="h-[1.5rem] w-[clamp(120px,18vw,148px)] rounded-md" />
+        <Skeleton className="h-[1.25rem] w-[clamp(130px,22vw,168px)] rounded-md" />
       </div>
 
       {/* Progress Bar */}
-      <div className="skeleton-shimmer mt-4.25 h-2 w-full overflow-hidden rounded-full" />
+      <Skeleton className="mt-4 h-2 w-full rounded-full" />
 
       {/* Status Legend */}
-      <div className="mt-7 flex flex-wrap items-center gap-6">
-        {/* Completed */}
+      <div className="mt-5 flex flex-wrap items-center gap-6 text-sm">
         <div className="flex items-center gap-2">
-          <div className="skeleton-shimmer h-3 w-3 rounded-full" />
-          <div className="skeleton-shimmer h-4 w-24 rounded-md" />
+          <Skeleton className="h-3 w-3 shrink-0 rounded-full" />
+          <Skeleton className="h-[1em] w-24 rounded-md" />
         </div>
 
-        {/* In Progress */}
         <div className="flex items-center gap-2">
-          <div className="skeleton-shimmer h-3 w-3 rounded-full" />
-          <div className="skeleton-shimmer h-4 w-28 rounded-md" />
+          <Skeleton className="h-3 w-3 shrink-0 rounded-full" />
+          <Skeleton className="h-[1em] w-26 rounded-md" />
         </div>
 
-        {/* To Do */}
         <div className="flex items-center gap-2">
-          <div className="skeleton-shimmer h-3 w-3 rounded-full" />
-          <div className="skeleton-shimmer h-4 w-16 rounded-md" />
+          <Skeleton className="h-3 w-3 shrink-0 rounded-full" />
+          <Skeleton className="h-[1em] w-16 rounded-md" />
         </div>
       </div>
     </div>

@@ -16,14 +16,14 @@ const TaskTableSkeleton = ({ rows = 5 }) => {
       <table className="w-full table-fixed border-separate border-spacing-0 bg-(--bg-surface)">
         <colgroup>
           <col className="w-[22%]" />
-          <col className="w-[20%]" />
-          <col className="w-[15%]" />
-          <col className="w-[16%]" />
-          <col className="w-[17%]" />
+          <col className="w-[24%]" />
+          <col className="w-[12%]" />
+          <col className="w-[18%]" />
+          <col className="w-[14%]" />
           <col className="w-[10%]" />
         </colgroup>
 
-        {/* Table Header Skeleton */}
+        {/* Table Header */}
         <thead>
           <tr className="bg-(--table-header-bg)">
             {headings.map((heading, index) => (
@@ -38,7 +38,7 @@ const TaskTableSkeleton = ({ rows = 5 }) => {
                 }`}
               >
                 <Skeleton
-                  className={`h-5 ${heading.width} ${
+                  className={`h-6 ${heading.width} ${
                     index === 0 ? "" : "mx-auto"
                   } rounded-md`}
                 />
@@ -47,42 +47,42 @@ const TaskTableSkeleton = ({ rows = 5 }) => {
           </tr>
         </thead>
 
-        {/* Skeleton Rows */}
+        {/* Table Rows */}
         <tbody>
           {Array.from({ length: rows }).map((_, index) => (
             <tr key={index}>
               {/* Task */}
-              <td className="border-b border-(--table-border) p-7">
-                <Skeleton className="h-5 w-36 max-w-full rounded-md" />
+              <td className="border-b border-(--table-border) py-7 pl-5">
+                <Skeleton className="h-6 w-[clamp(100px,14vw,150px)] max-w-full rounded-md" />
               </td>
 
               {/* Assignee */}
               <td className="border-b border-(--table-border)">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
 
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <Skeleton className="h-4 w-24 max-w-full rounded-md" />
-                    <Skeleton className="h-3 w-28 max-w-full rounded-md" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <Skeleton className="h-5 w-[clamp(75px,10vw,110px)] max-w-full rounded-md" />
+                    <Skeleton className="h-4 w-[clamp(90px,12vw,140px)] max-w-full rounded-md" />
                   </div>
                 </div>
               </td>
 
               {/* Priority */}
               <td className="border-b border-(--table-border) text-center">
-                <Skeleton className="mx-auto h-9 w-24 rounded-full" />
+                <Skeleton className="mx-auto h-8.5 w-[clamp(72px,7vw,92px)] rounded-full" />
               </td>
 
               {/* Status */}
               <td className="border-b border-(--table-border) text-center">
-                <Skeleton className="mx-auto h-9 w-28 rounded-full" />
+                <Skeleton className="mx-auto h-8.5 w-[clamp(88px,9vw,118px)] rounded-full" />
               </td>
 
               {/* Due Date */}
-              <td className="border-b border-(--table-border) px-5">
-                <div className="flex items-center gap-3">
+              <td className="border-b border-(--table-border)">
+                <div className="flex items-center gap-2">
                   <Skeleton className="h-5 w-5 shrink-0 rounded-md" />
-                  <Skeleton className="h-4 w-24 rounded-md" />
+                  <Skeleton className="h-5 w-[clamp(76px,8vw,96px)] rounded-md" />
                 </div>
               </td>
 

@@ -19,10 +19,10 @@ const Pagination = ({ pagination, handlePageChange, itemLabel = "items" }) => {
   );
 
   return (
-    <div className="px-5 py-4 flex justify-between items-center border-t border-(--table-border) bg-(--table-header-bg)">
+    <div className="px-3 sm:px-5 py-4 flex justify-between items-center border-t border-(--table-border) bg-(--table-header-bg)">
       {/* Left */}
       <div>
-        <p>
+        <p className="text-sm sm:text-base">
           Showing {start} to {end} of {total} {itemLabel}
         </p>
       </div>
@@ -33,6 +33,7 @@ const Pagination = ({ pagination, handlePageChange, itemLabel = "items" }) => {
           pageCondition={page <= 1}
           onClickHandler={() => handlePageChange(page - 1)}
           Icon={ChevronLeft}
+          label="Previous page"
         />
 
         {pageNumbers.map((pageNumber) => (
@@ -48,6 +49,7 @@ const Pagination = ({ pagination, handlePageChange, itemLabel = "items" }) => {
           pageCondition={page >= totalPages}
           onClickHandler={() => handlePageChange(page + 1)}
           Icon={ChevronRight}
+          label="Next page"
         />
       </div>
     </div>

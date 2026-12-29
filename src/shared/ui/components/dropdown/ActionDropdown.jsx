@@ -58,7 +58,7 @@ const ActionDropdown = ({ actions = [], title = "Actions" }) => {
             dropdownDirection === "up" ? "bottom-full -mb-2" : "top-full -mt-2"
           }`}
         >
-          {actions.map((action, index) => {
+          {actions.map((action) => {
             const Icon = action.icon;
 
             return (

@@ -10,7 +10,7 @@ import DeleteConfirmModal from "../../../../../../shared/ui/components/modals/De
 import useDeleteTask from "../../../hooks/useDeleteTask";
 import useAssignTask from "../../../hooks/useAssignTask";
 
-const TaskAction = ({ task }) => {
+const TaskAction = ({ task, asCell = true }) => {
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isReassignModalOpen, setIsReassignModalOpen] = useState(false);
@@ -54,8 +54,13 @@ const TaskAction = ({ task }) => {
     );
   };
 
+  const Wrapper = asCell ? "td" : "div";
+  const wrapperClass = asCell
+    ? "border-b border-(--table-border) text-center"
+    : "shrink-0";
+
   return (
-    <td className="border-b border-(--table-border) text-center">
+    <Wrapper className={wrapperClass}>
       <ActionDropdown
         title="Task actions"
         actions={[
@@ -107,7 +112,7 @@ const TaskAction = ({ task }) => {
           onConfirm={handleDelete}
         />
       )}
-    </td>
+    </Wrapper>
   );
 };
 

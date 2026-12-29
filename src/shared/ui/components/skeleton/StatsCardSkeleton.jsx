@@ -9,10 +9,10 @@ const StatsCardSkeleton = ({ showExtraInfo = false }) => {
           <Skeleton className="inline-block h-[1em] w-24 rounded-sm" />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center ">
           {showExtraInfo && (
-            <div className="text-xs whitespace-nowrap">
-              <Skeleton className="inline-block h-[1em] w-16 rounded-sm" />
+            <div className="text-xs whitespace-nowrap hidden xl:block">
+              <Skeleton className="inline-block h-[1em] w-12 rounded-sm" />
             </div>
           )}
 

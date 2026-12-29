@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { ChevronDown, Plus, RotateCcw } from "lucide-react";
 
@@ -27,11 +28,21 @@ const inputClass =
 const labelClass =
   "text-sm font-medium text-(--text-primary)";
 
-const SelectField = ({ register, name, children, rules, disabled }) => (
+const SelectField = ({
+  id,
+  register,
+  name,
+  children,
+  rules,
+  disabled,
+  ...rest
+}) => (
   <div className="relative">
     <select
+      id={id}
       {...register(name, rules)}
       disabled={disabled}
+      {...rest}
       className={`${inputClass} appearance-none pr-10 disabled:cursor-not-allowed disabled:opacity-60`}
     >
       {children}
@@ -40,6 +51,7 @@ const SelectField = ({ register, name, children, rules, disabled }) => (
     <ChevronDown
       size={18}
       className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-(--text-muted)"
+      aria-hidden="true"
     />
   </div>
 );
@@ -60,6 +72,26 @@ const CreateTaskModal = ({
     watch,
     formState: { errors },
   } = useForm({ defaultValues });
+
+  const formId = useId();
+  const titleId = `${formId}-title`;
+  const titleErrorId = `${formId}-title-error`;
+  const descriptionId = `${formId}-description`;
+  const descriptionCountId = `${formId}-description-count`;
+  const assignedToId = `${formId}-assignedTo`;
+  const assignedToErrorId = `${formId}-assignedTo-error`;
+  const employeesErrorId = `${formId}-employees-error`;
+  const priorityId = `${formId}-priority`;
+  const statusId = `${formId}-status`;
+  const dueDateId = `${formId}-dueDate`;
+
+  const assignedToDescribedBy =
+    [
+      isEmployeesError && !isLoadingEmployees ? employeesErrorId : null,
+      errors.assignedTo ? assignedToErrorId : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const description = watch("description") || "";
   const now = new Date();
@@ -102,13 +134,16 @@ const CreateTaskModal = ({
       >
         {/* Task title */}
         <div>
-          <label className={labelClass}>
+          <label htmlFor={titleId} className={labelClass}>
             Task Title <span className="text-(--danger)">*</span>
           </label>
 
           <input
+            id={titleId}
             type="text"
             placeholder="Enter task title"
+            aria-invalid={errors.title ? "true" : "false"}
+            aria-describedby={errors.title ? titleErrorId : undefined}
             {...register("title", {
               required: "Task title is required.",
               validate: (value) =>
@@ -118,7 +153,11 @@ const CreateTaskModal = ({
           />
 
           {errors.title && (
-            <p className="mt-1.5 text-xs text-(--danger)">
+            <p
+              id={titleErrorId}
+              role="alert"
+              className="mt-1.5 text-xs text-(--danger)"
+            >
               {errors.title.message}
             </p>
           )}
@@ -126,31 +165,41 @@ const CreateTaskModal = ({
 
         {/* Description */}
         <div>
-          <label className={labelClass}>Description</label>
+          <label htmlFor={descriptionId} className={labelClass}>
+            Description
+          </label>
 
           <textarea
+            id={descriptionId}
             rows={4}
             maxLength={500}
             placeholder="Describe what needs to be done..."
+            aria-describedby={descriptionCountId}
             {...register("description")}
             className={`${inputClass} resize-y`}
           />
 
-          <p className="mt-1.5 text-right text-xs text-(--text-muted)">
+          <p
+            id={descriptionCountId}
+            className="mt-1.5 text-right text-xs text-(--text-muted)"
+          >
             {description.length}/500
           </p>
         </div>
 
         {/* Assign employee */}
         <div>
-          <label className={labelClass}>
+          <label htmlFor={assignedToId} className={labelClass}>
             Assign To <span className="text-(--danger)">*</span>
           </label>
 
           <SelectField
+            id={assignedToId}
             register={register}
             name="assignedTo"
             disabled={isLoadingEmployees || isEmployeesError || employees.length === 0}
+            aria-invalid={errors.assignedTo ? "true" : "false"}
+            aria-describedby={assignedToDescribedBy}
             rules={{ required: "Please select an employee." }}
           >
             <option value="">
@@ -171,7 +220,11 @@ const CreateTaskModal = ({
           </SelectField>
 
           {isEmployeesError && !isLoadingEmployees && (
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-(--danger)">
+            <div
+              id={employeesErrorId}
+              role="alert"
+              className="mt-1.5 flex items-center justify-between gap-2 text-xs text-(--danger)"
+            >
               <span>Failed to load employees.</span>
               {onRetryEmployees && (
                 <button
@@ -187,7 +240,11 @@ const CreateTaskModal = ({
           )}
 
           {errors.assignedTo && (
-            <p className="mt-1.5 text-xs text-(--danger)">
+            <p
+              id={assignedToErrorId}
+              role="alert"
+              className="mt-1.5 text-xs text-(--danger)"
+            >
               {errors.assignedTo.message}
             </p>
           )}
@@ -196,9 +253,11 @@ const CreateTaskModal = ({
         {/* Priority, status and due date */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className={labelClass}>Priority</label>
+            <label htmlFor={priorityId} className={labelClass}>
+              Priority
+            </label>
 
-            <SelectField register={register} name="priority">
+            <SelectField id={priorityId} register={register} name="priority">
               {priorities.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
@@ -208,9 +267,11 @@ const CreateTaskModal = ({
           </div>
 
           <div>
-            <label className={labelClass}>Status</label>
+            <label htmlFor={statusId} className={labelClass}>
+              Status
+            </label>
 
-            <SelectField register={register} name="status">
+            <SelectField id={statusId} register={register} name="status">
               {TASK_STATUS_OPTIONS.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
@@ -220,9 +281,12 @@ const CreateTaskModal = ({
           </div>
 
           <div>
-            <label className={labelClass}>Due Date</label>
+            <label htmlFor={dueDateId} className={labelClass}>
+              Due Date
+            </label>
 
             <input
+              id={dueDateId}
               type="date"
               min={today}
               {...register("dueDate")}
@@ -233,7 +297,10 @@ const CreateTaskModal = ({
 
         {/* API error */}
         {createTask.isError && (
-          <div className="rounded-xl border border-(--danger)/30 bg-(--danger)/10 px-4 py-3">
+          <div
+            role="alert"
+            className="rounded-xl border border-(--danger)/30 bg-(--danger)/10 px-4 py-3"
+          >
             <p className="text-sm text-(--danger)">{apiError}</p>
           </div>
         )}

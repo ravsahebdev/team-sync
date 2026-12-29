@@ -35,7 +35,7 @@ const KanbanCard = ({
           className="mt-0.5 shrink-0 text-(--text-muted) opacity-60 transition group-hover:opacity-100"
           aria-hidden="true"
         />
-        <h3 className="min-w-0 flex-1 text-sm font-semibold leading-6 text-(--text-primary)">
+        <h3 className="min-w-0 flex-1 text-sm truncate font-semibold leading-6 text-(--text-primary)">
           {task.title || "Untitled task"}
         </h3>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 const TaskModal = ({
@@ -10,10 +10,49 @@ const TaskModal = ({
   width = "max-w-2xl",
   isPending = false,
 }) => {
+  const titleId = useId();
+  const modalRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const isPendingRef = useRef(isPending);
+
+  isPendingRef.current = isPending;
+
   useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    modalRef.current?.focus();
+
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isPending) {
-        onClose();
+      if (event.key === "Escape") {
+        if (!isPendingRef.current) {
+          onClose();
+        }
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = modalRef.current?.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+
+      if (!focusableElements?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (
+        event.shiftKey &&
+        (document.activeElement === firstElement ||
+          document.activeElement === modalRef.current)
+      ) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
       }
     };
 
@@ -21,8 +60,9 @@ const TaskModal = ({
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus?.();
     };
-  }, [onClose, isPending]);
+  }, [onClose]);
 
   return (
     <div
@@ -32,10 +72,12 @@ const TaskModal = ({
       }
     >
       <div
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="task-modal-title"
-        className={`flex max-h-[90vh] w-full ${width} flex-col overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) text-(--text-primary) shadow-(--shadow-md)`}
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`flex max-h-[90vh] w-full ${width} flex-col overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) text-(--text-primary) shadow-(--shadow-md) outline-none`}
       >
         {/* HEADER */}
         <div className="flex items-center gap-4 border-b border-(--border-color) p-5 sm:p-6">
@@ -47,7 +89,7 @@ const TaskModal = ({
 
           <div className="min-w-0 flex-1">
             <h2
-              id="task-modal-title"
+              id={titleId}
               className="truncate text-lg font-semibold"
             >
               {title}

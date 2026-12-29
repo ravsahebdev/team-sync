@@ -31,7 +31,7 @@ const DashboardLayout = () => {
         </aside>
         <main className="flex flex-col gap-2 pb-4"> 
           <TopNav topSearch={topSearch} setTopSearch={setTopSearch} />
-          <div className="px-4.5">
+          <div className="px-2.75 xl:px-4.5">
             <Outlet />
           </div>
         </main>
