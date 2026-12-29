@@ -1,8 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
-import { toast } from "react-toastify";
-import { useNavigate } from "react-router";
-
-import useDepartments from "../../hooks/useDepartments";
+import useDepartmentList from "../../hooks/useDepartmentList";
 
 import AllDepartmentsHeader from "../components/all-departments/AllDepartmentsHeader";
 import DepartmentStats from "../components/all-departments/DepartmentStats";
@@ -15,99 +11,24 @@ import AllDepartmentsSkeleton from "../components/departmentSkeleton/AllDepartme
 import DepartmentDetailsModal from "../components/all-departments/departmentModal/DepartmentDetailsModal";
 
 const AllDepartments = () => {
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("newest");
-  const navigate = useNavigate();
-
   const {
-    data: departmentsData,
+    departments,
+    filteredDepartments,
+    hasDepartmentData,
     isPending,
     isFetching,
     error,
     refetch,
-  } = useDepartments();
-
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
-
-  const hasDepartmentData = Array.isArray(departmentsData);
-
-  const departments = useMemo(
-    () => (hasDepartmentData ? departmentsData : []),
-    [hasDepartmentData, departmentsData],
-  );
-
-  const selectedDepartment = useMemo(
-    () =>
-      selectedDepartmentId
-        ? departments.find(
-            (department) => department._id === selectedDepartmentId,
-          ) || null
-        : null,
-    [departments, selectedDepartmentId],
-  );
-
-  // Search and sorting
-  const filteredDepartments = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
-
-    const result = departments.filter((department) => {
-      return (
-        department.name?.toLowerCase().includes(searchValue) ||
-        department.description?.toLowerCase().includes(searchValue) ||
-        department.manager?.name?.toLowerCase().includes(searchValue)
-      );
-    });
-
-    switch (sort) {
-      case "oldest":
-        result.sort(
-          (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
-        );
-        break;
-
-      case "name":
-        result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-        break;
-
-      case "members":
-        result.sort(
-          (a, b) => (b.employees?.length || 0) - (a.employees?.length || 0),
-        );
-        break;
-
-      default:
-        result.sort(
-          (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-        );
-    }
-
-    return result;
-  }, [departments, search, sort]);
-
-  // View
-  const handleView = (department) => {
-    setSelectedDepartmentId(department?._id ?? null);
-  };
-
-  const handleCloseModal = useCallback(() => {
-    setSelectedDepartmentId(null);
-  }, []);
-
-  // Edit
-  const handleEdit = (department) => {
-    navigate("/home/department", {
-      state: { department },
-    });
-  };
-
-  // Delete (blocked: backend delete endpoint contract is not available yet)
-  const handleDelete = (department) => {
-    if (!department?._id) return;
-
-    toast.info(`Delete ${department.name} - Coming soon`, {
-      toastId: `delete-department-${department._id}`,
-    });
-  };
+    search,
+    setSearch,
+    sort,
+    setSort,
+    selectedDepartment,
+    handleView,
+    handleCloseModal,
+    handleEdit,
+    handleDelete,
+  } = useDepartmentList();
 
   // Error State (show full-page error only when no usable department data exists)
   if (error && !hasDepartmentData) {
