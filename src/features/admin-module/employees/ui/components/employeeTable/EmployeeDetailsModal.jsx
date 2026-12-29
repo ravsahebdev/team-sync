@@ -8,7 +8,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import useModalFocus from "../../../../../../shared/hooks/useModalFocus";
 import DetailItem from "./DetailItem";
 
 const EmployeeDetailsModal = ({ employee, onClose }) => {
@@ -17,49 +18,11 @@ const EmployeeDetailsModal = ({ employee, onClose }) => {
   const isActive = status?.toLowerCase() === "active";
 
   const modalRef = useRef(null);
-  const previousFocusRef = useRef(null);
 
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement;
-
-    // Focus modal when it opens
-    modalRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusableElements = modalRef.current?.querySelectorAll(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (!focusableElements?.length) return;
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-
-      // Restore focus when modal closes
-      previousFocusRef.current?.focus?.();
-    };
-  }, [onClose]);
+  useModalFocus({
+    containerRef: modalRef,
+    onClose,
+  });
 
   return (
     <div

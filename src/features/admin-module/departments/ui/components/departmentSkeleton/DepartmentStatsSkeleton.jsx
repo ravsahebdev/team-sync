@@ -3,7 +3,7 @@ import StatsCardSkeleton from "../../../../../../shared/ui/components/skeleton/S
 
 const DepartmentStatsSkeleton = () => {
   return (
-    <StatsGrid coloumns={3} gap={6}>
+    <StatsGrid coloumns={3}>
       {Array.from({ length: 3 }).map((_, index) => (
         <StatsCardSkeleton key={index} />
       ))}

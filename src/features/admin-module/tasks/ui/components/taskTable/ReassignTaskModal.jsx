@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { X, Search, Check, UserRoundPlus } from "lucide-react";
+import useModalFocus from "../../../../../../shared/hooks/useModalFocus";
 import useAllEmployees from "../../../../employees/hooks/useAllEmployees";
 
 const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
@@ -7,10 +8,12 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
 
   const titleId = useId();
   const modalRef = useRef(null);
-  const previousFocusRef = useRef(null);
-  const isAssigningRef = useRef(isAssigning);
 
-  isAssigningRef.current = isAssigning;
+  useModalFocus({
+    containerRef: modalRef,
+    onClose,
+    disableEscape: isAssigning,
+  });
 
   const employees = useMemo(
     () => (Array.isArray(employeeData?.employees) ? employeeData.employees : []),
@@ -37,53 +40,6 @@ const ReassignTaskModal = ({ task, onClose, onAssign, isAssigning }) => {
 
     onAssign(selectedEmployee);
   };
-
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement;
-    modalRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        if (!isAssigningRef.current) {
-          onClose();
-        }
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusableElements = modalRef.current?.querySelectorAll(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (!focusableElements?.length) {
-        event.preventDefault();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (
-        event.shiftKey &&
-        (document.activeElement === firstElement ||
-          document.activeElement === modalRef.current)
-      ) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [onClose]);
 
   return (
     <div

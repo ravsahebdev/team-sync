@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { FileText } from "lucide-react";
+import FormInput from "../../../../../../shared/ui/components/forms/FormInput";
 
 const DepartmentBasicInfo = ({ formData, setFormData }) => {
   const formId = useId();
@@ -21,30 +22,26 @@ const DepartmentBasicInfo = ({ formData, setFormData }) => {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div>
-          <label htmlFor={nameInputId} className={labelClass}>
-            Department Name{" "}
-            <span className="text-(--danger)" aria-hidden="true">
-              *
-            </span>
-          </label>
-
-          <input
-            id={nameInputId}
-            type="text"
-            required
-            maxLength={60}
-            placeholder="e.g. Engineering"
-            value={formData.name}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                name: e.target.value,
-              }))
-            }
-            className={inputClass}
-          />
-        </div>
+        <FormInput
+          id={nameInputId}
+          label="Department Name"
+          name="name"
+          type="text"
+          required
+          maxLength={60}
+          placeholder="e.g. Engineering"
+          value={formData.name}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              name: e.target.value,
+            }))
+          }
+          containerClassName=""
+          labelClassName={labelClass}
+          inputClassName={inputClass}
+          requiredClassName="ml-1 text-(--danger)"
+        />
 
         <div>
           <label htmlFor={descriptionInputId} className={labelClass}>

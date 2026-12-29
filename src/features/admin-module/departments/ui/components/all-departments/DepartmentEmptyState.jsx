@@ -35,4 +35,3 @@ const DepartmentEmptyState = ({ isSearching = false }) => {
 };
 
 export default DepartmentEmptyState;
-2

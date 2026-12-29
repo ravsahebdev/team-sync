@@ -40,7 +40,7 @@ const DepartmentStats = ({ departments = [] }) => {
   ];
 
   return (
-    <StatsGrid coloumns={3} gap={6}>
+    <StatsGrid coloumns={3}>
       {cards.map((card) => (
         <StatsCard key={card.title} {...card} />
       ))}

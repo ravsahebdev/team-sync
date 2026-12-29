@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Check, Users, X } from "lucide-react";
 import SearchInput from "../../../../../../shared/ui/components/SearchInput";
+import { getInitials } from "../../../../../../shared/utils/getInitials";
 
 const DepartmentEmployees = ({
   employees = [],
@@ -16,14 +17,6 @@ const DepartmentEmployees = ({
   const isEmployeesError = Boolean(
     employeesState?.isError || employeesState?.status === "error",
   );
-  const getInitials = (name = "") =>
-    name
-      .split(" ")
-      .filter(Boolean)
-      .map((word) => word[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
 
   const selectedEmployees = employees.filter((employee) =>
     formData.employees.includes(employee._id),

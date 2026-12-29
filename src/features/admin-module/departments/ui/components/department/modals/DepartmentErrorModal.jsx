@@ -1,5 +1,7 @@
 import { AlertCircle, X, RotateCcw } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+
+import useModalFocus from "../../../../../../../shared/hooks/useModalFocus";
 
 const DepartmentErrorModal = ({
   onClose,
@@ -10,7 +12,6 @@ const DepartmentErrorModal = ({
   canRetry,
 }) => {
   const modalRef = useRef(null);
-  const previousFocusRef = useRef(null);
   const isRetryable =
     typeof canRetry === "boolean"
       ? canRetry
@@ -18,43 +19,11 @@ const DepartmentErrorModal = ({
         ? Boolean(error.canRetry)
         : true;
 
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement;
-    modalRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isPending) {
-        onClose();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusableElements = modalRef.current?.querySelectorAll(
-        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (!focusableElements?.length) return;
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [onClose, isPending]);
+  useModalFocus({
+    containerRef: modalRef,
+    onClose,
+    disableEscape: isPending,
+  });
 
   return (
     <div

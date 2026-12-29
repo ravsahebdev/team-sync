@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, UserRound, Check } from "lucide-react";
 import SearchInput from "../../../../../../shared/ui/components/SearchInput";
+import { getInitials } from "../../../../../../shared/utils/getInitials";
 
 const DepartmentManager = ({
   employees = [],
@@ -33,15 +34,6 @@ const DepartmentManager = ({
 
   const inputClass =
     "w-full rounded-xl border border-(--border-color) bg-(--bg-main) px-4 py-3 text-sm text-(--text-primary) outline-none transition focus:border-(--tertiary) focus:ring-2 focus:ring-(--tertiary)/20";
-
-  const getInitials = (name = "") =>
-    name
-      .split(" ")
-      .filter(Boolean)
-      .map((word) => word[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
 
   const filteredEmployees = employees.filter((employee) => {
     const query = search.toLowerCase().trim();

@@ -7,22 +7,16 @@ import {
   Trash2,
   Eye,
 } from "lucide-react";
+import { getInitials } from "../../../../../../shared/utils/getInitials";
 
 const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
   const departmentName = department.name || "Unnamed Department";
   const manager = department.manager;
+  const managerInitials = getInitials(manager?.name);
 
   const employees = Array.isArray(department.employees)
     ? department.employees
     : [];
-
-  const initials = (name = "") =>
-    name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
 
   return (
     <article className="group rounded-xl border border-(--border-color) bg-(--bg-surface) py-4 transition-all duration-200 hover:border-(--tertiary) hover:shadow-lg">
@@ -85,7 +79,7 @@ const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
         {/* Manager */}
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--bg-hover) text-sm font-semibold text-(--tertiary)">
-            {manager?.name ? initials(manager.name) : <UserRound size={17} />}
+            {managerInitials || <UserRound size={17} />}
           </div>
 
           <div className="min-w-0">

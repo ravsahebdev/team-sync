@@ -1,6 +1,5 @@
 import { Users } from "lucide-react";
-
-const getInitial = (name = "") => name.trim().charAt(0).toUpperCase() || "?";
+import { getInitials } from "../../../../../../../shared/utils/getInitials";
 
 const DepartmentTeamSection = ({ department }) => {
   const { manager, employees = [] } = department;
@@ -32,7 +31,7 @@ const DepartmentTeamSection = ({ department }) => {
                   color: "var(--modal-accent)",
                 }}
               >
-                {getInitial(manager.name)}
+                {getInitials(manager.name, { maxInitials: 1, fallback: "?" })}
               </div>
 
               <div className="min-w-0">
@@ -130,7 +129,7 @@ const DepartmentTeamSection = ({ department }) => {
                         color: "var(--modal-accent)",
                       }}
                     >
-                      {getInitial(employee.name)}
+                      {getInitials(employee.name, { maxInitials: 1, fallback: "?" })}
                     </div>
 
                     <div className="min-w-0">

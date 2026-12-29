@@ -1,5 +1,5 @@
 import { BriefcaseBusiness } from "lucide-react";
-import FormSelect from "./FormSelect";
+import FormSelect from "../../../../../../shared/ui/components/forms/FormSelect";
 import RadioStatus from "./RadioStatus";
 
 const roleOptions = [

@@ -1,15 +1,7 @@
 import { Building2, UserRound, Users, Mail } from "lucide-react";
+import { getInitials } from "../../../../../../shared/utils/getInitials";
 
 const DepartmentPreview = ({ formData, selectedManager }) => {
-  const getInitials = (name = "") =>
-    name
-      .split(" ")
-      .filter(Boolean)
-      .map((word) => word[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
-
   return (
     <section className="overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) shadow-(--shadow-md)">
       {/* Header */}
