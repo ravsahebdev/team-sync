@@ -1,14 +1,21 @@
+import { useId } from "react";
 import { Check, Users, X } from "lucide-react";
 import SearchInput from "../../../../../../shared/ui/components/SearchInput";
 
 const DepartmentEmployees = ({
   employees = [],
   filteredEmployees = [],
+  employeesState,
   formData,
   search,
   setSearch,
   handleEmployeeToggle,
 }) => {
+  const employeesFieldId = useId();
+  const isEmployeesLoading = Boolean(employeesState?.isLoading);
+  const isEmployeesError = Boolean(
+    employeesState?.isError || employeesState?.status === "error",
+  );
   const getInitials = (name = "") =>
     name
       .split(" ")
@@ -41,6 +48,8 @@ const DepartmentEmployees = ({
 
       <div className="relative mb-4">
         <SearchInput
+          id={`${employeesFieldId}-search`}
+          ariaLabel="Search team members"
           Inputplaceholder="Search employees..."
           searchValue={search}
           onChangeHandler={setSearch}
@@ -49,47 +58,62 @@ const DepartmentEmployees = ({
       </div>
 
       <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-        {filteredEmployees.map((employee) => {
-          const selected = formData.employees.includes(employee._id);
-
-          return (
-            <label
-              key={employee._id}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
-                selected
-                  ? "border-(--tertiary) bg-(--tertiary)/10"
-                  : "border-(--border-color) hover:bg-(--bg-hover)"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={selected}
-                onChange={() => handleEmployeeToggle(employee._id)}
-                className="size-4 accent-(--tertiary)"
-              />
-
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--bg-card) text-xs font-semibold text-(--text-secondary)">
-                {getInitials(employee.name)}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-(--text-primary)">
-                  {employee.name}
-                </p>
-                <p className="truncate text-xs text-(--text-muted)">
-                  {employee.email}
-                </p>
-              </div>
-
-              {selected && <Check size={17} className="text-(--tertiary)" />}
-            </label>
-          );
-        })}
-
-        {filteredEmployees.length === 0 && (
+        {isEmployeesLoading ? (
           <div className="py-8 text-center text-sm text-(--text-muted)">
-            No employees found.
+            Loading employees...
           </div>
+        ) : isEmployeesError ? (
+          <div className="py-8 text-center text-sm text-(--text-muted)">
+            Failed to load employees.
+          </div>
+        ) : (
+          <>
+            {filteredEmployees.map((employee) => {
+              const selected = formData.employees.includes(employee._id);
+              const checkboxId = `${employeesFieldId}-employee-${employee._id}`;
+
+              return (
+                <label
+                  key={employee._id}
+                  htmlFor={checkboxId}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                    selected
+                      ? "border-(--tertiary) bg-(--tertiary)/10"
+                      : "border-(--border-color) hover:bg-(--bg-hover)"
+                  }`}
+                >
+                  <input
+                    id={checkboxId}
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => handleEmployeeToggle(employee._id)}
+                    className="size-4 accent-(--tertiary)"
+                  />
+
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--bg-card) text-xs font-semibold text-(--text-secondary)">
+                    {getInitials(employee.name)}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-(--text-primary)">
+                      {employee.name}
+                    </p>
+                    <p className="truncate text-xs text-(--text-muted)">
+                      {employee.email}
+                    </p>
+                  </div>
+
+                  {selected && <Check size={17} className="text-(--tertiary)" />}
+                </label>
+              );
+            })}
+
+            {filteredEmployees.length === 0 && (
+              <div className="py-8 text-center text-sm text-(--text-muted)">
+                No employees found.
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -110,9 +134,10 @@ const DepartmentEmployees = ({
                 <button
                   type="button"
                   onClick={() => handleEmployeeToggle(employee._id)}
+                  aria-label={`Remove ${employee.name || "employee"}`}
                   className="text-(--text-muted) transition hover:text-(--danger)"
                 >
-                  <X size={14} />
+                  <X size={14} aria-hidden="true" />
                 </button>
               </span>
             ))}

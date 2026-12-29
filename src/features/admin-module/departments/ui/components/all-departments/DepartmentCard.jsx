@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
+  const departmentName = department.name || "Unnamed Department";
   const manager = department.manager;
 
   const employees = Array.isArray(department.employees)
@@ -28,7 +29,7 @@ const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
       {/* Header */}
       <div className="flex items-start justify-between px-8">
         <div className="flex size-12 items-center justify-center rounded-xl bg-(--bg-hover)/75 text-(--tertiary)">
-          <Building2 size={24} />
+          <Building2 size={24} aria-hidden="true" />
         </div>
 
         {/* Actions */}
@@ -37,27 +38,30 @@ const DepartmentCard = ({ department, onView, onEdit, onDelete }) => {
             type="button"
             onClick={() => onView?.(department)}
             title="View Department"
+            aria-label={`View ${departmentName} department`}
             className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:text-(--tertiary)"
           >
-            <Eye size={18} />
+            <Eye size={18} aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onEdit?.(department)}
             title="Edit Department"
+            aria-label={`Edit ${departmentName} department`}
             className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:text-(--tertiary)"
           >
-            <Pencil size={17} />
+            <Pencil size={17} aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onDelete?.(department)}
             title="Delete Department"
+            aria-label={`Delete ${departmentName} department`}
             className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:bg-red-500/10 hover:text-red-500"
           >
-            <Trash2 size={18} />
+            <Trash2 size={18} aria-hidden="true" />
           </button>
         </div>
       </div>

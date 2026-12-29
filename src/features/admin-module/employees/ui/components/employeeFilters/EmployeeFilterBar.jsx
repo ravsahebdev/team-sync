@@ -21,7 +21,7 @@ const EmployeeFilterBar = ({
         setDepartment={setDepartment}
         status={status}
         setStatus={setStatus}
-        getDepartmentsData={getDepartmentsData?.data}
+        getDepartmentsData={getDepartmentsData}
       />
       <EmployeeExportCSV
         handleExport={handleExport}

@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
 
-import { useDepartment } from "../../hooks/useDepartment";
+import useDepartments from "../../hooks/useDepartments";
 
 import AllDepartmentsHeader from "../components/all-departments/AllDepartmentsHeader";
 import DepartmentStats from "../components/all-departments/DepartmentStats";
@@ -19,17 +19,32 @@ const AllDepartments = () => {
   const [sort, setSort] = useState("newest");
   const navigate = useNavigate();
 
-  const { data, isPending, error, refetch } = useDepartment();
+  const {
+    data: departmentsData,
+    isPending,
+    isFetching,
+    error,
+    refetch,
+  } = useDepartments();
 
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
 
-  // Normalize department response
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const departments = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.data)
-      ? data.data
-      : [];
+  const hasDepartmentData = Array.isArray(departmentsData);
+
+  const departments = useMemo(
+    () => (hasDepartmentData ? departmentsData : []),
+    [hasDepartmentData, departmentsData],
+  );
+
+  const selectedDepartment = useMemo(
+    () =>
+      selectedDepartmentId
+        ? departments.find(
+            (department) => department._id === selectedDepartmentId,
+          ) || null
+        : null,
+    [departments, selectedDepartmentId],
+  );
 
   // Search and sorting
   const filteredDepartments = useMemo(() => {
@@ -69,28 +84,14 @@ const AllDepartments = () => {
     return result;
   }, [departments, search, sort]);
 
-  const actionLocks = useRef({
-    view: false,
-    edit: false,
-    delete: false,
-  });
-
-  const handleAction = (action, callback, department) => {
-    if (actionLocks.current[action]) return;
-
-    actionLocks.current[action] = true;
-
-    callback(department);
-
-    setTimeout(() => {
-      actionLocks.current[action] = false;
-    }, 3000);
-  };
-
   // View
   const handleView = (department) => {
-    setSelectedDepartment(department);
+    setSelectedDepartmentId(department?._id ?? null);
   };
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedDepartmentId(null);
+  }, []);
 
   // Edit
   const handleEdit = (department) => {
@@ -99,23 +100,21 @@ const AllDepartments = () => {
     });
   };
 
-  // Delete
+  // Delete (blocked: backend delete endpoint contract is not available yet)
   const handleDelete = (department) => {
-    handleAction(
-      "delete",
-      (item) => {
-        toast.info(`Delete ${item.name} - Coming soon`);
-      },
-      department,
-    );
+    if (!department?._id) return;
+
+    toast.info(`Delete ${department.name} - Coming soon`, {
+      toastId: `delete-department-${department._id}`,
+    });
   };
 
-  // Error State
-  if (error) {
+  // Error State (show full-page error only when no usable department data exists)
+  if (error && !hasDepartmentData) {
     return (
       <main className="space-y-4 sm:space-y-5.5 pb-8">
         <AllDepartmentsHeader />
-        <ErrorState error={error} onRetry={refetch} />
+        <ErrorState error={error} onRetry={refetch} isRetrying={isFetching} />
       </main>
     );
   }
@@ -181,11 +180,12 @@ const AllDepartments = () => {
       </section>
 
       {/* Department Details Modal */}
-      <DepartmentDetailsModal
-        isOpen={Boolean(selectedDepartment)}
-        department={selectedDepartment}
-        onClose={() => setSelectedDepartment(null)}
-      />
+      {selectedDepartment && (
+        <DepartmentDetailsModal
+          department={selectedDepartment}
+          onClose={handleCloseModal}
+        />
+      )}
     </main>
   );
 };

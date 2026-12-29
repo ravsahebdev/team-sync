@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   Check,
   Circle,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 
 const SetupChecklist = ({ formData, selectedManager }) => {
+  const progressLabelId = useId();
   const checklist = [
     {
       label: "Department name",
@@ -38,6 +40,7 @@ const SetupChecklist = ({ formData, selectedManager }) => {
   const completedCount = checklist.filter((item) => item.completed).length;
 
   const progress = (completedCount / checklist.length) * 100;
+  const roundedProgress = Math.round(progress);
 
   return (
     <section className="rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 shadow-(--shadow-md)">
@@ -59,15 +62,26 @@ const SetupChecklist = ({ formData, selectedManager }) => {
       {/* Progress */}
       <div className="mt-5">
         <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="font-medium text-(--text-secondary)">
+          <span
+            id={progressLabelId}
+            className="font-medium text-(--text-secondary)"
+          >
             Completion progress
           </span>
           <span className="font-semibold tabular-nums text-(--tertiary)">
-            {Math.round(progress)}%
+            {roundedProgress}%
           </span>
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-(--bg-hover)">
+        <div
+          role="progressbar"
+          aria-labelledby={progressLabelId}
+          aria-valuenow={roundedProgress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuetext={`${roundedProgress}% (${completedCount} of ${checklist.length} steps completed)`}
+          className="h-2 overflow-hidden rounded-full bg-(--bg-hover)"
+        >
           <div
             className="h-full rounded-full bg-(--tertiary) transition-all duration-500"
             style={{ width: `${progress}%` }}

@@ -15,7 +15,7 @@ const EmployeeTopSection = ({
         totalEmployees={totalEmployees?.pagination?.total}
         activeEmployees={activeEmployees?.pagination?.total}
         inActiveEmployees={inActiveEmployees?.pagination?.total}
-        getDepartmentsData={getDepartmentsData?.data?.length}
+        getDepartmentsData={getDepartmentsData?.length}
       />
     </div>
   );

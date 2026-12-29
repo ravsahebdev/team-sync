@@ -7,17 +7,21 @@ import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
 import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
 import FormActions from "../components/addEmployee/FormActions";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
-import useDepartments from "../../hooks/useDepartments";
+import useDepartments from "../../../departments/hooks/useDepartments";
+import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
 const AddEmployee = () => {
   const navigation = useNavigate();
 
   const { mutate, postPending } = useCreateEmployee();
   const {
-    getDepartmentsData,
-    departmentsError,
-    refetchDepartments,
+    data: departmentsData,
+    isFetching: departmentsFetching,
+    error: departmentsError,
+    refetch: refetchDepartments,
   } = useDepartments();
+
+  const hasDepartmentsData = Array.isArray(departmentsData);
 
   const {
     register,
@@ -49,8 +53,14 @@ const AddEmployee = () => {
     });
   };
 
-  if (departmentsError) {
-    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  if (departmentsError && !hasDepartmentsData) {
+    return (
+      <ErrorState
+        error={departmentsError}
+        onRetry={refetchDepartments}
+        isRetrying={departmentsFetching}
+      />
+    );
   }
 
   return (
@@ -63,7 +73,7 @@ const AddEmployee = () => {
         <EmploymentDetailsForm
           register={register}
           errors={errors}
-          departments={getDepartmentsData?.data}
+          departments={departmentsData}
         />
 
         <FormActions

@@ -6,9 +6,17 @@ const DepartmentErrorModal = ({
   onRetry,
   isPending = false,
   isEditMode,
+  error = null,
+  canRetry,
 }) => {
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const isRetryable =
+    typeof canRetry === "boolean"
+      ? canRetry
+      : error
+        ? Boolean(error.canRetry)
+        : true;
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement;
@@ -156,8 +164,12 @@ const DepartmentErrorModal = ({
 
           <button
             type="button"
-            onClick={onRetry}
-            disabled={isPending}
+            onClick={() => {
+              if (!isPending && isRetryable) {
+                onRetry?.();
+              }
+            }}
+            disabled={isPending || !isRetryable}
             className="flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold bg-(--primary-button-bg) text-(--primary-button-text) transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RotateCcw size={16} className={isPending ? "animate-spin" : ""} />

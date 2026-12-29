@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { getDepartments } from "../../employees/api/getDepartments";
+import { getDepartments } from "../api/getDepartments";
 
-export const useDepartment = () => {
-  const { data, isPending, error, refetch } = useQuery({
+const useDepartments = () => {
+  const { data, isPending, isFetching, error, refetch } = useQuery({
     queryKey: ["departments"],
     queryFn: getDepartments,
     staleTime: 10 * 60 * 1000,
@@ -11,7 +11,10 @@ export const useDepartment = () => {
   return {
     data,
     isPending,
+    isFetching,
     error,
     refetch,
   };
 };
+
+export default useDepartments;

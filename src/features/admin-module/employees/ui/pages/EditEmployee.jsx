@@ -12,7 +12,7 @@ import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
 import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
 import FormActions from "../components/addEmployee/FormActions";
 
-import useDepartments from "../../hooks/useDepartments";
+import useDepartments from "../../../departments/hooks/useDepartments";
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
 const EditEmployee = () => {
@@ -21,10 +21,13 @@ const EditEmployee = () => {
   const queryClient = useQueryClient();
 
   const {
-    getDepartmentsData,
-    departmentsError,
-    refetchDepartments,
+    data: departmentsData,
+    isFetching: departmentsFetching,
+    error: departmentsError,
+    refetch: refetchDepartments,
   } = useDepartments();
+
+  const hasDepartmentsData = Array.isArray(departmentsData);
 
   const {
     register,
@@ -91,8 +94,14 @@ const EditEmployee = () => {
     });
   };
 
-  if (departmentsError) {
-    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  if (departmentsError && !hasDepartmentsData) {
+    return (
+      <ErrorState
+        error={departmentsError}
+        onRetry={refetchDepartments}
+        isRetrying={departmentsFetching}
+      />
+    );
   }
 
   if (employeeError) {
@@ -109,7 +118,7 @@ const EditEmployee = () => {
         <EmploymentDetailsForm
           register={register}
           errors={errors}
-          departments={getDepartmentsData?.data}
+          departments={departmentsData}
           isEdit
         />
 

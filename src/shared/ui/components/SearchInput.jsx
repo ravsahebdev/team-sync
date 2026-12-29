@@ -6,6 +6,10 @@ const SearchInput = ({
   searchValue,
   onChangeHandler,
   variant = "gray",
+  id,
+  ariaLabel,
+  inputRef,
+  onKeyDown,
 }) => {
   const variants = {
     golden:
@@ -18,9 +22,13 @@ const SearchInput = ({
     <div
       className={`flex items-center gap-4 border border-(--border-color) bg-(--bg-surface) px-3 py-2 ${variants[variant]}`}
     >
-      <Search size={20} className="shrink-0 cursor-pointer" />
+      <Search size={20} className="shrink-0 cursor-pointer" aria-hidden="true" />
 
       <input
+        ref={inputRef}
+        id={id}
+        aria-label={ariaLabel}
+        onKeyDown={onKeyDown}
         className="w-full min-w-0 bg-transparent text-(--text-primary) outline-none placeholder:text-(--text-muted)"
         type="text"
         placeholder={Inputplaceholder}

@@ -9,6 +9,8 @@ const DepartmentDetailsModal = ({ department, onClose }) => {
   const previousFocusRef = useRef(null);
 
   useEffect(() => {
+    if (!department) return;
+
     previousFocusRef.current = document.activeElement;
 
     modalRef.current?.focus();
@@ -25,12 +27,19 @@ const DepartmentDetailsModal = ({ department, onClose }) => {
         'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       );
 
-      if (!focusableElements?.length) return;
+      if (!focusableElements?.length) {
+        event.preventDefault();
+        return;
+      }
 
       const firstElement = focusableElements[0];
       const lastElement = focusableElements[focusableElements.length - 1];
 
-      if (event.shiftKey && document.activeElement === firstElement) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === firstElement ||
+          document.activeElement === modalRef.current)
+      ) {
         event.preventDefault();
         lastElement.focus();
       } else if (!event.shiftKey && document.activeElement === lastElement) {
@@ -45,7 +54,7 @@ const DepartmentDetailsModal = ({ department, onClose }) => {
       document.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus?.();
     };
-  }, [onClose]);
+  }, [department, onClose]);
 
   if (!department) return null;
 

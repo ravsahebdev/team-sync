@@ -1,7 +1,7 @@
 import useEmployeeList from "../../hooks/useEmployeeList";
 import useEmployeeStats from "../../hooks/useEmployeeStats";
 import useEmployeeMutations from "../../hooks/useEmployeeMutations";
-import useDepartments from "../../hooks/useDepartments";
+import useDepartments from "../../../departments/hooks/useDepartments";
 
 import EmployeeToolbar from "../components/employeeFilters/EmployeeToolbar";
 import Pagination from "../../../../../shared/ui/components/pagination/Pagination";
@@ -41,12 +41,14 @@ const Employee = () => {
 
   // Departments
   const {
-    getDepartmentsData,
-    departmentsPending,
-    departmentsError,
-    refetchDepartments,
+    data: departmentsData,
+    isPending: departmentsPending,
+    isFetching: departmentsFetching,
+    error: departmentsError,
+    refetch: refetchDepartments,
   } = useDepartments();
 
+  const hasDepartmentsData = Array.isArray(departmentsData);
   const statsPending = isStatsPending || departmentsPending;
 
   // Employee Mutations
@@ -57,8 +59,14 @@ const Employee = () => {
     return <ErrorState error={error} onRetry={refetch} />;
   }
 
-  if (departmentsError) {
-    return <ErrorState error={departmentsError} onRetry={refetchDepartments} />;
+  if (departmentsError && !hasDepartmentsData) {
+    return (
+      <ErrorState
+        error={departmentsError}
+        onRetry={refetchDepartments}
+        isRetrying={departmentsFetching}
+      />
+    );
   }
 
   if (statsError) {
@@ -75,7 +83,7 @@ const Employee = () => {
         totalEmployees={totalEmployees}
         activeEmployees={activeEmployees}
         inActiveEmployees={inActiveEmployees}
-        getDepartmentsData={getDepartmentsData}
+        getDepartmentsData={departmentsData}
         isStatsPending={statsPending}
       />
 
@@ -89,7 +97,7 @@ const Employee = () => {
           setDepartment={setDepartment}
           status={status}
           setStatus={setStatus}
-          getDepartmentsData={getDepartmentsData}
+          getDepartmentsData={departmentsData}
           handleExport={() =>
             handleExport({
               search: normalizedSearch,
