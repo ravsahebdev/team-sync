@@ -28,54 +28,57 @@ const documentFeatures = [
 
 const DocumentWelcome = () => {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) p-6 sm:p-10">
-      <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-(--tertiary)/5 blur-[90px]" />
+    <section className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) px-4 py-7 sm:px-8 sm:py-10 lg:p-10">
+      <div className="pointer-events-none absolute -right-20 -top-20 size-52 sm:size-72 rounded-full bg-(--tertiary)/5 blur-[90px]" />
 
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="relative mb-7">
-          <div className="flex size-28 items-center justify-center rounded-4xl border border-(--tertiary)/20 bg-(--tertiary)/10 shadow-[0_0_60px_rgba(214,174,85,0.08)]">
-            <Files size={49} strokeWidth={1.4} className="text-(--tertiary)" />
+        <div className="relative mb-5 sm:mb-7">
+          <div className="flex size-22 sm:size-26 md:size-28 items-center justify-center rounded-[1.5rem] sm:rounded-4xl border border-(--tertiary)/20 bg-(--tertiary)/10 shadow-[0_0_60px_rgba(214,174,85,0.08)]">
+            <Files
+              strokeWidth={1.4}
+              className="size-10 sm:size-11 md:size-12 text-(--tertiary)"
+            />
           </div>
 
-          <div className="absolute -right-4 -top-3 flex size-10 items-center justify-center rounded-xl border border-(--border-color) bg-(--bg-surface) shadow-lg">
-            <Sparkles size={19} className="text-(--tertiary)" />
+          <div className="absolute -right-3 -top-2.5 sm:-right-4 sm:-top-3 flex size-8.5 sm:size-10 items-center justify-center rounded-xl border border-(--border-color) bg-(--bg-surface) shadow-lg">
+            <Sparkles className="size-4 sm:size-[19px] text-(--tertiary)" />
           </div>
 
-          <div className="absolute -bottom-3 -left-4 flex size-10 items-center justify-center rounded-xl border border-(--border-color) bg-(--bg-surface) shadow-lg">
-            <File size={18} className="text-(--tertiary)" />
+          <div className="absolute -bottom-2.5 -left-3 sm:-bottom-3 sm:-left-4 flex size-8.5 sm:size-10 items-center justify-center rounded-xl border border-(--border-color) bg-(--bg-surface) shadow-lg">
+            <File className="size-3.5 sm:size-[18px] text-(--tertiary)" />
           </div>
         </div>
 
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-(--tertiary)/20 bg-(--tertiary)/10 px-3 py-1.5">
-          <span className="size-1.5 rounded-full bg-(--tertiary)" />
-          <span className="text-[11px] font-semibold tracking-wide text-(--tertiary)">
+        <div className="mb-3 inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-(--tertiary)/20 bg-(--tertiary)/10 px-2.5 py-1 sm:px-3 sm:py-1.5">
+          <span className="size-1.5 shrink-0 rounded-full bg-(--tertiary)" />
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-(--tertiary)">
             SOMETHING EXCITING IS COMING
           </span>
         </div>
 
-        <h2 className="text-2xl font-bold tracking-tight text-(--text-primary) sm:text-3xl">
+        <h2 className="text-[clamp(1.375rem,4vw,1.875rem)] leading-tight font-bold tracking-tight text-(--text-primary)">
           Everything in One Place.
           <span className="mt-1 block text-(--tertiary)">
             Organized. Accessible. Secure.
           </span>
         </h2>
 
-        <p className="mt-4 max-w-lg text-sm leading-7 text-(--text-secondary)">
+        <p className="mt-3 sm:mt-4 max-w-lg text-xs sm:text-sm leading-6 sm:leading-7 text-(--text-secondary)">
           We're building a centralized document workspace where your team can
           organize files, share resources and access important information
           effortlessly.
         </p>
 
-        <div className="mt-9 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-6 sm:mt-8 lg:mt-9 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
           {documentFeatures.map((feature) => {
             const Icon = feature.icon;
 
             return (
               <div
                 key={feature.title}
-                className="rounded-xl border border-(--border-color) bg-(--bg-main) p-4 text-left transition hover:border-(--tertiary)/30"
+                className="rounded-xl border border-(--border-color) bg-(--bg-main) p-3.5 sm:p-4 text-left transition hover:border-(--tertiary)/30"
               >
-                <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-(--tertiary)/10 text-(--tertiary)">
+                <div className="mb-2.5 sm:mb-3 flex size-9 items-center justify-center rounded-lg bg-(--tertiary)/10 text-(--tertiary)">
                   <Icon size={18} />
                 </div>
 
@@ -91,8 +94,8 @@ const DocumentWelcome = () => {
           })}
         </div>
 
-        <div className="mt-8 flex items-center gap-2 text-xs text-(--text-muted)">
-          <LockKeyhole size={14} />
+        <div className="mt-6 sm:mt-8 flex items-center justify-center gap-2 text-center text-[11px] sm:text-xs text-(--text-muted)">
+          <LockKeyhole size={14} className="shrink-0" />
           <span>Document management is under development.</span>
         </div>
       </div>

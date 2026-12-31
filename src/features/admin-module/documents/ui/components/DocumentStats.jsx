@@ -35,32 +35,34 @@ const documentStats = [
 
 const DocumentStats = () => {
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {documentStats.map((stat) => {
         const Icon = stat.icon;
 
         return (
           <div
             key={stat.title}
-            className="rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 transition hover:border-(--tertiary)/30"
+            className="min-w-0 rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5 lg:p-4 xl:p-5 transition hover:border-(--tertiary)/30"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-                <Icon size={21} />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
+                <Icon className="size-4.5 sm:size-5" />
               </div>
 
-              <ArrowUpRight size={17} className="text-(--text-muted)" />
+              <ArrowUpRight size={17} className="shrink-0 text-(--text-muted)" />
             </div>
 
-            <h2 className="mt-3 text-2xl font-bold text-(--text-primary)">
+            <h2 className="mt-2.5 sm:mt-3 text-xl sm:text-2xl font-bold tabular-nums text-(--text-primary)">
               {stat.value}
             </h2>
 
-            <p className="text-sm font-medium text-(--text-primary)">
+            <p className="text-xs sm:text-sm font-medium text-(--text-primary)">
               {stat.title}
             </p>
 
-            <p className="mt-1 text-xs text-(--text-muted)">{stat.subtitle}</p>
+            <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs leading-4 sm:leading-5 text-(--text-muted)">
+              {stat.subtitle}
+            </p>
           </div>
         );
       })}
