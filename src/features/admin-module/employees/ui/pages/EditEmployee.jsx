@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { getEmployeeById } from "../../api/getEmployeeById";
 import useUpdateEmployee from "../../hooks/useUpdateEmployee";
 import { getEmployeeErrorInfo } from "../../utils/employeeError";
+import { EMPLOYEE_STATUS } from "../../constants/employeeOptions";
 
 import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
 import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
@@ -38,10 +39,15 @@ const EditEmployee = () => {
     handleSubmit,
     reset,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm();
 
   const loadedEmpIdRef = useRef(null);
+  const isDirtyRef = useRef(false);
+
+  useEffect(() => {
+    isDirtyRef.current = isDirty;
+  }, [isDirty]);
 
   // Fetch employee by ID
   const {
@@ -57,7 +63,8 @@ const EditEmployee = () => {
   // Populate form when employee data arrives
   useEffect(() => {
     if (!data) return;
-    if (loadedEmpIdRef.current === empId) return;
+    const isSameEmployee = loadedEmpIdRef.current === empId;
+    if (isSameEmployee && isDirtyRef.current) return;
     reset({
       name: data.name ?? "",
       email: data.email ?? "",
@@ -74,7 +81,7 @@ const EditEmployee = () => {
   const onSubmit = (formData) => {
     const isEditingSelf =
       Boolean(currentUserId) && String(currentUserId) === String(empId);
-    if (isEditingSelf && formData.status === "inactive") {
+    if (isEditingSelf && formData.status === EMPLOYEE_STATUS.INACTIVE) {
       setError("status", {
         type: "validate",
         message: "You cannot deactivate your own account.",

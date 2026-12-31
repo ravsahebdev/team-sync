@@ -1,5 +1,9 @@
+import { isActiveStatus } from "../../../constants/employeeOptions";
+
 /* Reusable Information Card */
 const DetailItem = ({ icon: Icon, label, value, status }) => {
+  const isActive = isActiveStatus(status);
+
   return (
     <div
       className="rounded-xl border p-3 transition-colors"
@@ -20,14 +24,12 @@ const DetailItem = ({ icon: Icon, label, value, status }) => {
         <span
           className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold capitalize"
           style={{
-            backgroundColor:
-              status === "active"
-                ? "var(--status-active-bg)"
-                : "var(--status-inactive-bg)",
-            color:
-              status === "active"
-                ? "var(--status-active-text)"
-                : "var(--status-inactive-text)",
+            backgroundColor: isActive
+              ? "var(--status-active-bg)"
+              : "var(--status-inactive-bg)",
+            color: isActive
+              ? "var(--status-active-text)"
+              : "var(--status-inactive-text)",
           }}
         >
           {value || "Unknown"}

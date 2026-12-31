@@ -44,7 +44,9 @@ export const exportEmployeesCSV = (employees) => {
     const link = document.createElement("a");
     link.href = url;
     link.download = "team-sync-employees.csv";
+    link.style.display = "none";
+    document.body.appendChild(link);
     link.click();
-
-    URL.revokeObjectURL(url);
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 };

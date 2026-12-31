@@ -1,6 +1,13 @@
 import { memo, useCallback, useState } from "react";
 import CustomDropdown from "../../../../../../shared/ui/components/dropdown/CustomDropdown";
 import ResetFiltersButton from "../../../../../../shared/ui/components/filters/ResetFiltersButton";
+import { formatDepartmentLabel } from "../../../utils/formatDepartmentLabel";
+import {
+  EMPLOYEE_ROLE,
+  EMPLOYEE_STATUS,
+  ROLE_LABELS,
+  STATUS_LABELS,
+} from "../../../constants/employeeOptions";
 
 const Filters = ({
   role,
@@ -23,7 +30,7 @@ const Filters = ({
   }, []);
 
   const departmentData = (getDepartmentsData ?? []).map(({ name }) => ({
-    label: name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(),
+    label: formatDepartmentLabel(name),
     value: name,
   }));
 
@@ -44,8 +51,14 @@ const Filters = ({
           onChange={setRole}
           options={[
             { label: "All Roles", value: "" },
-            { label: "Admin", value: "admin" },
-            { label: "Employee", value: "employee" },
+            {
+              label: ROLE_LABELS[EMPLOYEE_ROLE.ADMIN],
+              value: EMPLOYEE_ROLE.ADMIN,
+            },
+            {
+              label: ROLE_LABELS[EMPLOYEE_ROLE.EMPLOYEE],
+              value: EMPLOYEE_ROLE.EMPLOYEE,
+            },
           ]}
           isOpen={openDropdown === "role"}
           onToggle={() => toggleDropdown("role")}
@@ -68,8 +81,14 @@ const Filters = ({
           onChange={setStatus}
           options={[
             { label: "All Status", value: "" },
-            { label: "Active", value: "active" },
-            { label: "Inactive", value: "inactive" },
+            {
+              label: STATUS_LABELS[EMPLOYEE_STATUS.ACTIVE],
+              value: EMPLOYEE_STATUS.ACTIVE,
+            },
+            {
+              label: STATUS_LABELS[EMPLOYEE_STATUS.INACTIVE],
+              value: EMPLOYEE_STATUS.INACTIVE,
+            },
           ]}
           isOpen={openDropdown === "status"}
           onToggle={() => toggleDropdown("status")}

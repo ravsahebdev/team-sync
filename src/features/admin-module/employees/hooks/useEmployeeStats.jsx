@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAllEmployees } from "../api/getAllEmployees";
+import { EMPLOYEE_ROLE, EMPLOYEE_STATUS } from "../constants/employeeOptions";
 
 const useEmployeeStats = () => {
   // Total Employees
@@ -16,7 +17,7 @@ const useEmployeeStats = () => {
         params: {
           page: 1,
           limit: 1,
-          role: "employee",
+          role: EMPLOYEE_ROLE.EMPLOYEE,
           status: "",
           department: "",
           search: "",
@@ -39,8 +40,8 @@ const useEmployeeStats = () => {
         params: {
           page: 1,
           limit: 1,
-          role: "employee",
-          status: "active",
+          role: EMPLOYEE_ROLE.EMPLOYEE,
+          status: EMPLOYEE_STATUS.ACTIVE,
           department: "",
           search: "",
         },

@@ -1,15 +1,26 @@
 import { BriefcaseBusiness } from "lucide-react";
 import FormSelect from "../../../../../../shared/ui/components/forms/FormSelect";
+import { formatDepartmentLabel } from "../../../utils/formatDepartmentLabel";
+import {
+  EMPLOYEE_ROLE,
+  ROLE_LABELS,
+} from "../../../constants/employeeOptions";
 import RadioStatus from "./RadioStatus";
 
 const roleOptions = [
-  { label: "Employee", value: "employee" },
-  { label: "Admin", value: "admin" },
+  {
+    label: ROLE_LABELS[EMPLOYEE_ROLE.EMPLOYEE],
+    value: EMPLOYEE_ROLE.EMPLOYEE,
+  },
+  {
+    label: ROLE_LABELS[EMPLOYEE_ROLE.ADMIN],
+    value: EMPLOYEE_ROLE.ADMIN,
+  },
 ];
 
 const EmploymentDetailsForm = ({ register, errors, departments = [] }) => {
   const departmentOptions = departments.map(({ name }) => ({
-    label: name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(),
+    label: formatDepartmentLabel(name),
     value: name,
   })); 
 

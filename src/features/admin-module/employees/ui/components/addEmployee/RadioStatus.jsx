@@ -1,16 +1,20 @@
 import { CheckCircle2, XCircle } from "lucide-react";
+import {
+  EMPLOYEE_STATUS,
+  STATUS_LABELS,
+} from "../../../constants/employeeOptions";
 
 const RadioStatus = ({ register, errors }) => {
   const options = [
     {
-      label: "Active",
-      value: "active",
+      label: STATUS_LABELS[EMPLOYEE_STATUS.ACTIVE],
+      value: EMPLOYEE_STATUS.ACTIVE,
       Icon: CheckCircle2,
       color: "emerald",
     },
     {
-      label: "Inactive",
-      value: "inactive",
+      label: STATUS_LABELS[EMPLOYEE_STATUS.INACTIVE],
+      value: EMPLOYEE_STATUS.INACTIVE,
       Icon: XCircle,
       color: "red",
     },
@@ -24,8 +28,8 @@ const RadioStatus = ({ register, errors }) => {
       </label>
 
       <div className="grid grid-cols-2 gap-3">
-        {options.map(({ label, value, Icon, color }) => {
-          const isActive = color === "emerald";
+        {options.map(({ label, value, Icon }) => {
+          const isActive = value === EMPLOYEE_STATUS.ACTIVE;
 
           return (
             <label key={value} className="group cursor-pointer">
