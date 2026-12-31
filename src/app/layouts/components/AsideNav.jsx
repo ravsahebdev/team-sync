@@ -47,7 +47,7 @@ const AsideNav = ({ closeAside = () => {}, isOpen }) => {
   // ResponsiveNavigation drawer with overlay
   const responsiveNavigation = (
     <div
-      className={`fixed inset-0 w-60 bg-black/30 z-40 transition-opacity duration-400 lg:hidden ${
+      className={`fixed inset-0 bg-black/30 z-40 transition-opacity duration-400 lg:hidden ${
         isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
       onClick={closeAside}
