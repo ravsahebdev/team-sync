@@ -1,31 +1,10 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
-import { EmployeeDataDelete } from "../api/EmployeeDataDelete";
 import { getAllEmployees } from "../api/getAllEmployees";
 import { exportEmployeesCSV } from "../utils/exportEmployeesCSV";
 
-const useEmployeeMutations = () => {
-  const queryClient = useQueryClient();
-
-  // Delete Employee
-  const deleteEmployeeMutation = useMutation({
-    mutationKey: ["deleteEmployee"],
-    mutationFn: EmployeeDataDelete,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
-      queryClient.invalidateQueries({ queryKey: ["all-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["total-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["active-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
-    },
-  });
-
-  // CSV Export
+const useEmployeeExport = () => {
   const [exportPending, setExportPending] = useState(false);
 
   const handleExport = async ({
@@ -70,10 +49,9 @@ const useEmployeeMutations = () => {
   };
 
   return {
-    deleteEmployeeMutation,
     handleExport,
     exportPending,
   };
 };
 
-export default useEmployeeMutations;
+export default useEmployeeExport;

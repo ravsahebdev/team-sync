@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
 import { getEmployeeById } from "../../api/getEmployeeById";
-import { updateEmployee } from "../../api/updateEmployee";
+import useUpdateEmployee from "../../hooks/useUpdateEmployee";
 import { getEmployeeErrorInfo } from "../../utils/employeeError";
 
 import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
@@ -19,7 +20,9 @@ import ErrorState from "../../../../../shared/ui/components/error-handling/Error
 const EditEmployee = () => {
   const { empId } = useParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const currentUserId = useSelector(
+    (state) => state.auth.employee?._id ?? state.auth.employee?.id,
+  );
 
   const {
     data: departmentsData,
@@ -66,36 +69,19 @@ const EditEmployee = () => {
   }, [data, empId, reset]);
 
   // Update employee mutation
-  const updateMutation = useMutation({
-    mutationFn: updateEmployee,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
-      queryClient.invalidateQueries({ queryKey: ["all-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["employee", empId] });
-      queryClient.invalidateQueries({ queryKey: ["total-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["active-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
-
-      toast.success("Employee updated successfully!");
-      navigate("/home/employee");
-    },
-
-    onError: (error) => {
-      const { message } = getEmployeeErrorInfo(
-        error,
-        "Failed to update employee!",
-      );
-      if (/email/i.test(message)) {
-        setError("email", { type: "server", message });
-      }
-      toast.error(message);
-    },
-  });
+  const updateMutation = useUpdateEmployee();
 
   const onSubmit = (formData) => {
+    const isEditingSelf =
+      Boolean(currentUserId) && String(currentUserId) === String(empId);
+    if (isEditingSelf && formData.status === "inactive") {
+      setError("status", {
+        type: "validate",
+        message: "You cannot deactivate your own account.",
+      });
+      return;
+    }
+
     const { name, email, department, role, status } = formData;
 
     const updatedData = {
@@ -106,10 +92,25 @@ const EditEmployee = () => {
       status,
     };
 
-    updateMutation.mutate({
-      empId,
-      data: updatedData,
-    });
+    updateMutation.mutate(
+      {
+        empId,
+        data: updatedData,
+      },
+      {
+        onSuccess: () => navigate("/home/employee"),
+        onError: (error) => {
+          const { message } = getEmployeeErrorInfo(
+            error,
+            "Failed to update employee!",
+          );
+          if (/email/i.test(message)) {
+            setError("email", { type: "server", message });
+          }
+          toast.error(message);
+        },
+      },
+    );
   };
 
   if (departmentsError && !hasDepartmentsData) {

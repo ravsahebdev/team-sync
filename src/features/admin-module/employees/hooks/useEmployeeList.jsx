@@ -15,15 +15,22 @@ const useEmployeeList = () => {
 
   const filterKey = `${normalizedSearch}|${role}|${department}|${status}`;
   const [pagination, setPagination] = useState({ page: 1, filterKey });
-  const page = pagination.filterKey === filterKey ? pagination.page : 1;
+  const requestedPage = pagination.filterKey === filterKey ? pagination.page : 1;
 
   // Employee Table Query
   const { data, isPending, isFetching, error, refetch } = useQuery({
-    queryKey: ["employees", page, normalizedSearch, role, department, status],
+    queryKey: [
+      "employees",
+      requestedPage,
+      normalizedSearch,
+      role,
+      department,
+      status,
+    ],
     queryFn: () =>
       getAllEmployees({
         params: {
-          page,
+          page: requestedPage,
           limit: 10,
           status,
           role,
@@ -34,6 +41,16 @@ const useEmployeeList = () => {
     staleTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
+
+  const totalPages = data?.pagination?.totalPages;
+  const lastPage =
+    typeof totalPages === "number" ? Math.max(totalPages, 1) : null;
+  const page =
+    lastPage !== null && requestedPage > lastPage ? lastPage : requestedPage;
+
+  if (lastPage !== null && requestedPage > lastPage) {
+    setPagination({ page: lastPage, filterKey });
+  }
 
   // Pagination Handler
   const handlePageChange = (newPage) => {

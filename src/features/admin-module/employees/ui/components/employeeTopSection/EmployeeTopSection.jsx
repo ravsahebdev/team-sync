@@ -12,9 +12,9 @@ const EmployeeTopSection = ({
       <EmployeeHeader />
 
       <EmployeeStats
-        totalEmployees={totalEmployees?.pagination?.total}
-        activeEmployees={activeEmployees?.pagination?.total}
-        inActiveEmployees={inActiveEmployees?.pagination?.total}
+        totalEmployees={totalEmployees}
+        activeEmployees={activeEmployees}
+        inActiveEmployees={inActiveEmployees}
         getDepartmentsData={getDepartmentsData?.length}
       />
     </div>

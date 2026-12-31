@@ -1,6 +1,7 @@
 import useEmployeeList from "../../hooks/useEmployeeList";
 import useEmployeeStats from "../../hooks/useEmployeeStats";
-import useEmployeeMutations from "../../hooks/useEmployeeMutations";
+import useDeleteEmployee from "../../hooks/useDeleteEmployee";
+import useEmployeeExport from "../../hooks/useEmployeeExport";
 import useDepartments from "../../../departments/hooks/useDepartments";
 
 import EmployeeToolbar from "../components/employeeFilters/EmployeeToolbar";
@@ -15,6 +16,7 @@ const Employee = () => {
   const {
     data,
     isPending,
+    isFetching,
     error,
     refetch,
     handlePageChange,
@@ -35,6 +37,7 @@ const Employee = () => {
     activeEmployees,
     inActiveEmployees,
     isStatsPending,
+    isStatsFetching,
     statsError,
     refetchStats,
   } = useEmployeeStats();
@@ -52,11 +55,16 @@ const Employee = () => {
   const statsPending = isStatsPending || departmentsPending;
 
   // Employee Mutations
-  const { deleteEmployeeMutation, handleExport, exportPending } =
-    useEmployeeMutations();
+  const deleteEmployeeMutation = useDeleteEmployee();
+  const { handleExport, exportPending } = useEmployeeExport();
 
-  if (error) {
-    return <ErrorState error={error} onRetry={refetch} />;
+  const hasStatsData =
+    typeof totalEmployees === "number" && typeof activeEmployees === "number";
+
+  if (error && !data) {
+    return (
+      <ErrorState error={error} onRetry={refetch} isRetrying={isFetching} />
+    );
   }
 
   if (departmentsError && !hasDepartmentsData) {
@@ -69,8 +77,14 @@ const Employee = () => {
     );
   }
 
-  if (statsError) {
-    return <ErrorState error={statsError} onRetry={refetchStats} />;
+  if (statsError && !hasStatsData) {
+    return (
+      <ErrorState
+        error={statsError}
+        onRetry={refetchStats}
+        isRetrying={isStatsFetching}
+      />
+    );
   }
 
   if (isPending || statsPending) {

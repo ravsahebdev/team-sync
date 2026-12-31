@@ -4,8 +4,9 @@ import { getAllEmployees } from "../api/getAllEmployees";
 const useEmployeeStats = () => {
   // Total Employees
   const {
-    data: totalEmployees,
+    data: totalData,
     isPending: totalPending,
+    isFetching: totalFetching,
     error: totalError,
     refetch: refetchTotal,
   } = useQuery({
@@ -24,12 +25,11 @@ const useEmployeeStats = () => {
     staleTime: 10 * 60 * 1000,
   });
 
-  const total = totalEmployees?.pagination?.total ?? 0;
-
   // Active Employees
   const {
-    data: activeEmployees,
+    data: activeData,
     isPending: activePending,
+    isFetching: activeFetching,
     error: activeError,
     refetch: refetchActive,
   } = useQuery({
@@ -48,17 +48,19 @@ const useEmployeeStats = () => {
     staleTime: 10 * 60 * 1000,
   });
 
-  const inActiveEmployees = {
-    pagination: {
-      total: total - (activeEmployees?.pagination?.total ?? 0),
-    },
-  };
+  const total = totalData?.pagination?.total;
+  const active = activeData?.pagination?.total;
+  const inactive =
+    typeof total === "number" && typeof active === "number"
+      ? Math.max(total - active, 0)
+      : undefined;
 
   return {
-    totalEmployees,
-    activeEmployees,
-    inActiveEmployees,
+    totalEmployees: total,
+    activeEmployees: active,
+    inActiveEmployees: inactive,
     isStatsPending: totalPending || activePending,
+    isStatsFetching: totalFetching || activeFetching,
 
     statsError: totalError || activeError,
 

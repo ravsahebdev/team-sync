@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
@@ -13,8 +14,15 @@ const EmployeeAction = ({ employee, deleteEmployee, isDeleting }) => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const navigate = useNavigate();
+  const currentUserId = useSelector(
+    (state) => state.auth.employee?._id ?? state.auth.employee?.id,
+  );
+  const isSelf =
+    Boolean(currentUserId) && String(currentUserId) === String(employee._id);
 
   const handleDelete = () => {
+    if (isSelf) return;
+
     deleteEmployee(employee._id, {
       onSuccess: () => {
         setIsDeleteModalOpen(false);
@@ -47,6 +55,7 @@ const EmployeeAction = ({ employee, deleteEmployee, isDeleting }) => {
             label: "Delete Employee",
             icon: Trash2,
             onClick: () => setIsDeleteModalOpen(true),
+            disabled: isSelf,
             danger: true,
             divider: true,
           },
