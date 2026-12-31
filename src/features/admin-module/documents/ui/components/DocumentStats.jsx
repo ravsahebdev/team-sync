@@ -35,14 +35,14 @@ const documentStats = [
 
 const DocumentStats = () => {
   return (
-    <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <section className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5 lg:gap-4">
       {documentStats.map((stat) => {
         const Icon = stat.icon;
 
         return (
           <div
             key={stat.title}
-            className="min-w-0 rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5 lg:p-4 xl:p-5 transition hover:border-(--tertiary)/30"
+            className="min-w-0 rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5 md:p-3.5 lg:p-4 xl:p-5 transition hover:border-(--tertiary)/30"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
