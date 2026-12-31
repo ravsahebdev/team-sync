@@ -53,7 +53,7 @@ const AsideNav = ({ closeAside = () => {}, isOpen }) => {
       onClick={closeAside}
     >
       <nav
-        className={`h-full w-60 bg-(--bg-surface) overflow-y-auto transition-transform duration-400 ${
+        className={`h-full w-60 bg-(--bg-surface) border-r border-(--border-color) overflow-y-auto transition-transform duration-400 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         onClick={(e) => e.stopPropagation()}
