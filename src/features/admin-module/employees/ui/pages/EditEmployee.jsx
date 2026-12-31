@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import { getEmployeeById } from "../../api/getEmployeeById";
 import { updateEmployee } from "../../api/updateEmployee";
+import { getEmployeeErrorInfo } from "../../utils/employeeError";
 
 import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
 import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
@@ -33,8 +34,11 @@ const EditEmployee = () => {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm();
+
+  const loadedEmpIdRef = useRef(null);
 
   // Fetch employee by ID
   const {
@@ -49,10 +53,17 @@ const EditEmployee = () => {
 
   // Populate form when employee data arrives
   useEffect(() => {
-    if (data) {
-      reset(data);
-    }
-  }, [data, reset]);
+    if (!data) return;
+    if (loadedEmpIdRef.current === empId) return;
+    reset({
+      name: data.name ?? "",
+      email: data.email ?? "",
+      department: data.department ?? "",
+      role: data.role ?? "",
+      status: data.status ?? "",
+    });
+    loadedEmpIdRef.current = empId;
+  }, [data, empId, reset]);
 
   // Update employee mutation
   const updateMutation = useMutation({
@@ -72,8 +83,15 @@ const EditEmployee = () => {
       navigate("/home/employee");
     },
 
-    onError: () => {
-      toast.error("Failed to update employee!");
+    onError: (error) => {
+      const { message } = getEmployeeErrorInfo(
+        error,
+        "Failed to update employee!",
+      );
+      if (/email/i.test(message)) {
+        setError("email", { type: "server", message });
+      }
+      toast.error(message);
     },
   });
 

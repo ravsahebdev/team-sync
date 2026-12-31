@@ -1,3 +1,8 @@
+const sanitizeCsvCell = (value) => {
+    const text = String(value ?? "");
+    return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+};
+
 export const exportEmployeesCSV = (employees) => {
     const headers = [
         "Name",
@@ -19,9 +24,12 @@ export const exportEmployeesCSV = (employees) => {
         headers,
         ...rows,
     ]
-        .map((row) =>
+        .map((row, rowIndex) =>
             row
-                .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+                .map((value) => {
+                    const cell = rowIndex === 0 ? String(value ?? "") : sanitizeCsvCell(value);
+                    return `"${cell.replace(/"/g, '""')}"`;
+                })
                 .join(",")
         )
         .join("\n");

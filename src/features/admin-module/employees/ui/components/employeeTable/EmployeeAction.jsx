@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
 
 import EmployeeDetailsModal from "./EmployeeDetailsModal";
+import { getEmployeeErrorInfo } from "../../../utils/employeeError";
 import ActionDropdown from "../../../../../../shared/ui/components/dropdown/ActionDropdown";
 import DeleteConfirmModal from "../../../../../../shared/ui/components/modals/DeleteConfirmModal";
 
@@ -19,8 +20,10 @@ const EmployeeAction = ({ employee, deleteEmployee, isDeleting }) => {
         setIsDeleteModalOpen(false);
         toast.success("Employee deleted successfully!");
       },
-      onError: () => {
-        toast.error("Failed to delete employee!");
+      onError: (error) => {
+        toast.error(
+          getEmployeeErrorInfo(error, "Failed to delete employee!").message,
+        );
       },
     });
   };

@@ -29,10 +29,9 @@ const useCreateEmployee = () => {
         queryKey: ["active-employees"],
       });
 
-    },
-
-    onError: (error) => {
-      console.log("Creation failed:", error);
+      queryClient.invalidateQueries({
+        queryKey: ["dashboardData"],
+      });
     },
   });
 

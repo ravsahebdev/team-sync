@@ -7,6 +7,7 @@ import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
 import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
 import FormActions from "../components/addEmployee/FormActions";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
+import { getEmployeeErrorInfo } from "../../utils/employeeError";
 import useDepartments from "../../../departments/hooks/useDepartments";
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
@@ -27,6 +28,7 @@ const AddEmployee = () => {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -47,8 +49,15 @@ const AddEmployee = () => {
         navigation("/home/employee");
       },
 
-      onError: () => {
-        toast.error("Failed to create employee!");
+      onError: (error) => {
+        const { message } = getEmployeeErrorInfo(
+          error,
+          "Failed to create employee!",
+        );
+        if (/email/i.test(message)) {
+          setError("email", { type: "server", message });
+        }
+        toast.error(message);
       },
     });
   };

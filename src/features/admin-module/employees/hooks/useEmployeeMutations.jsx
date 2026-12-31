@@ -23,10 +23,6 @@ const useEmployeeMutations = () => {
       queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });
     },
-
-    onError: (error) => {
-      console.log("Employee deletion failed:", error);
-    },
   });
 
   // CSV Export
@@ -66,9 +62,8 @@ const useEmployeeMutations = () => {
       exportEmployeesCSV(response.employees);
 
       toast.success("Employees exported successfully.");
-    } catch (error) {
+    } catch {
       toast.error("Failed to export employees. Please try again.");
-      console.error("Employee export failed:", error);
     } finally {
       setExportPending(false);
     }
