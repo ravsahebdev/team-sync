@@ -3,16 +3,17 @@ import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
 import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
 import FormActions from "../components/addEmployee/FormActions";
 import EmployeeFormSkeleton from "../components/skeleton/EmployeeFormSkeleton";
-import useEditEmployeeForm from "../../hooks/useEditEmployeeForm";
+import useEmployeeForm from "../../hooks/useEmployeeForm";
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
-const EditEmployee = () => {
+const EmployeeForm = () => {
   const {
+    isEdit,
     register,
     errors,
     onSubmit,
     handleCancel,
-    isUpdating,
+    isSubmitting,
     employeeData,
     employeePending,
     employeeFetching,
@@ -23,7 +24,7 @@ const EditEmployee = () => {
     departmentsFetching,
     departmentsError,
     refetchDepartments,
-  } = useEditEmployeeForm();
+  } = useEmployeeForm();
 
   if (departmentsError && !hasDepartmentsData) {
     return (
@@ -35,7 +36,7 @@ const EditEmployee = () => {
     );
   }
 
-  if (employeeError && !employeeData) {
+  if (isEdit && employeeError && !employeeData) {
     return (
       <ErrorState
         error={employeeError}
@@ -47,13 +48,17 @@ const EditEmployee = () => {
 
   return (
     <div className="w-full space-y-4 sm:space-y-5.5">
-      <AddEmployeeHeader isEdit />
+      <AddEmployeeHeader isEdit={isEdit} />
 
-      {employeePending ? (
+      {isEdit && employeePending ? (
         <EmployeeFormSkeleton />
       ) : (
         <form onSubmit={onSubmit} className="space-y-5">
-          <PersonalInfoForm register={register} errors={errors} isEdit />
+          <PersonalInfoForm
+            register={register}
+            errors={errors}
+            isEdit={isEdit}
+          />
 
           <EmploymentDetailsForm
             register={register}
@@ -64,8 +69,8 @@ const EditEmployee = () => {
 
           <FormActions
             onCancel={handleCancel}
-            postPending={isUpdating}
-            isEdit
+            postPending={isSubmitting}
+            isEdit={isEdit}
           />
         </form>
       )}
@@ -73,4 +78,4 @@ const EditEmployee = () => {
   );
 };
 
-export default EditEmployee;
+export default EmployeeForm;
