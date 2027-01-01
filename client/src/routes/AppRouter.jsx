@@ -3,7 +3,6 @@ import { RouterProvider, createBrowserRouter, Outlet } from "react-router";
 import AuthProtected from "./protectedRoutes/AuthProtected";
 import AuthLayout from "../app/layouts/AuthLayout";
 import LoginPage from "../features/auth/ui/pages/LoginPage";
-import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 import ProtectedRoutes from "./protectedRoutes/ProtectedRoutes";
 import DashboardLayout from "../app/layouts/DashboardLayout";
 import { useDispatch } from "react-redux";
@@ -29,7 +28,6 @@ const router = createBrowserRouter([
             element: <AuthLayout />,
             children: [
               { index: true, element: <LoginPage /> },
-              { path: "register", element: <RegisterPage /> },
             ],
           },
         ],

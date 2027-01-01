@@ -3,32 +3,6 @@ const ApiError = require("../utils/ApiError");
 let { generateAccessToken, generateRefreshToken } = require("../utils/token");
 let jwt = require("jsonwebtoken");
 
-const registerService = async (data) => {
-  const existingEmployee = await Employee.findOne({
-    email: data.email,
-  });
-
-  if (existingEmployee) {
-    throw new ApiError(409, "Employee already exists");
-  }
-
-  const employee = await Employee.create(data);
-
-  const accessToken = generateAccessToken(employee._id);
-
-  const refreshToken = generateRefreshToken(employee._id);
-
-  employee.refreshToken = refreshToken;
-
-  await employee.save();
-
-  return {
-    employee,
-    accessToken,
-    refreshToken,
-  };
-};
-
 const loginService = async (email, password) => {
   const employee = await Employee.findOne({ email });
 
@@ -83,7 +57,6 @@ const logoutService = async (refreshToken) => {
 };
 
 module.exports = {
-  registerService,
   loginService,
   accessTokenService,
   logoutService,

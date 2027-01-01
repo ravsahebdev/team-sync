@@ -1,5 +1,4 @@
 const {
-  registerService,
   loginService,
   accessTokenService,
   logoutService,
@@ -25,19 +24,6 @@ const refreshCookieOptions = {
   ...baseCookieOptions,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
-
-const registerController = asyncHandler(async (req, res) => {
-  const { employee, accessToken, refreshToken } = await registerService(
-    req.body
-  );
-
-  res.cookie("accessToken", accessToken, accessCookieOptions);
-  res.cookie("refreshToken", refreshToken, refreshCookieOptions);
-
-  res
-    .status(201)
-    .json(new ApiResponse(201, "Employee registered successfully", employee));
-});
 
 const loginController = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
@@ -73,7 +59,6 @@ const logoutController = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  registerController,
   loginController,
   getAccessTokenController,
   logoutController,

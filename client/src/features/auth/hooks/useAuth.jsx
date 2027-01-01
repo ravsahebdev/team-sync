@@ -15,10 +15,6 @@ export let useAuth = () => {
     formState: { errors },
   } = useForm();
 
-  const onRegisterSubmit = (data) => {
-    console.log(data);
-  };
-
   const onLoginSubmit = (data) => {
     if (isLoading) return;
     toast.success("Welcome back! Login successful.");
@@ -31,8 +27,6 @@ export let useAuth = () => {
     handleSubmit,
     errors,
     isLoading,
-    onRegisterSubmit,
     onLoginSubmit,
-    navigate,
   };
 };

@@ -37,8 +37,7 @@ axiosInstance.interceptors.response.use(
       error.response?.status !== 401 ||
       originalReq._retry ||
       requestUrl.includes("/auth/get-accessToken") ||
-      requestUrl.includes("/auth/login") ||
-      requestUrl.includes("/auth/register")
+      requestUrl.includes("/auth/login")
     ) {
       return Promise.reject(error);
     }

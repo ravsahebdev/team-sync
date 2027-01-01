@@ -2,8 +2,7 @@ import { Cloud, ArrowRightToLine } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 
 const Login = () => {
-  let { register, handleSubmit, onLoginSubmit, errors, isLoading, navigate } =
-    useAuth();
+  let { register, handleSubmit, onLoginSubmit, errors, isLoading } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#09070F] relative overflow-hidden flex items-center justify-center px-4">
@@ -142,19 +141,6 @@ const Login = () => {
             <ArrowRightToLine size={20} />
           </button>
         </form>
-
-        {/* Footer */}
-        <div className="mt-10 border-t border-white/10 pt-8 text-center">
-          <p className="text-gray-400">
-            Don&apos;t have an account?{" "}
-            <span
-              onClick={() => navigate("/register")}
-              className="text-purple-300 font-semibold cursor-pointer hover:text-purple-200"
-            >
-              Sign Up
-            </span>
-          </p>
-        </div>
       </div>
 
       {/* Bottom Footer */}
