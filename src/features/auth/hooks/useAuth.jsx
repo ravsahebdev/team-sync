@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { loginEmployee } from "../state/authAction";
 import { toast } from "react-toastify";
@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 export let useAuth = () => {
   let dispatch = useDispatch();
   let navigate = useNavigate();
+  const isLoading = useSelector((store) => store.auth.isLoading);
 
   const {
     register,
@@ -19,6 +20,7 @@ export let useAuth = () => {
   };
 
   const onLoginSubmit = (data) => {
+    if (isLoading) return;
     toast.success("Welcome back! Login successful.");
     dispatch(loginEmployee(data));
     navigate('/home')
@@ -28,6 +30,7 @@ export let useAuth = () => {
     register,
     handleSubmit,
     errors,
+    isLoading,
     onRegisterSubmit,
     onLoginSubmit,
     navigate,

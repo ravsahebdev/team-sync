@@ -10,12 +10,20 @@ const useUpdateEmployee = () => {
     mutationKey: ["updateEmployee"],
     mutationFn: updateEmployee,
 
-    onSuccess: (_data, variables) => {
+    onSuccess: (updatedEmployee, variables) => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       queryClient.invalidateQueries({ queryKey: ["all-employees"] });
-      queryClient.invalidateQueries({
-        queryKey: ["employee", variables.empId],
-      });
+      if (updatedEmployee) {
+        queryClient.setQueryData(
+          ["employee", variables.empId],
+          updatedEmployee,
+        );
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: ["employee", variables.empId],
+          refetchType: "none",
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });

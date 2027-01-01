@@ -2,7 +2,8 @@ import { Cloud, ArrowRightToLine } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 
 const Login = () => {
-  let { register, handleSubmit, onLoginSubmit, errors, navigate } = useAuth();
+  let { register, handleSubmit, onLoginSubmit, errors, isLoading, navigate } =
+    useAuth();
 
   return (
     <div className="min-h-screen bg-[#09070F] relative overflow-hidden flex items-center justify-center px-4">
@@ -134,6 +135,7 @@ const Login = () => {
           {/* Button */}
           <button
             type="submit"
+            disabled={isLoading}
             className="w-full h-14 rounded-xl bg-purple-600 hover:bg-purple-500 transition text-white font-semibold text-lg flex items-center justify-center gap-3"
           >
             Sign In

@@ -6,6 +6,7 @@ const useEmployeeById = (empId) => {
     queryKey: ["employee", empId],
     queryFn: () => getEmployeeById(empId),
     enabled: !!empId,
+    staleTime: 10 * 60 * 1000,
   });
 };
 

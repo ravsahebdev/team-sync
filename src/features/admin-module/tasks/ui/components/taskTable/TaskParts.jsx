@@ -197,7 +197,7 @@ export const TaskStatusDropdown = ({
   };
 
   const handleChange = (value) => {
-    if (!taskId) return;
+    if (!taskId || isPending) return;
 
     if (value === status) {
       onClose();

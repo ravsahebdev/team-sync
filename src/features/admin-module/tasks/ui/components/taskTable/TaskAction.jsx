@@ -29,7 +29,7 @@ const TaskAction = ({ task, asCell = true }) => {
   );
 
   const handleDelete = () => {
-    if (!task?._id) return;
+    if (!task?._id || isDeleting) return;
 
     deleteTask(task._id, {
       onSuccess: () => {
@@ -39,7 +39,7 @@ const TaskAction = ({ task, asCell = true }) => {
   };
 
   const handleAssign = (employeeId) => {
-    if (!task?._id || !employeeId) return;
+    if (!task?._id || !employeeId || isAssigning) return;
 
     assignTask(
       {

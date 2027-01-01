@@ -53,7 +53,7 @@ const Tasks = () => {
     assignedTo,
     setAssignedTo,
     handlePageChange,
-  } = useTasks();
+  } = useTasks({}, { enabled: activeView === "list" });
 
   // Task Analytics
   const {

@@ -5,7 +5,7 @@ import useDebounce, {
   SEARCH_DEBOUNCE_MS,
 } from "../../../../shared/hooks/useDebounce";
 
-const useTasks = (params = {}) => {
+const useTasks = (params = {}, { enabled = true } = {}) => {
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("");
   const [status, setStatus] = useState("");
@@ -46,6 +46,7 @@ const useTasks = (params = {}) => {
   } = useQuery({
     queryKey: ["tasks", filters],
     queryFn: () => getTasks(filters),
+    enabled,
     staleTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
