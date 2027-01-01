@@ -1,5 +1,6 @@
 require("dotenv").config();
 const mongoose = require("mongoose");
+const { connectMongo } = require("../src/config/db");
 const Employee = require("../src/models/employee.model");
 
 const parseArgs = (argv) => {
@@ -43,7 +44,7 @@ const seedAdmin = async () => {
     throw new Error("Admin password must be at least 6 characters long.");
   }
 
-  await mongoose.connect(process.env.MONGO_URL);
+  await connectMongo(process.env.MONGO_URL);
 
   const existing = await Employee.findOne({ email });
   if (existing) {
