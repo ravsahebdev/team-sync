@@ -1,6 +1,5 @@
 import { UserRound } from "lucide-react";
 import FormInput from "../../../../../../shared/ui/components/forms/FormInput";
-import UploadPhoto from "./UploadPhoto";
 
 const PersonalInfoForm = ({ register, errors, isEdit = false }) => {
   return (
