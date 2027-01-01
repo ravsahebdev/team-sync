@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "react-toastify";
 
 import useDepartments from "./useDepartments";
+import useDeleteDepartment from "./useDeleteDepartment";
 
 const useDepartmentList = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("newest");
   const [selectedDepartmentId, setSelectedDepartmentId] = useState(null);
+  const [departmentToDelete, setDepartmentToDelete] = useState(null);
   const navigate = useNavigate();
 
   const {
@@ -17,6 +18,11 @@ const useDepartmentList = () => {
     error,
     refetch,
   } = useDepartments();
+
+  const {
+    deleteDepartment: deleteDepartmentMutation,
+    isPending: isDeleting,
+  } = useDeleteDepartment();
 
   const hasDepartmentData = Array.isArray(departmentsData);
 
@@ -92,14 +98,29 @@ const useDepartmentList = () => {
     [navigate],
   );
 
-  // Delete (blocked: backend delete endpoint contract is not available yet)
+  // Delete
   const handleDelete = useCallback((department) => {
     if (!department?._id) return;
-
-    toast.info(`Delete ${department.name} - Coming soon`, {
-      toastId: `delete-department-${department._id}`,
-    });
+    setDepartmentToDelete(department);
   }, []);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    if (isDeleting) return;
+    setDepartmentToDelete(null);
+  }, [isDeleting]);
+
+  const handleConfirmDelete = useCallback(() => {
+    if (!departmentToDelete?._id || isDeleting) return;
+
+    const targetId = departmentToDelete._id;
+
+    deleteDepartmentMutation(targetId, {
+      onSuccess: () => {
+        setDepartmentToDelete(null);
+        setSelectedDepartmentId((prev) => (prev === targetId ? null : prev));
+      },
+    });
+  }, [departmentToDelete, isDeleting, deleteDepartmentMutation]);
 
   return {
     departments,
@@ -114,10 +135,14 @@ const useDepartmentList = () => {
     sort,
     setSort,
     selectedDepartment,
+    departmentToDelete,
+    isDeleting,
     handleView,
     handleCloseModal,
     handleEdit,
     handleDelete,
+    handleCloseDeleteModal,
+    handleConfirmDelete,
   };
 };
 

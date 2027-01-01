@@ -7,6 +7,7 @@ import DepartmentGrid from "../components/all-departments/DepartmentGrid";
 import DepartmentEmptyState from "../components/all-departments/DepartmentEmptyState";
 
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
+import DeleteConfirmModal from "../../../../../shared/ui/components/modals/DeleteConfirmModal";
 import AllDepartmentsSkeleton from "../components/departmentSkeleton/AllDepartmentsSkeleton";
 import DepartmentDetailsModal from "../components/all-departments/departmentModal/DepartmentDetailsModal";
 
@@ -24,10 +25,14 @@ const AllDepartments = () => {
     sort,
     setSort,
     selectedDepartment,
+    departmentToDelete,
+    isDeleting,
     handleView,
     handleCloseModal,
     handleEdit,
     handleDelete,
+    handleCloseDeleteModal,
+    handleConfirmDelete,
   } = useDepartmentList();
 
   // Error State (show full-page error only when no usable department data exists)
@@ -105,6 +110,17 @@ const AllDepartments = () => {
         <DepartmentDetailsModal
           department={selectedDepartment}
           onClose={handleCloseModal}
+        />
+      )}
+
+      {/* Delete Department Confirmation Modal */}
+      {departmentToDelete && (
+        <DeleteConfirmModal
+          title="Delete Department"
+          itemName={departmentToDelete.name}
+          isDeleting={isDeleting}
+          onClose={handleCloseDeleteModal}
+          onConfirm={handleConfirmDelete}
         />
       )}
     </main>

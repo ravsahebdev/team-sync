@@ -1,14 +1,16 @@
-let express = require("express");
+const express = require("express");
 const authMiddleware = require("../middlewares/auth.middleware");
 const roleMiddleware = require("../middlewares/role.middleware");
 const {
   createDepartmentController,
   getDepartmentsController,
+  updateDepartmentController,
+  deleteDepartmentController,
   assignEmployeesController,
   getDepartmentAnalyticsController,
 } = require("../controllers/department.controller");
 
-let router = express.Router();
+const router = express.Router();
 
 router.post(
   "/create",
@@ -18,6 +20,20 @@ router.post(
 );
 
 router.get("/", authMiddleware, getDepartmentsController);
+
+router.patch(
+  "/update/:id",
+  authMiddleware,
+  roleMiddleware("admin"),
+  updateDepartmentController,
+);
+
+router.delete(
+  "/delete/:id",
+  authMiddleware,
+  roleMiddleware("admin"),
+  deleteDepartmentController,
+);
 
 router.patch(
   "/assign/:id",

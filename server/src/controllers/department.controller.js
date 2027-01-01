@@ -1,35 +1,55 @@
 const {
   createDepartmentService,
   getDepartmentsService,
+  updateDepartmentService,
+  deleteDepartmentService,
   assignEmployeesService,
   getDepartmentAnalyticsService,
 } = require("../services/department.service");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
-let createDepartmentController = asyncHandler(async (req, res) => {
-  let department = await createDepartmentService(req.body);
+const createDepartmentController = asyncHandler(async (req, res) => {
+  const department = await createDepartmentService(req.body);
 
   res
     .status(201)
     .json(new ApiResponse(201, "Department created successfully", department));
 });
 
-let getDepartmentsController = asyncHandler(async (req, res) => {
-  let departments = await getDepartmentsService();
+const getDepartmentsController = asyncHandler(async (req, res) => {
+  const departments = await getDepartmentsService();
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Department fetched successfully", departments));
+    .json(new ApiResponse(200, "Departments fetched successfully", departments));
 });
 
-let assignEmployeesController = asyncHandler(async (req, res) => {
-  let { employees } = req.body;
+const updateDepartmentController = asyncHandler(async (req, res) => {
+  const department = await updateDepartmentService(req.params.id, req.body);
 
-  let department = await assignEmployeesService(req.params.id, employees);
   res
     .status(200)
-    .json(new ApiResponse(200, "Employee assigned to task", department));
+    .json(new ApiResponse(200, "Department updated successfully", department));
+});
+
+const deleteDepartmentController = asyncHandler(async (req, res) => {
+  const department = await deleteDepartmentService(req.params.id);
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, "Department deleted successfully", department));
+});
+
+const assignEmployeesController = asyncHandler(async (req, res) => {
+  const { employees } = req.body;
+
+  const department = await assignEmployeesService(req.params.id, employees);
+  res
+    .status(200)
+    .json(
+      new ApiResponse(200, "Employees assigned to department", department),
+    );
 });
 
 const getDepartmentAnalyticsController = asyncHandler(async (req, res) => {
@@ -41,14 +61,16 @@ const getDepartmentAnalyticsController = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         "Department analytics fetched successfully",
-        analytics
-      )
+        analytics,
+      ),
     );
 });
 
 module.exports = {
   createDepartmentController,
   getDepartmentsController,
+  updateDepartmentController,
+  deleteDepartmentController,
   assignEmployeesController,
   getDepartmentAnalyticsController,
 };
