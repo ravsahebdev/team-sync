@@ -6,6 +6,7 @@ let authSlice = createSlice({
   initialState: {
     employee: null,
     isLoading: true,
+    isLoggingIn: false,
   },
   reducers: {
     addEmployee: (state, action) => {
@@ -20,14 +21,15 @@ let authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(loginEmployee.pending, (state) => {
-        state.isLoading = true;
+        state.isLoggingIn = true;
       })
       .addCase(loginEmployee.fulfilled, (state, action) => {
         state.employee = action.payload;
+        state.isLoggingIn = false;
         state.isLoading = false;
       })
       .addCase(loginEmployee.rejected, (state) => {
-        state.isLoading = false;
+        state.isLoggingIn = false;
       })
       .addCase(currentLoggedEmployee.pending, (state) => {
         state.isLoading = true;

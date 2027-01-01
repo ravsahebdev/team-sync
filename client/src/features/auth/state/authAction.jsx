@@ -8,7 +8,11 @@ export let loginEmployee = createAsyncThunk(
       let res = await axiosInstance.post("/auth/login", credentials);
       return res.data.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(error);
+      return thunkApi.rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to sign in. Please try again.",
+      );
     }
   },
 );

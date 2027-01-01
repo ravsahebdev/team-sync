@@ -1,32 +1,65 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { loginEmployee } from "../state/authAction";
 import { toast } from "react-toastify";
 
-export let useAuth = () => {
-  let dispatch = useDispatch();
-  let navigate = useNavigate();
-  const isLoading = useSelector((store) => store.auth.isLoading);
+export const useAuth = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const isSubmitting = useSelector((store) => store.auth.isLoggingIn);
+  const [authError, setAuthError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    mode: "onTouched",
+  });
 
-  const onLoginSubmit = (data) => {
-    if (isLoading) return;
-    toast.success("Welcome back! Login successful.");
-    dispatch(loginEmployee(data));
-    navigate('/home')
+  const clearAuthError = () => {
+    if (authError) setAuthError("");
+  };
+
+  const togglePasswordVisibility = () => {
+    setShowPassword((prev) => !prev);
+  };
+
+  const onLoginSubmit = async (data) => {
+    if (isSubmitting) return;
+    setAuthError("");
+
+    try {
+      await dispatch(
+        loginEmployee({
+          email: data.email.trim(),
+          password: data.password,
+        }),
+      ).unwrap();
+
+      toast.success("Welcome back! Signed in successfully.");
+      navigate("/home", { replace: true });
+    } catch (errorMessage) {
+      setAuthError(
+        typeof errorMessage === "string" && errorMessage.trim()
+          ? errorMessage
+          : "Invalid email or password. Please try again.",
+      );
+    }
   };
 
   return {
     register,
     handleSubmit,
     errors,
-    isLoading,
+    isSubmitting,
+    authError,
+    clearAuthError,
+    showPassword,
+    togglePasswordVisibility,
     onLoginSubmit,
   };
 };
