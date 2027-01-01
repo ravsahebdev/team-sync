@@ -23,29 +23,22 @@ const DashboardLayout = () => {
   }, [mode]);
 
   return (
-    <div className="min-h-screen">
-      {/* Desktop layout */}
-      <div className="hidden lg:grid grid-cols-[1fr_7fr]">
-        <aside className="self-start sticky top-0 h-screen border-r border-gray-500 pt-2 px-0.5">
-          <AsideNav />
-        </aside>
-        <main className="flex flex-col gap-2 pb-4"> 
-          <TopNav topSearch={topSearch} setTopSearch={setTopSearch} />
-          <div className="px-2.75 xl:px-4.5">
-            <Outlet />
-          </div>
-        </main>
-      </div>
-
-      {/* ResponsiveNavigation layout */} 
-      <div className="lg:hidden">
-        <TopNav toggleAside={toggleAside} />
+    <div className="min-h-screen lg:grid lg:grid-cols-[1fr_7fr]">
+      <aside className="lg:self-start lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-gray-500 lg:pt-2 lg:px-0.5">
         <AsideNav isOpen={isAsideOpen} closeAside={closeAside} />
+      </aside>
 
-        <main className="px-2 md:px-[clamp(15px,2.1%,30px)] pb-2">
+      <main className="flex flex-col lg:gap-2 pb-2 lg:pb-4">
+        <TopNav
+          topSearch={topSearch}
+          setTopSearch={setTopSearch}
+          toggleAside={toggleAside}
+        />
+
+        <div className="px-2 md:px-[clamp(15px,2.1%,30px)] lg:px-2.75 xl:px-4.5">
           <Outlet />
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };
