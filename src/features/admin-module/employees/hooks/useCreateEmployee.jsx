@@ -21,14 +21,6 @@ const useCreateEmployee = () => {
       });
 
       queryClient.invalidateQueries({
-        queryKey: ["total-employees"],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["active-employees"],
-      });
-
-      queryClient.invalidateQueries({
         queryKey: ["dashboardData"],
       });
     },

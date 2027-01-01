@@ -32,15 +32,8 @@ const Employee = () => {
   } = useEmployeeList();
 
   // Employee Stats
-  const {
-    totalEmployees,
-    activeEmployees,
-    inActiveEmployees,
-    isStatsPending,
-    isStatsFetching,
-    statsError,
-    refetchStats,
-  } = useEmployeeStats();
+  const { totalEmployees, activeEmployees, inactiveEmployees } =
+    useEmployeeStats();
 
   // Departments
   const {
@@ -52,14 +45,11 @@ const Employee = () => {
   } = useDepartments();
 
   const hasDepartmentsData = Array.isArray(departmentsData);
-  const statsPending = isStatsPending || departmentsPending;
 
   // Employee Mutations
   const deleteEmployeeMutation = useDeleteEmployee();
   const { handleExport, exportPending } = useEmployeeExport();
 
-  const hasStatsData =
-    typeof totalEmployees === "number" && typeof activeEmployees === "number";
   const isRefreshing = isFetching && !isPending;
 
   if (departmentsError && !hasDepartmentsData) {
@@ -72,17 +62,7 @@ const Employee = () => {
     );
   }
 
-  if (statsError && !hasStatsData) {
-    return (
-      <ErrorState
-        error={statsError}
-        onRetry={refetchStats}
-        isRetrying={isStatsFetching}
-      />
-    );
-  }
-
-  if (isPending || statsPending) {
+  if (isPending || departmentsPending) {
     return <EmployeeSkeleton />;
   }
 
@@ -91,8 +71,8 @@ const Employee = () => {
       <EmployeeTopSection
         totalEmployees={totalEmployees}
         activeEmployees={activeEmployees}
-        inActiveEmployees={inActiveEmployees}
-        getDepartmentsData={departmentsData}
+        inactiveEmployees={inactiveEmployees}
+        departments={departmentsData}
       />
 
       <div className="overflow-hidden rounded-md border border-(--table-border)">
@@ -105,7 +85,7 @@ const Employee = () => {
           setDepartment={setDepartment}
           status={status}
           setStatus={setStatus}
-          getDepartmentsData={departmentsData}
+          departments={departmentsData}
           handleExport={() =>
             handleExport({
               search: normalizedSearch,

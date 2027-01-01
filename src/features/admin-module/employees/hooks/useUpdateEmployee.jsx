@@ -16,8 +16,6 @@ const useUpdateEmployee = () => {
       queryClient.invalidateQueries({
         queryKey: ["employee", variables.empId],
       });
-      queryClient.invalidateQueries({ queryKey: ["total-employees"] });
-      queryClient.invalidateQueries({ queryKey: ["active-employees"] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["kanban-data"] });
       queryClient.invalidateQueries({ queryKey: ["dashboardData"] });

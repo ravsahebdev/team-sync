@@ -1,71 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
-import { getAllEmployees } from "../api/getAllEmployees";
-import { EMPLOYEE_ROLE, EMPLOYEE_STATUS } from "../constants/employeeOptions";
+import { useMemo } from "react";
+import useAllEmployees from "./useAllEmployees";
+import { isActiveStatus } from "../constants/employeeOptions";
 
 const useEmployeeStats = () => {
-  // Total Employees
-  const {
-    data: totalData,
-    isPending: totalPending,
-    isFetching: totalFetching,
-    error: totalError,
-    refetch: refetchTotal,
-  } = useQuery({
-    queryKey: ["total-employees"],
-    queryFn: () =>
-      getAllEmployees({
-        params: {
-          page: 1,
-          limit: 1,
-          role: EMPLOYEE_ROLE.EMPLOYEE,
-          status: "",
-          department: "",
-          search: "",
-        },
-      }),
-    staleTime: 10 * 60 * 1000,
-  });
+  const { data, isPending, isFetching, error, refetch } = useAllEmployees();
 
-  // Active Employees
-  const {
-    data: activeData,
-    isPending: activePending,
-    isFetching: activeFetching,
-    error: activeError,
-    refetch: refetchActive,
-  } = useQuery({
-    queryKey: ["active-employees"],
-    queryFn: () =>
-      getAllEmployees({
-        params: {
-          page: 1,
-          limit: 1,
-          role: EMPLOYEE_ROLE.EMPLOYEE,
-          status: EMPLOYEE_STATUS.ACTIVE,
-          department: "",
-          search: "",
-        },
-      }),
-    staleTime: 10 * 60 * 1000,
-  });
+  const { totalEmployees, activeEmployees, inactiveEmployees } = useMemo(() => {
+    const employees = data?.employees;
+    const serverTotal = data?.pagination?.total;
+    const isComplete =
+      Array.isArray(employees) &&
+      (typeof serverTotal !== "number" || employees.length >= serverTotal);
 
-  const total = totalData?.pagination?.total;
-  const active = activeData?.pagination?.total;
-  const inactive =
-    typeof total === "number" && typeof active === "number"
-      ? Math.max(total - active, 0)
+    const total =
+      typeof serverTotal === "number" ? serverTotal : employees?.length;
+    const active = isComplete
+      ? employees.filter((e) => isActiveStatus(e.status)).length
       : undefined;
+    const inactive = isComplete ? employees.length - active : undefined;
+
+    return {
+      totalEmployees: total,
+      activeEmployees: active,
+      inactiveEmployees: inactive,
+    };
+  }, [data]);
 
   return {
-    totalEmployees: total,
-    activeEmployees: active,
-    inActiveEmployees: inactive,
-    isStatsPending: totalPending || activePending,
-    isStatsFetching: totalFetching || activeFetching,
-
-    statsError: totalError || activeError,
-
-    refetchStats: () => Promise.all([refetchTotal(), refetchActive()]),
+    totalEmployees,
+    activeEmployees,
+    inactiveEmployees,
+    isStatsPending: isPending,
+    isStatsFetching: isFetching,
+    statsError: error,
+    refetchStats: refetch,
   };
 };
 
