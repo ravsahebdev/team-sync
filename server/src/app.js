@@ -26,6 +26,7 @@ app.use(
         "https://walrus-app-xw4vh.ondigitalocean.app",
         "http://localhost:5173",
         "http://localhost:3000", // your production frontend
+        ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
       ];
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
