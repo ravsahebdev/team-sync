@@ -1,5 +1,5 @@
 import { memo } from "react";
-import Skeleton from "../../../../../../shared/ui/components/skeleton/Skeleton";
+import Skeleton from "./Skeleton";
 
 const ToolbarSkeleton = () => {
   return (

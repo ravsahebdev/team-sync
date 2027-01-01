@@ -13,7 +13,7 @@ import { useId, useRef } from "react";
 import useModalFocus from "../../../../../../shared/hooks/useModalFocus";
 import { TASK_STATUS_LABELS } from "../../../utils/taskStatus";
 import { formatTaskDate } from "../../../utils/formatTaskDate";
-import DetailItem from "./DetailItem";
+import DetailItem from "../../../../../../shared/ui/components/DetailItem";
 
 const TaskDetailsModal = ({ task, onClose }) => {
   const {

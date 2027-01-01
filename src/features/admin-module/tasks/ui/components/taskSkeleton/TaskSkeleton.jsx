@@ -2,7 +2,7 @@ import { memo } from "react";
 import PageHeaderSkeleton from "../../../../../../shared/ui/components/skeleton/PageHeaderSkeleton";
 import PaginationSkeleton from "../../../../../../shared/ui/components/skeleton/PaginationSkeleton";
 import OverallProgressSkeleton from "./OverallProgressSkeleton";
-import ToolbarSkeleton from "./ToolbarSkeleton";
+import ToolbarSkeleton from "../../../../../../shared/ui/components/skeleton/ToolbarSkeleton";
 import TaskTableSkeleton from "./TaskTableSkeleton";
 import StatsGridSkeleton from "../../../../../../shared/ui/components/skeleton/StatsGridSkeleton";
 

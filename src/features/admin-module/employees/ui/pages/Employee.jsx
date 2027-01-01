@@ -60,12 +60,7 @@ const Employee = () => {
 
   const hasStatsData =
     typeof totalEmployees === "number" && typeof activeEmployees === "number";
-
-  if (error && !data) {
-    return (
-      <ErrorState error={error} onRetry={refetch} isRetrying={isFetching} />
-    );
-  }
+  const isRefreshing = isFetching && !isPending;
 
   if (departmentsError && !hasDepartmentsData) {
     return (
@@ -123,16 +118,27 @@ const Employee = () => {
           exportPending={exportPending}
         />
 
-        <EmployeeTable
-          employees={data?.employees}
-          deleteEmployeeMutation={deleteEmployeeMutation}
-        />
+        {error && !data ? (
+          <ErrorState
+            error={error}
+            onRetry={refetch}
+            isRetrying={isFetching}
+          />
+        ) : (
+          <>
+            <EmployeeTable
+              employees={data?.employees}
+              deleteEmployeeMutation={deleteEmployeeMutation}
+              isRefreshing={isRefreshing}
+            />
 
-        <Pagination
-          pagination={data?.pagination}
-          handlePageChange={handlePageChange}
-          itemLabel="employees"
-        />
+            <Pagination
+              pagination={data?.pagination}
+              handlePageChange={handlePageChange}
+              itemLabel="employees"
+            />
+          </>
+        )}
       </div>
     </div>
   );

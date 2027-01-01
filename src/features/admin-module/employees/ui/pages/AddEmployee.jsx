@@ -85,6 +85,7 @@ const AddEmployee = () => {
           register={register}
           errors={errors}
           departments={departmentsData}
+          departmentsLoading={!hasDepartmentsData}
         />
 
         <FormActions

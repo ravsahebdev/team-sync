@@ -18,7 +18,12 @@ const roleOptions = [
   },
 ];
 
-const EmploymentDetailsForm = ({ register, errors, departments = [] }) => {
+const EmploymentDetailsForm = ({
+  register,
+  errors,
+  departments = [],
+  departmentsLoading = false,
+}) => {
   const departmentOptions = departments.map(({ name }) => ({
     label: formatDepartmentLabel(name),
     value: name,
@@ -49,7 +54,9 @@ const EmploymentDetailsForm = ({ register, errors, departments = [] }) => {
           label="Department"
           name="department"
           options={departmentOptions}
-          placeholder="Select department"
+          placeholder={
+            departmentsLoading ? "Loading departments..." : "Select department"
+          }
           register={register}
           errors={errors}
           required

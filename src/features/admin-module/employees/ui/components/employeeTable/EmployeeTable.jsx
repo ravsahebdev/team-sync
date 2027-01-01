@@ -1,9 +1,22 @@
 import EmployeeTableHeader from "./EmployeeTableHeader";
 import EmployeeRow from "./EmployeeRow";
+import EmployeeTableRowSkeleton from "../skeleton/EmployeeTableRowSkeleton";
 
-const EmployeeTable = ({ employees, deleteEmployeeMutation }) => {
+const EmployeeTable = ({
+  employees,
+  deleteEmployeeMutation,
+  isRefreshing = false,
+}) => {
   return (
-    <div>
+    <div
+      aria-busy={isRefreshing}
+      className={`transition-opacity ${
+        isRefreshing ? "opacity-60" : "opacity-100"
+      }`}
+    >
+      <p className="sr-only" role="status" aria-live="polite">
+        {isRefreshing ? "Updating employee list..." : ""}
+      </p>
       <table className="w-full table-fixed bg-(--bg-surface) border-separate border-spacing-0">
         <colgroup>
           <col className="w-[32%]" />
@@ -25,6 +38,10 @@ const EmployeeTable = ({ employees, deleteEmployeeMutation }) => {
                 deleteEmployee={deleteEmployeeMutation.mutate}
                 isDeleting={deleteEmployeeMutation.isPending}
               />
+            ))
+          ) : isRefreshing ? (
+            Array.from({ length: 3 }).map((_, index) => (
+              <EmployeeTableRowSkeleton key={index} />
             ))
           ) : (
             <tr>

@@ -10,11 +10,8 @@ import {
 
 import { useRef } from "react";
 import useModalFocus from "../../../../../../shared/hooks/useModalFocus";
-import {
-  EMPLOYEE_STATUS,
-  isActiveStatus,
-} from "../../../constants/employeeOptions";
-import DetailItem from "./DetailItem";
+import { isActiveStatus } from "../../../constants/employeeOptions";
+import DetailItem from "../../../../../../shared/ui/components/DetailItem";
 
 const EmployeeDetailsModal = ({ employee, onClose }) => {
   const { name, email, role, department, status, createdAt, avatar } = employee;
@@ -168,9 +165,7 @@ const EmployeeDetailsModal = ({ employee, onClose }) => {
               icon={ShieldCheck}
               label="Status"
               value={status}
-              status={
-                isActive ? EMPLOYEE_STATUS.ACTIVE : EMPLOYEE_STATUS.INACTIVE
-              }
+              tone={isActive ? "positive" : "negative"}
             />
           </div>
         </div>

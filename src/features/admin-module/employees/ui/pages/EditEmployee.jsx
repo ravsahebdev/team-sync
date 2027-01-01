@@ -15,6 +15,7 @@ import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
 import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
 import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
 import FormActions from "../components/addEmployee/FormActions";
+import EmployeeFormSkeleton from "../components/skeleton/EmployeeFormSkeleton";
 
 import useDepartments from "../../../departments/hooks/useDepartments";
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
@@ -53,6 +54,8 @@ const EditEmployee = () => {
   // Fetch employee by ID
   const {
     data,
+    isPending: employeePending,
+    isFetching: employeeFetching,
     error: employeeError,
     refetch: refetchEmployee,
   } = useQuery({
@@ -131,29 +134,40 @@ const EditEmployee = () => {
     );
   }
 
-  if (employeeError) {
-    return <ErrorState error={employeeError} onRetry={refetchEmployee} />;
+  if (employeeError && !data) {
+    return (
+      <ErrorState
+        error={employeeError}
+        onRetry={refetchEmployee}
+        isRetrying={employeeFetching}
+      />
+    );
   }
 
   return (
     <div className="w-full space-y-4 sm:space-y-5.5">
       <AddEmployeeHeader isEdit />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        <PersonalInfoForm register={register} errors={errors} isEdit />
+      {employeePending ? (
+        <EmployeeFormSkeleton />
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <PersonalInfoForm register={register} errors={errors} isEdit />
 
-        <EmploymentDetailsForm
-          register={register}
-          errors={errors}
-          departments={departmentsData}
-        />
+          <EmploymentDetailsForm
+            register={register}
+            errors={errors}
+            departments={departmentsData}
+            departmentsLoading={!hasDepartmentsData}
+          />
 
-        <FormActions
-          onCancel={() => navigate(EMPLOYEE_ROUTES.LIST)}
-          postPending={updateMutation.isPending}
-          isEdit
-        />
-      </form>
+          <FormActions
+            onCancel={() => navigate(EMPLOYEE_ROUTES.LIST)}
+            postPending={updateMutation.isPending}
+            isEdit
+          />
+        </form>
+      )}
     </div>
   );
 };
