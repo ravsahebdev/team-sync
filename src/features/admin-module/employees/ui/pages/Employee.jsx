@@ -32,8 +32,12 @@ const Employee = () => {
   } = useEmployeeList();
 
   // Employee Stats
-  const { totalEmployees, activeEmployees, inactiveEmployees } =
-    useEmployeeStats();
+  const {
+    totalEmployees,
+    activeEmployees,
+    inactiveEmployees,
+    isStatsPending,
+  } = useEmployeeStats();
 
   // Departments
   const {
@@ -62,7 +66,7 @@ const Employee = () => {
     );
   }
 
-  if (isPending || departmentsPending) {
+  if (isPending || departmentsPending || isStatsPending) {
     return <EmployeeSkeleton />;
   }
 
