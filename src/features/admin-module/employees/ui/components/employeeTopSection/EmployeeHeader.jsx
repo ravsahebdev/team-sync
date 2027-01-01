@@ -1,5 +1,6 @@
 import { UserPlus } from "lucide-react";
 import PageHeader from "../../../../../../shared/ui/components/PageHeader";
+import { EMPLOYEE_ROUTES } from "../../../constants/employeeRoutes";
 
 const EmployeeHeader = () => {
   return (
@@ -8,7 +9,7 @@ const EmployeeHeader = () => {
       subtitle="Manage your global team and organizational structure"
       actionLabel="Add Employee"
       actionIcon={UserPlus}
-      goTo="/home/add-employee"
+      goTo={EMPLOYEE_ROUTES.ADD}
     />
   );
 };

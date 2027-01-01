@@ -1,16 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { EmployeeDataPost } from "../api/EmployeeDataPost";
+import { createEmployee } from "../api/createEmployee";
 
 const useCreateEmployee = () => {
   const queryClient = useQueryClient();
 
   const {
     mutate,
-    data: postEmployeeData,
     isPending: postPending,
   } = useMutation({
     mutationKey: ["createEmployee"],
-    mutationFn: EmployeeDataPost,
+    mutationFn: createEmployee,
 
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -37,7 +36,6 @@ const useCreateEmployee = () => {
 
   return {
     mutate,
-    postEmployeeData,
     postPending,
   };
 };

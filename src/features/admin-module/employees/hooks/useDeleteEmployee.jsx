@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { EmployeeDataDelete } from "../api/EmployeeDataDelete";
+import { deleteEmployee } from "../api/deleteEmployee";
 
 const useDeleteEmployee = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ["deleteEmployee"],
-    mutationFn: EmployeeDataDelete,
+    mutationFn: deleteEmployee,
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });

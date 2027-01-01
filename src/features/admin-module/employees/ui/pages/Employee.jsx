@@ -98,7 +98,6 @@ const Employee = () => {
         activeEmployees={activeEmployees}
         inActiveEmployees={inActiveEmployees}
         getDepartmentsData={departmentsData}
-        isStatsPending={statsPending}
       />
 
       <div className="overflow-hidden rounded-md border border-(--table-border)">
@@ -126,7 +125,6 @@ const Employee = () => {
 
         <EmployeeTable
           employees={data?.employees}
-          isPending={isPending}
           deleteEmployeeMutation={deleteEmployeeMutation}
         />
 

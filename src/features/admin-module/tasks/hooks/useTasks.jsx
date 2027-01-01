@@ -1,7 +1,9 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getTasks } from "../api/taskApi";
 import { useEffect, useState } from "react";
-import useDebounce from "../../../../shared/hooks/useDebounce";
+import useDebounce, {
+  SEARCH_DEBOUNCE_MS,
+} from "../../../../shared/hooks/useDebounce";
 
 const useTasks = (params = {}) => {
   const [search, setSearch] = useState("");
@@ -9,7 +11,7 @@ const useTasks = (params = {}) => {
   const [status, setStatus] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
 
-  const debouncedSearch = useDebounce(search, 700);
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
   const normalizedSearch = debouncedSearch.trim();
 
   const filterKey = `${normalizedSearch}|${priority}|${status}|${assignedTo}`;

@@ -9,6 +9,7 @@ import FormActions from "../components/addEmployee/FormActions";
 import useCreateEmployee from "../../hooks/useCreateEmployee";
 import { getEmployeeErrorInfo } from "../../utils/employeeError";
 import { EMPLOYEE_STATUS } from "../../constants/employeeOptions";
+import { EMPLOYEE_ROUTES } from "../../constants/employeeRoutes";
 import useDepartments from "../../../departments/hooks/useDepartments";
 import ErrorState from "../../../../../shared/ui/components/error-handling/ErrorState";
 
@@ -47,7 +48,7 @@ const AddEmployee = () => {
       onSuccess: () => {
         reset();
         toast.success("Employee created successfully!");
-        navigation("/home/employee");
+        navigation(EMPLOYEE_ROUTES.LIST);
       },
 
       onError: (error) => {
@@ -87,7 +88,7 @@ const AddEmployee = () => {
         />
 
         <FormActions
-          onCancel={() => navigation("/home/employee")}
+          onCancel={() => navigation(EMPLOYEE_ROUTES.LIST)}
           postPending={postPending}
         />
       </form>

@@ -2,7 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { getAllEmployees } from "../api/getAllEmployees";
-import useDebounce from "../../../../shared/hooks/useDebounce";
+import useDebounce, {
+  SEARCH_DEBOUNCE_MS,
+} from "../../../../shared/hooks/useDebounce";
 
 const useEmployeeList = () => {
   const [search, setSearch] = useState("");
@@ -10,12 +12,16 @@ const useEmployeeList = () => {
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
 
-  const debouncedSearch = useDebounce(search, 600);
+  const debouncedSearch = useDebounce(search, SEARCH_DEBOUNCE_MS);
   const normalizedSearch = debouncedSearch.trim();
 
   const filterKey = `${normalizedSearch}|${role}|${department}|${status}`;
   const [pagination, setPagination] = useState({ page: 1, filterKey });
   const requestedPage = pagination.filterKey === filterKey ? pagination.page : 1;
+
+  if (pagination.filterKey !== filterKey) {
+    setPagination({ page: 1, filterKey });
+  }
 
   // Employee Table Query
   const { data, isPending, isFetching, error, refetch } = useQuery({
@@ -45,8 +51,6 @@ const useEmployeeList = () => {
   const totalPages = data?.pagination?.totalPages;
   const lastPage =
     typeof totalPages === "number" ? Math.max(totalPages, 1) : null;
-  const page =
-    lastPage !== null && requestedPage > lastPage ? lastPage : requestedPage;
 
   if (lastPage !== null && requestedPage > lastPage) {
     setPagination({ page: lastPage, filterKey });
@@ -67,7 +71,6 @@ const useEmployeeList = () => {
     error,
     refetch,
 
-    page,
     handlePageChange,
 
     search,

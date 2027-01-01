@@ -9,6 +9,7 @@ import { getEmployeeById } from "../../api/getEmployeeById";
 import useUpdateEmployee from "../../hooks/useUpdateEmployee";
 import { getEmployeeErrorInfo } from "../../utils/employeeError";
 import { EMPLOYEE_STATUS } from "../../constants/employeeOptions";
+import { EMPLOYEE_ROUTES } from "../../constants/employeeRoutes";
 
 import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
 import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
@@ -105,7 +106,7 @@ const EditEmployee = () => {
         data: updatedData,
       },
       {
-        onSuccess: () => navigate("/home/employee"),
+        onSuccess: () => navigate(EMPLOYEE_ROUTES.LIST),
         onError: (error) => {
           const { message } = getEmployeeErrorInfo(
             error,
@@ -145,11 +146,10 @@ const EditEmployee = () => {
           register={register}
           errors={errors}
           departments={departmentsData}
-          isEdit
         />
 
         <FormActions
-          onCancel={() => navigate("/home/employee")}
+          onCancel={() => navigate(EMPLOYEE_ROUTES.LIST)}
           postPending={updateMutation.isPending}
           isEdit
         />

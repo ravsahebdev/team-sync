@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 
 import EmployeeDetailsModal from "./EmployeeDetailsModal";
 import { getEmployeeErrorInfo } from "../../../utils/employeeError";
+import { EMPLOYEE_ROUTES } from "../../../constants/employeeRoutes";
 import ActionDropdown from "../../../../../../shared/ui/components/dropdown/ActionDropdown";
 import DeleteConfirmModal from "../../../../../../shared/ui/components/modals/DeleteConfirmModal";
 
@@ -49,7 +50,7 @@ const EmployeeAction = ({ employee, deleteEmployee, isDeleting }) => {
           {
             label: "Edit Employee",
             icon: Pencil,
-            onClick: () => navigate(`/home/edit-employee/${employee._id}`),
+            onClick: () => navigate(EMPLOYEE_ROUTES.edit(employee._id)),
           },
           {
             label: "Delete Employee",
