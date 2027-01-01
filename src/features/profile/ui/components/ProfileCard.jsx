@@ -81,7 +81,7 @@ const ProfileCard = ({
   return (
     <section className="overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface) shadow-sm">
       {/* Cover */}
-      <div className="relative h-36 overflow-hidden border-b border-(--border-color) sm:h-30">
+      <div className="relative h-26 overflow-hidden border-b border-(--border-color) sm:h-30">
         <img
           src={ElectricBlueWaveGlow}
           alt="Profile Cover"

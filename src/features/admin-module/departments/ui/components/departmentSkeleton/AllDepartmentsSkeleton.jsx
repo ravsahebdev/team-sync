@@ -5,9 +5,9 @@ import DepartmentDirectorySkeleton from "./DepartmentDirectorySkeleton";
 
 const AllDepartmentsSkeleton = () => {
   return (
-    <main className="space-y-5.5 pb-8">
+    <main className="space-y-4 sm:space-y-5.5 pb-8">
       {/* Page Header */}
-      <PageHeaderSkeleton showAction />
+      <PageHeaderSkeleton showAction className="h-33 flex-row" />
 
       {/* Department Statistics */}
       <DepartmentStatsSkeleton />

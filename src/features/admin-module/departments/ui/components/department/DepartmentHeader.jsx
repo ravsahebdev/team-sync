@@ -5,11 +5,11 @@ const DepartmentHeader = () => {
   return (
     <PageHeader
       heading="Department Management"
-      subtitle="Build teams, assign ownership, and organize your workforce."
+      subtitle="Build teams, assign roles, and organize your workforce."
       actionLabel="All Departments"
       actionIcon={Building2}
       goTo="/home/all-departments"
-      className="flex-col sm:flex-row sm:items-center"
+      className="flex-col items-start sm:flex-row sm:items-center"
     />
   );
 };

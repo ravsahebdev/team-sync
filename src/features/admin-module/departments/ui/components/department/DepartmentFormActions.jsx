@@ -16,7 +16,7 @@ const DepartmentFormActions = ({ resetForm, isPending, isEditMode }) => {
       <button
         type="submit"
         disabled={isPending}
-        className="flex items-center gap-2.5 cursor-pointer rounded-lg px-4 py-2.5 bg-(--primary-button-bg) text-(--primary-button-text) font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+        className=" flex items-center justify-center gap-2.5 cursor-pointer rounded-lg px-4 py-2.5 bg-(--primary-button-bg) text-(--primary-button-text) font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isEditMode ? <Save size={18} /> : <Plus size={18} />}
 

@@ -6,11 +6,11 @@ const AllDepartmentsHeader = () => {
     <header>
       <PageHeader
         heading="All Departments"
-        subtitle="View, organize and manage all your organization's departments."
+        subtitle="View and manage your organization's departments."
         actionLabel="Create Department"
         actionIcon={Plus}
         goTo="/home/department"
-        className="flex-col sm:flex-row sm:items-center"
+        className="flex-col items-start sm:flex-row sm:items-center"
       />
     </header>
   );

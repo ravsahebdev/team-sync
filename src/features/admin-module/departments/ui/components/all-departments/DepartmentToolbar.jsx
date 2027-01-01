@@ -8,7 +8,7 @@ const DepartmentToolbar = ({ search, setSearch, sort, setSort }) => {
   const sortId = `${toolbarId}-sort`;
 
   return (
-    <div className="flex flex-col rounded-xl border border-(--border-color) bg-(--bg-surface) p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-(--border-color) bg-(--bg-surface) p-4 sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1">
         <SearchInput
           id={searchId}
@@ -31,7 +31,7 @@ const DepartmentToolbar = ({ search, setSearch, sort, setSort }) => {
         )}
       </div>
 
-      <div className="relative sm:w-48">
+      <div className="relative w-[98%] sm:w-48">
         <label htmlFor={sortId} className="sr-only">
           Sort departments
         </label>
