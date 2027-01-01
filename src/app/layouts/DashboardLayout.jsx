@@ -23,19 +23,19 @@ const DashboardLayout = () => {
   }, [mode]);
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[1fr_7fr]">
+    <div className="mx-auto w-full max-w-[1600px] min-h-screen lg:grid lg:grid-cols-[1fr_minmax(0,7fr)]">
       <aside className="lg:self-start lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-gray-500 lg:pt-2 lg:px-0.5">
         <AsideNav isOpen={isAsideOpen} closeAside={closeAside} />
       </aside>
 
-      <main className="flex flex-col lg:gap-2 pb-2 lg:pb-4">
+      <main className="min-w-0 flex flex-col lg:gap-2 pb-2 lg:pb-4">
         <TopNav
           topSearch={topSearch}
           setTopSearch={setTopSearch}
           toggleAside={toggleAside}
         />
 
-        <div className="px-2 md:px-[clamp(15px,2.1%,30px)] lg:px-2.75 xl:px-4.5">
+        <div className="max-[420px]:px-2 px-[clamp(8px,2.8vw,20px)] sm:px-[clamp(8px,1.5vw,30px)]  md:px-[clamp(15px,2.1%,30px)] lg:px-2.75 xl:px-4.5">
           <Outlet />
         </div>
       </main>
