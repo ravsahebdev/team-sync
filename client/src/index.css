@@ -327,6 +327,51 @@ html {
 }
 
 /* =========================
+   CHAT CONVERSATION LOADER WAVE
+========================= */
+
+@keyframes chatDotWave {
+   0%,
+   60%,
+   100% {
+      transform: translateY(0);
+      opacity: 0.72;
+      box-shadow: 0 0 0 rgba(168, 85, 247, 0);
+   }
+   30% {
+      transform: translateY(-7px);
+      opacity: 1;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.75);
+   }
+}
+
+.chat-wave-dot {
+   animation: chatDotWave 1.2s ease-in-out infinite;
+   will-change: transform, opacity;
+}
+
+.chat-wave-dot:nth-child(1) {
+   animation-delay: 0ms;
+}
+
+.chat-wave-dot:nth-child(2) {
+   animation-delay: 150ms;
+}
+
+.chat-wave-dot:nth-child(3) {
+   animation-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .chat-wave-dot {
+      animation: none;
+      opacity: 0.85;
+      transform: none;
+      box-shadow: none;
+   }
+}
+
+/* =========================
    DISPLAY & READABILITY PREFS
 ========================= */
 

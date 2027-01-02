@@ -139,10 +139,42 @@ const ChatWindow = ({
       {/* Messages Feed */}
       <div className="min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5">
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((row) => (
-              <div key={row} className="h-12 w-2/3 rounded-xl skeleton-shimmer" />
-            ))}
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex h-full min-h-72 flex-col items-center justify-center px-4 py-8 text-center"
+          >
+            <div className="relative flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute size-28 rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/20 to-purple-500/25 blur-2xl"
+              />
+              <img
+                src="/assets/images/chat-logo/chat_logo.png"
+                alt=""
+                aria-hidden="true"
+                className="relative z-10 h-auto w-36 select-none pointer-events-none object-contain sm:w-44"
+              />
+            </div>
+
+            <h3 className="mt-2 text-base font-semibold tracking-tight text-(--text-primary) sm:text-lg">
+              Loading conversation...
+            </h3>
+
+            <p className="mt-1 max-w-xs text-xs text-(--text-muted) sm:text-sm">
+              {isGroup
+                ? `Fetching messages in ${headerTitle}`
+                : `Fetching your messages with ${headerTitle}`}
+            </p>
+
+            <div
+              aria-hidden="true"
+              className="mt-4 flex items-center justify-center gap-2"
+            >
+              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-500" />
+              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-indigo-500" />
+              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-indigo-400 to-sky-400" />
+            </div>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-(--text-muted)">

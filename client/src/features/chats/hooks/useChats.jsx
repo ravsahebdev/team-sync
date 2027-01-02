@@ -31,6 +31,7 @@ const useChats = () => {
   const [activeType, setActiveType] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedConversationId, setSelectedConversationId] = useState(null);
+  const [hasDismissedAutoSelect, setHasDismissedAutoSelect] = useState(false);
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [socketConnected, setSocketConnected] = useState(false);
@@ -39,7 +40,6 @@ const useChats = () => {
   const socketRef = useRef(null);
   const activeConvRef = useRef(null);
   const typingTimerRef = useRef(null);
-  activeConvRef.current = selectedConversationId;
 
   const {
     data: convData,
@@ -54,6 +54,47 @@ const useChats = () => {
     placeholderData: (prev) => prev,
   });
 
+  const conversations = useMemo(
+    () => convData?.conversations ?? [],
+    [convData?.conversations],
+  );
+
+  // Auto-open the latest conversation on desktop once conversations load
+  const isDesktopViewport =
+    typeof window !== "undefined" &&
+    window.matchMedia("(min-width: 1024px)").matches;
+
+  const activeConversationId = useMemo(() => {
+    if (selectedConversationId) {
+      return selectedConversationId;
+    }
+    if (
+      !hasDismissedAutoSelect &&
+      isDesktopViewport &&
+      conversations.length > 0
+    ) {
+      return conversations[0]._id;
+    }
+    return null;
+  }, [
+    selectedConversationId,
+    hasDismissedAutoSelect,
+    isDesktopViewport,
+    conversations,
+  ]);
+
+  activeConvRef.current = activeConversationId;
+
+  const handleSelectConversation = (conversationId) => {
+    if (conversationId) {
+      setHasDismissedAutoSelect(false);
+      setSelectedConversationId(conversationId);
+    } else {
+      setHasDismissedAutoSelect(true);
+      setSelectedConversationId(null);
+    }
+  };
+
   const { data: teammates = [], isPending: isUsersLoading } = useQuery({
     queryKey: ["chat-users"],
     queryFn: getChatUsersApi,
@@ -67,9 +108,9 @@ const useChats = () => {
     isError: isMessagesError,
     refetch: refetchMessages,
   } = useQuery({
-    queryKey: ["chat-messages", selectedConversationId],
-    queryFn: () => getMessagesApi(selectedConversationId),
-    enabled: Boolean(selectedConversationId),
+    queryKey: ["chat-messages", activeConversationId],
+    queryFn: () => getMessagesApi(activeConversationId),
+    enabled: Boolean(activeConversationId),
     staleTime: 10 * 1000,
   });
 
@@ -189,13 +230,13 @@ const useChats = () => {
     const socket = socketRef.current;
     setTypingInfo(null);
 
-    if (!selectedConversationId) return undefined;
+    if (!activeConversationId) return undefined;
 
     if (socket) {
-      socket.emit("conversation:join", selectedConversationId);
-      socket.emit("conversation:read", selectedConversationId);
+      socket.emit("conversation:join", activeConversationId);
+      socket.emit("conversation:read", activeConversationId);
     } else {
-      markConversationReadApi(selectedConversationId).catch(() => {});
+      markConversationReadApi(activeConversationId).catch(() => {});
     }
     queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
 
@@ -214,17 +255,17 @@ const useChats = () => {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (socket) {
-        socket.emit("conversation:leave", selectedConversationId);
+        socket.emit("conversation:leave", activeConversationId);
       }
     };
-  }, [selectedConversationId, queryClient]);
+  }, [activeConversationId, queryClient]);
 
   const directMutation = useMutation({
     mutationKey: ["create-direct-chat"],
     mutationFn: createDirectConversationApi,
     onSuccess: (conversation) => {
       queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
-      setSelectedConversationId(conversation._id);
+      handleSelectConversation(conversation._id);
       setActiveType("all");
       setIsNewChatOpen(false);
     },
@@ -240,7 +281,7 @@ const useChats = () => {
     mutationFn: createGroupConversationApi,
     onSuccess: (conversation) => {
       queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
-      setSelectedConversationId(conversation._id);
+      handleSelectConversation(conversation._id);
       setActiveType("all");
       setIsNewChatOpen(false);
       toast.success(`Group "${conversation.name}" created.`);
@@ -273,41 +314,37 @@ const useChats = () => {
 
   const emitTyping = () => {
     const socket = socketRef.current;
-    if (!socket || !selectedConversationId) return;
+    if (!socket || !activeConversationId) return;
 
-    socket.emit("typing:start", { conversationId: selectedConversationId });
+    socket.emit("typing:start", { conversationId: activeConversationId });
     clearTimeout(typingTimerRef.current);
     typingTimerRef.current = setTimeout(() => {
-      socket.emit("typing:stop", { conversationId: selectedConversationId });
+      socket.emit("typing:stop", { conversationId: activeConversationId });
     }, 1500);
   };
 
   const handleSendMessage = (text) => {
     const trimmed = text.trim();
-    if (!trimmed || !selectedConversationId || sendMutation.isPending) return;
+    if (!trimmed || !activeConversationId || sendMutation.isPending) return;
 
     if (socketRef.current) {
       socketRef.current.emit("typing:stop", {
-        conversationId: selectedConversationId,
+        conversationId: activeConversationId,
       });
     }
 
     sendMutation.mutate({
-      conversationId: selectedConversationId,
+      conversationId: activeConversationId,
       text: trimmed,
     });
   };
 
-  const conversations = useMemo(
-    () => convData?.conversations ?? [],
-    [convData?.conversations],
-  );
   const counts = convData?.counts ?? DEFAULT_COUNTS;
 
   const selectedConversation = useMemo(
     () =>
-      conversations.find((c) => c._id === selectedConversationId) ?? null,
-    [conversations, selectedConversationId],
+      conversations.find((c) => c._id === activeConversationId) ?? null,
+    [conversations, activeConversationId],
   );
 
   const onlineSet = useMemo(() => new Set(onlineUserIds), [onlineUserIds]);
@@ -320,14 +357,14 @@ const useChats = () => {
     setActiveType,
     search,
     setSearch,
-    selectedConversationId,
-    setSelectedConversationId,
+    selectedConversationId: activeConversationId,
+    setSelectedConversationId: handleSelectConversation,
     selectedConversation,
     messages,
     isConversationsLoading: isConversationsPending && !convData,
     isConversationsError: isConversationsError && !convData,
     refetchConversations,
-    isMessagesLoading: isMessagesPending && Boolean(selectedConversationId),
+    isMessagesLoading: isMessagesPending && Boolean(activeConversationId),
     isMessagesError,
     refetchMessages,
     isNewChatOpen,
