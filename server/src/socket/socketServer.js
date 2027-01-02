@@ -27,16 +27,26 @@ const parseCookieHeader = (cookieHeader = "") => {
   return cookies;
 };
 
-const getAllowedOrigins = () => [
-  "https://walrus-app-xw4vh.ondigitalocean.app",
-  "http://localhost:5173",
-  "http://localhost:3000",
-  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
-];
+const normalizeOrigin = (url = "") => url.trim().replace(/\/+$/, "");
+
+const getAllowedOrigins = () => {
+  const envOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+  return [
+    "https://walrus-app-xw4vh.ondigitalocean.app",
+    "https://team-sync-opal.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:3000",
+    ...envOrigins,
+  ];
+};
 
 const isAllowedOrigin = (origin) => {
   if (!origin) return true;
-  if (getAllowedOrigins().includes(origin)) return true;
+  if (getAllowedOrigins().includes(normalizeOrigin(origin))) return true;
   if (
     process.env.NODE_ENV !== "production" &&
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
