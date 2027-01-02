@@ -1,31 +1,44 @@
-import { Bell, RefreshCw } from "lucide-react";
+import {
+  Bell,
+  Building2,
+  CheckCircle2,
+  ClipboardList,
+  Mail,
+  RefreshCw,
+  Users,
+} from "lucide-react";
 import useNotificationPreferences from "../../hooks/useNotificationPreferences";
 
 const PREFERENCE_ITEMS = [
   {
     key: "taskAssignments",
     title: "Task Assignments",
-    description: "Get notified when a task is assigned to you.",
+    description: "Get notified immediately when a task is assigned to you.",
+    icon: ClipboardList,
   },
   {
     key: "taskUpdates",
     title: "Task Updates",
-    description: "Receive updates when your tasks change status.",
+    description: "Receive alerts when your task status moves across stages.",
+    icon: CheckCircle2,
   },
   {
     key: "departmentUpdates",
     title: "Department Updates",
-    description: "Stay informed about department activities.",
+    description: "Stay informed about department memberships and changes.",
+    icon: Building2,
   },
   {
     key: "teamActivity",
     title: "Team Activity",
-    description: "Get notified about important team activities.",
+    description: "Know when new teammates join your organization workspace.",
+    icon: Users,
   },
   {
     key: "emailNotifications",
     title: "Email Notifications",
-    description: "Receive important updates through email.",
+    description: "Receive important workspace summaries via email.",
+    icon: Mail,
   },
 ];
 
@@ -40,45 +53,69 @@ const NotificationPreferences = () => {
     refetch,
   } = useNotificationPreferences();
 
+  const enabledCount = PREFERENCE_ITEMS.filter((item) =>
+    Boolean(preferences[item.key]),
+  ).length;
+
   return (
-    <section
-      id="notifications"
-      className="space-y-5 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-6"
-    >
-      <div className="flex items-center gap-3 border-b border-(--border-color) pb-5">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-          <Bell size={21} />
+    <section className="space-y-6 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-3 border-b border-(--border-color) pb-5 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
+            <Bell size={20} aria-hidden="true" />
+          </div>
+
+          <div>
+            <h2 className="text-base font-semibold text-(--text-primary)">
+              Notification Preferences
+            </h2>
+            <p className="mt-0.5 text-xs text-(--text-muted)">
+              Control which real-time alerts appear in your notification center.
+            </p>
+          </div>
         </div>
 
-        <div>
-          <h2 className="font-semibold text-(--text-primary)">
-            Notification Preferences
-          </h2>
-          <p className="text-xs text-(--text-muted)">
-            Choose which notifications you want to receive.
-          </p>
-        </div>
+        <span className="inline-flex w-fit items-center rounded-full border border-(--tertiary)/25 bg-(--tertiary)/10 px-3 py-1 text-xs font-semibold text-(--tertiary) tabular-nums">
+          {enabledCount} of {PREFERENCE_ITEMS.length} enabled
+        </span>
       </div>
 
-      <div className="space-y-5">
+      {/* Preference Rows */}
+      <div className="space-y-3">
         {PREFERENCE_ITEMS.map((item) => {
+          const Icon = item.icon;
           const isChecked = Boolean(preferences[item.key]);
           const isDisabled = isLoading || (isSaving && pendingKey === item.key);
 
           return (
             <label
               key={item.key}
-              className={`flex items-center justify-between gap-4 ${
-                isLoading ? "opacity-60" : "cursor-pointer"
-              }`}
+              className={`flex items-center justify-between gap-4 rounded-xl border p-4 transition ${
+                isChecked
+                  ? "border-(--tertiary)/30 bg-(--bg-main)"
+                  : "border-(--border-color) bg-(--bg-main)/70 hover:border-(--border-color)"
+              } ${isLoading ? "opacity-60" : "cursor-pointer hover:border-(--tertiary)/40"}`}
             >
-              <div>
-                <p className="text-sm font-medium text-(--text-primary)">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-xs text-(--text-muted)">
-                  {item.description}
-                </p>
+              <div className="flex min-w-0 items-start gap-3.5">
+                <div
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition ${
+                    isChecked
+                      ? "bg-(--tertiary)/15 text-(--tertiary)"
+                      : "bg-(--bg-hover) text-(--text-muted)"
+                  }`}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-(--text-primary)">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-(--text-muted)">
+                    {item.description}
+                  </p>
+                </div>
               </div>
 
               <span
@@ -95,7 +132,7 @@ const NotificationPreferences = () => {
                   className="peer sr-only"
                 />
 
-                <span className="h-6 w-11 rounded-full border border-(--border-color) bg-(--bg-hover) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/30 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/40 peer-disabled:opacity-60" />
+                <span className="h-6 w-11 rounded-full border border-(--border-color) bg-(--bg-hover) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/30 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/50 peer-disabled:opacity-60" />
 
                 <span className="absolute left-1 size-4 rounded-full bg-(--text-muted) transition-transform peer-checked:translate-x-5 peer-checked:bg-(--tertiary)" />
               </span>
@@ -104,15 +141,16 @@ const NotificationPreferences = () => {
         })}
       </div>
 
+      {/* Sync Footer */}
       <div className="flex items-center justify-between gap-3 border-t border-(--border-color) pt-4 text-xs text-(--text-muted)">
         <p>
           {isLoading
             ? "Loading your preferences..."
             : isSaving
-              ? "Saving preferences..."
+              ? "Saving changes..."
               : isError
                 ? "Could not load saved preferences."
-                : "Changes are saved automatically to your account."}
+                : "All changes sync automatically with your account."}
         </p>
 
         {isError && (
@@ -122,7 +160,7 @@ const NotificationPreferences = () => {
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-(--border-color) px-2.5 py-1 text-xs font-medium text-(--text-primary) transition hover:bg-(--bg-hover)"
           >
             <RefreshCw size={12} aria-hidden="true" />
-            Retry
+            <span>Retry</span>
           </button>
         )}
       </div>

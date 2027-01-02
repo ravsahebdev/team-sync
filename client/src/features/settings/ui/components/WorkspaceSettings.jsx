@@ -1,75 +1,91 @@
-import { Building2, ChevronRight, Clock, Globe, Laptop } from "lucide-react";
+import { Building2, Calendar, Mail, Shield, UserCheck } from "lucide-react";
+import { useSelector } from "react-redux";
 
 const WorkspaceSettings = () => {
+  const employee = useSelector((store) => store.auth.employee);
+
+  const joinedDate = employee?.createdAt
+    ? new Date(employee.createdAt).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "--";
+
+  const infoItems = [
+    {
+      icon: Building2,
+      label: "Organization",
+      value: "TeamSync Workspace",
+    },
+    {
+      icon: Shield,
+      label: "Access Role",
+      value: employee?.role || "Employee",
+      capitalize: true,
+    },
+    {
+      icon: UserCheck,
+      label: "Department",
+      value: employee?.department || "Common",
+      capitalize: true,
+    },
+    {
+      icon: Mail,
+      label: "Work Email",
+      value: employee?.email || "--",
+    },
+    {
+      icon: Calendar,
+      label: "Member Since",
+      value: joinedDate,
+    },
+  ];
+
   return (
-    <section
-      id="workspace"
-      className="space-y-5 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-6"
-    >
-      <div className="flex items-center gap-3 border-b border-(--border-color) pb-5">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-          <Building2 size={21} />
+    <section className="space-y-5 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-6">
+      <div className="flex items-center gap-3.5 border-b border-(--border-color) pb-5">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
+          <Building2 size={20} aria-hidden="true" />
         </div>
 
         <div>
-          <h2 className="font-semibold text-(--text-primary)">
-            Workspace Settings
+          <h2 className="text-base font-semibold text-(--text-primary)">
+            Workspace &amp; Account Details
           </h2>
-          <p className="text-xs text-(--text-muted)">
-            Manage your organization's workspace preferences.
+          <p className="mt-0.5 text-xs text-(--text-muted)">
+            Your assigned organization role and workspace membership metadata.
           </p>
         </div>
       </div>
 
-      <div className="space-y-3">
-        {[
-          {
-            icon: Globe,
-            title: "Organization Preferences",
-            description: "Manage workspace-wide preferences.",
-          },
-          {
-            icon: Clock,
-            title: "Default Task Settings",
-            description: "Configure default task behavior for your team.",
-          },
-          {
-            icon: Laptop,
-            title: "Workspace Access",
-            description: "Manage how members access your workspace.",
-          },
-        ].map((item) => {
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {infoItems.map((item) => {
           const Icon = item.icon;
-
           return (
             <div
-              key={item.title}
-              className="flex cursor-not-allowed items-center justify-between gap-4 rounded-xl border border-(--border-color) bg-(--bg-main) p-4 opacity-70"
+              key={item.label}
+              className="flex items-center gap-3 rounded-xl border border-(--border-color) bg-(--bg-main) p-3.5"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--bg-hover) text-(--text-secondary)">
-                  <Icon size={19} />
-                </div>
-
-                <div>
-                  <p className="text-sm font-medium text-(--text-primary)">
-                    {item.title}
-                  </p>
-                  <p className="mt-1 text-xs text-(--text-muted)">
-                    {item.description}
-                  </p>
-                </div>
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--bg-hover) text-(--tertiary)">
+                <Icon size={17} aria-hidden="true" />
               </div>
-
-              <ChevronRight size={18} className="text-(--text-muted)" />
+              <div className="min-w-0">
+                <dt className="text-[11px] font-medium text-(--text-muted)">
+                  {item.label}
+                </dt>
+                <dd
+                  className={`mt-0.5 truncate text-sm font-semibold text-(--text-primary) ${
+                    item.capitalize ? "capitalize" : ""
+                  }`}
+                >
+                  {item.value}
+                </dd>
+              </div>
             </div>
           );
         })}
-      </div>
-
-      <p className="border-t border-(--border-color) pt-4 text-xs text-(--text-muted)">
-        Workspace configuration will be available for authorized admins.
-      </p>
+      </dl>
     </section>
   );
 };
