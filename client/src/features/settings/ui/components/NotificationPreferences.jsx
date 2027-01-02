@@ -1,29 +1,44 @@
-import { Bell } from "lucide-react";
-import React from "react";
+import { Bell, RefreshCw } from "lucide-react";
+import useNotificationPreferences from "../../hooks/useNotificationPreferences";
+
+const PREFERENCE_ITEMS = [
+  {
+    key: "taskAssignments",
+    title: "Task Assignments",
+    description: "Get notified when a task is assigned to you.",
+  },
+  {
+    key: "taskUpdates",
+    title: "Task Updates",
+    description: "Receive updates when your tasks change status.",
+  },
+  {
+    key: "departmentUpdates",
+    title: "Department Updates",
+    description: "Stay informed about department activities.",
+  },
+  {
+    key: "teamActivity",
+    title: "Team Activity",
+    description: "Get notified about important team activities.",
+  },
+  {
+    key: "emailNotifications",
+    title: "Email Notifications",
+    description: "Receive important updates through email.",
+  },
+];
 
 const NotificationPreferences = () => {
-  const preferences = [
-    {
-      title: "Task Assignments",
-      description: "Get notified when a task is assigned to you.",
-    },
-    {
-      title: "Task Updates",
-      description: "Receive updates when your tasks change status.",
-    },
-    {
-      title: "Department Updates",
-      description: "Stay informed about department activities.",
-    },
-    {
-      title: "Team Activity",
-      description: "Get notified about important team activities.",
-    },
-    {
-      title: "Email Notifications",
-      description: "Receive important updates through email.",
-    },
-  ];
+  const {
+    preferences,
+    isLoading,
+    isError,
+    isSaving,
+    pendingKey,
+    togglePreference,
+    refetch,
+  } = useNotificationPreferences();
 
   return (
     <section
@@ -46,34 +61,71 @@ const NotificationPreferences = () => {
       </div>
 
       <div className="space-y-5">
-        {preferences.map((item) => (
-          <label
-            key={item.title}
-            className="flex items-center justify-between gap-4"
-          >
-            <div>
-              <p className="text-sm font-medium text-(--text-primary)">
-                {item.title}
-              </p>
-              <p className="mt-1 text-xs text-(--text-muted)">
-                {item.description}
-              </p>
-            </div>
+        {PREFERENCE_ITEMS.map((item) => {
+          const isChecked = Boolean(preferences[item.key]);
+          const isDisabled = isLoading || (isSaving && pendingKey === item.key);
 
-            <span className="relative inline-flex shrink-0 cursor-not-allowed items-center">
-              <input type="checkbox" disabled className="peer sr-only" />
+          return (
+            <label
+              key={item.key}
+              className={`flex items-center justify-between gap-4 ${
+                isLoading ? "opacity-60" : "cursor-pointer"
+              }`}
+            >
+              <div>
+                <p className="text-sm font-medium text-(--text-primary)">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-xs text-(--text-muted)">
+                  {item.description}
+                </p>
+              </div>
 
-              <span className="h-6 w-11 rounded-full border border-(--border-color) bg-(--bg-hover) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/30 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/40 peer-disabled:opacity-60" />
+              <span
+                className={`relative inline-flex shrink-0 items-center ${
+                  isDisabled ? "cursor-not-allowed" : "cursor-pointer"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={isChecked}
+                  disabled={isDisabled}
+                  onChange={() => togglePreference(item.key)}
+                  className="peer sr-only"
+                />
 
-              <span className="absolute left-1 size-4 rounded-full bg-(--text-muted) transition-transform peer-checked:translate-x-5 peer-checked:bg-(--tertiary)" />
-            </span>
-          </label>
-        ))}
+                <span className="h-6 w-11 rounded-full border border-(--border-color) bg-(--bg-hover) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/30 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/40 peer-disabled:opacity-60" />
+
+                <span className="absolute left-1 size-4 rounded-full bg-(--text-muted) transition-transform peer-checked:translate-x-5 peer-checked:bg-(--tertiary)" />
+              </span>
+            </label>
+          );
+        })}
       </div>
 
-      <p className="border-t border-(--border-color) pt-4 text-xs text-(--text-muted)">
-        Notification preferences will be available after backend integration.
-      </p>
+      <div className="flex items-center justify-between gap-3 border-t border-(--border-color) pt-4 text-xs text-(--text-muted)">
+        <p>
+          {isLoading
+            ? "Loading your preferences..."
+            : isSaving
+              ? "Saving preferences..."
+              : isError
+                ? "Could not load saved preferences."
+                : "Changes are saved automatically to your account."}
+        </p>
+
+        {isError && (
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-(--border-color) px-2.5 py-1 text-xs font-medium text-(--text-primary) transition hover:bg-(--bg-hover)"
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            Retry
+          </button>
+        )}
+      </div>
     </section>
   );
 };

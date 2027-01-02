@@ -49,6 +49,29 @@ const employeeSchema = new mongoose.Schema(
       enum: ["active", "inactive"],
       default: "active",
     },
+
+    notificationPreferences: {
+      taskAssignments: {
+        type: Boolean,
+        default: true,
+      },
+      taskUpdates: {
+        type: Boolean,
+        default: true,
+      },
+      departmentUpdates: {
+        type: Boolean,
+        default: true,
+      },
+      teamActivity: {
+        type: Boolean,
+        default: true,
+      },
+      emailNotifications: {
+        type: Boolean,
+        default: false,
+      },
+    },
   },
   {
     timestamps: true,

@@ -1,8 +1,11 @@
-let express = require("express");
+const express = require("express");
 const {
   loginController,
   getAccessTokenController,
   logoutController,
+  changePasswordController,
+  getPreferencesController,
+  updatePreferencesController,
 } = require("../controllers/auth.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 
@@ -20,5 +23,11 @@ router.get("/get-accessToken", getAccessTokenController);
 router.post("/login", loginController);
 
 router.post("/logout", logoutController);
+
+router.patch("/change-password", authMiddleware, changePasswordController);
+
+router.get("/preferences", authMiddleware, getPreferencesController);
+
+router.patch("/preferences", authMiddleware, updatePreferencesController);
 
 module.exports = router;

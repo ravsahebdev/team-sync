@@ -2,6 +2,9 @@ const {
   loginService,
   accessTokenService,
   logoutService,
+  changePasswordService,
+  getPreferencesService,
+  updatePreferencesService,
 } = require("../services/auth.service");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
@@ -30,7 +33,7 @@ const loginController = asyncHandler(async (req, res) => {
 
   const { employee, accessToken, refreshToken } = await loginService(
     email,
-    password
+    password,
   );
 
   res.cookie("accessToken", accessToken, accessCookieOptions);
@@ -40,7 +43,7 @@ const loginController = asyncHandler(async (req, res) => {
 });
 
 const getAccessTokenController = asyncHandler(async (req, res) => {
-  let refreshToken = req.cookies.refreshToken;
+  const refreshToken = req.cookies.refreshToken;
 
   const { newAccessToken } = await accessTokenService(refreshToken);
 
@@ -58,8 +61,59 @@ const logoutController = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, "Employee loggedOut"));
 });
 
+const changePasswordController = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  const { accessToken, refreshToken } = await changePasswordService(
+    req.employee._id,
+    currentPassword,
+    newPassword,
+  );
+
+  res.cookie("accessToken", accessToken, accessCookieOptions);
+  res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, "Password updated successfully"));
+});
+
+const getPreferencesController = asyncHandler(async (req, res) => {
+  const preferences = await getPreferencesService(req.employee._id);
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        "Notification preferences fetched successfully",
+        preferences,
+      ),
+    );
+});
+
+const updatePreferencesController = asyncHandler(async (req, res) => {
+  const preferences = await updatePreferencesService(
+    req.employee._id,
+    req.body,
+  );
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        "Notification preferences updated successfully",
+        preferences,
+      ),
+    );
+});
+
 module.exports = {
   loginController,
   getAccessTokenController,
   logoutController,
+  changePasswordController,
+  getPreferencesController,
+  updatePreferencesController,
 };

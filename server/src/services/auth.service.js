@@ -3,6 +3,31 @@ const Employee = require("../models/employee.model");
 const ApiError = require("../utils/ApiError");
 const { generateAccessToken, generateRefreshToken } = require("../utils/token");
 
+const DEFAULT_NOTIFICATION_PREFERENCES = {
+  taskAssignments: true,
+  taskUpdates: true,
+  departmentUpdates: true,
+  teamActivity: true,
+  emailNotifications: false,
+};
+
+const ALLOWED_PREFERENCE_KEYS = Object.keys(DEFAULT_NOTIFICATION_PREFERENCES);
+
+const normalizeNotificationPreferences = (prefs) => {
+  const source =
+    prefs && typeof prefs.toObject === "function"
+      ? prefs.toObject()
+      : prefs || {};
+
+  return ALLOWED_PREFERENCE_KEYS.reduce((acc, key) => {
+    acc[key] =
+      typeof source[key] === "boolean"
+        ? source[key]
+        : DEFAULT_NOTIFICATION_PREFERENCES[key];
+    return acc;
+  }, {});
+};
+
 const sanitizeEmployee = (employee) => {
   const safeEmployee =
     typeof employee.toObject === "function"
@@ -10,6 +35,9 @@ const sanitizeEmployee = (employee) => {
       : { ...employee };
   delete safeEmployee.password;
   delete safeEmployee.refreshToken;
+  safeEmployee.notificationPreferences = normalizeNotificationPreferences(
+    safeEmployee.notificationPreferences,
+  );
   return safeEmployee;
 };
 
@@ -67,7 +95,11 @@ const accessTokenService = async (refreshToken) => {
 
   const employee = await Employee.findById(decoded.empId);
 
-  if (!employee || !employee.refreshToken || refreshToken !== employee.refreshToken) {
+  if (
+    !employee ||
+    !employee.refreshToken ||
+    refreshToken !== employee.refreshToken
+  ) {
     throw new ApiError(401, "Invalid refresh token");
   }
 
@@ -93,8 +125,101 @@ const logoutService = async (refreshToken) => {
   return null;
 };
 
+const changePasswordService = async (empId, currentPassword, newPassword) => {
+  if (
+    typeof currentPassword !== "string" ||
+    !currentPassword ||
+    typeof newPassword !== "string" ||
+    !newPassword
+  ) {
+    throw new ApiError(400, "Current password and new password are required");
+  }
+
+  if (newPassword.length < 6) {
+    throw new ApiError(400, "New password must be at least 6 characters");
+  }
+
+  if (newPassword === currentPassword) {
+    throw new ApiError(
+      400,
+      "New password must be different from your current password",
+    );
+  }
+
+  const employee = await Employee.findById(empId);
+  if (!employee) {
+    throw new ApiError(404, "Employee not found");
+  }
+
+  const isMatch = await employee.comparePassword(currentPassword);
+  if (!isMatch) {
+    throw new ApiError(401, "Current password is incorrect");
+  }
+
+  const accessToken = generateAccessToken(employee._id);
+  const refreshToken = generateRefreshToken(employee._id);
+
+  employee.password = newPassword;
+  employee.refreshToken = refreshToken;
+  await employee.save();
+
+  return {
+    accessToken,
+    refreshToken,
+  };
+};
+
+const getPreferencesService = async (empId) => {
+  const employee = await Employee.findById(empId).select(
+    "notificationPreferences",
+  );
+  if (!employee) {
+    throw new ApiError(404, "Employee not found");
+  }
+
+  return normalizeNotificationPreferences(employee.notificationPreferences);
+};
+
+const updatePreferencesService = async (empId, data = {}) => {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new ApiError(400, "Invalid notification preferences payload");
+  }
+
+  const updateFields = {};
+
+  for (const key of ALLOWED_PREFERENCE_KEYS) {
+    if (data[key] !== undefined) {
+      if (typeof data[key] !== "boolean") {
+        throw new ApiError(400, `Preference "${key}" must be a boolean`);
+      }
+      updateFields[`notificationPreferences.${key}`] = data[key];
+    }
+  }
+
+  if (Object.keys(updateFields).length === 0) {
+    throw new ApiError(400, "No valid notification preferences provided");
+  }
+
+  const employee = await Employee.findByIdAndUpdate(
+    empId,
+    { $set: updateFields },
+    { new: true },
+  ).select("notificationPreferences");
+
+  if (!employee) {
+    throw new ApiError(404, "Employee not found");
+  }
+
+  return normalizeNotificationPreferences(employee.notificationPreferences);
+};
+
 module.exports = {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  normalizeNotificationPreferences,
   loginService,
   accessTokenService,
   logoutService,
+  changePasswordService,
+  getPreferencesService,
+  updatePreferencesService,
 };

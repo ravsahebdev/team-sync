@@ -2,6 +2,7 @@ import PageHeader from "../../../../shared/ui/components/PageHeader";
 import WorkspaceSettings from "../components/WorkspaceSettings";
 import NotificationPreferences from "../components/NotificationPreferences";
 import AppearanceSettings from "../components/AppearanceSettings";
+import ChangePassword from "../components/ChangePassword";
 import LogoutUser from "../components/LogoutUser";
 import DangerZone from "../components/DangerZone";
 
@@ -19,6 +20,9 @@ const Setting = () => {
 
       {/* Appearance Settings */}
       <AppearanceSettings />
+
+      {/* Password & Security */}
+      <ChangePassword />
 
       {/* Workspace Settings */}
       <WorkspaceSettings />
