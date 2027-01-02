@@ -1,8 +1,11 @@
-import { Loader2, LogOut } from "lucide-react";
+import { useState } from "react";
+import { LogOut } from "lucide-react";
 import useLogout from "../../hooks/useLogout";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 
 const LogoutUser = () => {
   const { handleLogout, isPending } = useLogout();
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   return (
     <section className="space-y-4">
@@ -28,17 +31,23 @@ const LogoutUser = () => {
         <button
           type="button"
           disabled={isPending}
-          onClick={handleLogout}
+          onClick={() => setIsConfirmOpen(true)}
           className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:text-sm"
         >
-          {isPending ? (
-            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <LogOut size={15} aria-hidden="true" />
-          )}
-          <span>{isPending ? "Signing Out..." : "Sign Out"}</span>
+          <LogOut size={15} aria-hidden="true" />
+          <span>Sign Out</span>
         </button>
       </div>
+
+      {isConfirmOpen && (
+        <LogoutConfirmModal
+          isPending={isPending}
+          onClose={() => {
+            if (!isPending) setIsConfirmOpen(false);
+          }}
+          onConfirm={handleLogout}
+        />
+      )}
     </section>
   );
 };
