@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import {
   CalendarClock,
   CheckCircle2,
@@ -13,6 +14,7 @@ import PageHeader from "../../../../../shared/ui/components/PageHeader";
 import SearchInput from "../../../../../shared/ui/components/SearchInput";
 import StatsGrid from "../../../../../shared/ui/components/cards/StatsGrid";
 import StatsCard from "../../../../../shared/ui/components/cards/StatsCard";
+import CustomDropdown from "../../../../../shared/ui/components/dropdown/CustomDropdown";
 import useMyTasks from "../../hooks/useMyTasks";
 import MyTasksSkeleton from "../components/MyTasksSkeleton";
 
@@ -22,11 +24,23 @@ const PRIORITY_STYLES = {
   low: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
 };
 
-const STATUS_LABELS = {
-  todo: "To Do",
-  "in-progress": "In Progress",
-  completed: "Completed",
-};
+const TASK_STATUS_OPTIONS = [
+  { value: "todo", label: "To Do" },
+  { value: "in-progress", label: "In Progress" },
+  { value: "completed", label: "Completed" },
+];
+
+const STATUS_FILTER_OPTIONS = [
+  { value: "", label: "All Status" },
+  ...TASK_STATUS_OPTIONS,
+];
+
+const PRIORITY_FILTER_OPTIONS = [
+  { value: "", label: "All Priority" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
+];
 
 const formatDueDate = (dueDate) => {
   if (!dueDate) return { label: "No due date", overdue: false };
@@ -70,6 +84,16 @@ const MyTasks = () => {
     updatingTaskId,
     handleStatusChange,
   } = useMyTasks();
+
+  const [openDropdown, setOpenDropdown] = useState(null);
+
+  const toggleDropdown = useCallback((key) => {
+    setOpenDropdown((prev) => (prev === key ? null : key));
+  }, []);
+
+  const closeDropdown = useCallback(() => {
+    setOpenDropdown(null);
+  }, []);
 
   const taskStats = [
     {
@@ -133,34 +157,31 @@ const MyTasks = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Filter tasks by status"
+          <CustomDropdown
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="min-h-10 cursor-pointer rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-xs font-medium text-(--text-primary) outline-none focus:border-(--tertiary) sm:text-sm"
-          >
-            <option value="">All Status</option>
-            <option value="todo">To Do</option>
-            <option value="in-progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
+            onChange={setStatus}
+            options={STATUS_FILTER_OPTIONS}
+            isOpen={openDropdown === "filter-status"}
+            onToggle={() => toggleDropdown("filter-status")}
+            onClose={closeDropdown}
+          />
 
-          <select
-            aria-label="Filter tasks by priority"
+          <CustomDropdown
             value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            className="min-h-10 cursor-pointer rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-xs font-medium text-(--text-primary) outline-none focus:border-(--tertiary) sm:text-sm"
-          >
-            <option value="">All Priority</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+            onChange={setPriority}
+            options={PRIORITY_FILTER_OPTIONS}
+            isOpen={openDropdown === "filter-priority"}
+            onToggle={() => toggleDropdown("filter-priority")}
+            onClose={closeDropdown}
+          />
 
           {hasActiveFilters && (
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={() => {
+                closeDropdown();
+                resetFilters();
+              }}
               className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-xs font-medium text-(--text-secondary) transition hover:bg-(--bg-hover) hover:text-(--text-primary)"
             >
               <RotateCcw size={14} aria-hidden="true" />
@@ -171,7 +192,7 @@ const MyTasks = () => {
       </section>
 
       {/* Task List */}
-      <section className="overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface)">
+      <section className="rounded-2xl border border-(--border-color) bg-(--bg-surface)">
         <div className="flex items-center justify-between border-b border-(--border-color) px-4 py-3.5 sm:px-6">
           <h2 className="text-sm font-semibold text-(--text-primary) sm:text-base">
             Assigned Tasks ({pagination.total})
@@ -272,28 +293,23 @@ const MyTasks = () => {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <label
-                      htmlFor={`task-status-${task._id}`}
-                      className="sr-only"
-                    >
-                      Status for {task.title}
-                    </label>
-                    <select
-                      id={`task-status-${task._id}`}
+                  <div
+                    className={`flex shrink-0 items-center gap-2 ${
+                      isUpdating ? "pointer-events-none opacity-60" : ""
+                    }`}
+                  >
+                    <CustomDropdown
                       value={task.status}
-                      disabled={isUpdating}
-                      onChange={(e) =>
-                        handleStatusChange(task._id, e.target.value)
-                      }
-                      className="min-h-10 cursor-pointer rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-xs font-semibold text-(--text-primary) outline-none transition focus:border-(--tertiary) disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(nextStatus) => {
+                        if (nextStatus !== task.status) {
+                          handleStatusChange(task._id, nextStatus);
+                        }
+                      }}
+                      options={TASK_STATUS_OPTIONS}
+                      isOpen={openDropdown === `task-${task._id}`}
+                      onToggle={() => toggleDropdown(`task-${task._id}`)}
+                      onClose={closeDropdown}
+                    />
                   </div>
                 </li>
               );
