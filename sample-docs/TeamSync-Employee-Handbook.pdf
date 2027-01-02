@@ -1,0 +1,138 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 5681 >>
+stream
+1.000 1.000 1.000 rg
+0.00 0.00 595.00 842.00 re f
+0.055 0.067 0.090 rg
+0.00 714.00 595.00 128.00 re f
+0.949 0.722 0.294 rg
+0.00 710.00 595.00 4.00 re f
+0.125 0.149 0.196 rg
+46.00 796.00 158.00 20.00 re f
+0.949 0.722 0.294 rg
+BT /F2 9 Tf 1 0 0 1 56.00 803.00 Tm (TEAMSYNC WORKSPACE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 21 Tf 1 0 0 1 46.00 766.00 Tm (Employee Handbook & Workspace Guide) Tj ET
+0.675 0.714 0.776 rg
+BT /F1 10 Tf 1 0 0 1 46.00 740.00 Tm (Version 1.0   |   Effective: January 2027   |   Classification: Shared with Team) Tj ET
+0.949 0.722 0.294 rg
+46.00 674.00 4.00 14.00 re f
+0.067 0.094 0.153 rg
+BT /F2 13 Tf 1 0 0 1 58.00 677.00 Tm (1. Welcome to TeamSync) Tj ET
+0.886 0.910 0.941 RG
+0.8 w 46.00 669.00 m 549.00 669.00 l S
+0.216 0.255 0.318 rg
+BT /F1 10 Tf 1 0 0 1 46.00 652.00 Tm (Welcome to the TeamSync organization workspace. This handbook outlines daily operations,) Tj ET
+BT /F1 10 Tf 1 0 0 1 46.00 637.00 Tm (attendance expectations, task execution standards, and document sharing practices so) Tj ET
+BT /F1 10 Tf 1 0 0 1 46.00 622.00 Tm (every department stays aligned and productive.) Tj ET
+0.949 0.722 0.294 rg
+46.00 589.00 4.00 14.00 re f
+0.067 0.094 0.153 rg
+BT /F2 13 Tf 1 0 0 1 58.00 592.00 Tm (2. Working Hours & Daily Attendance) Tj ET
+0.886 0.910 0.941 RG
+0.8 w 46.00 584.00 m 549.00 584.00 l S
+0.851 0.588 0.118 rg
+52.00 568.00 4.00 4.00 re f
+BT 1 0 0 1 64.00 567.00 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Core Working Hours: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Monday to Friday, 09:30 AM to 06:30 PM IST \(including a 60-minute) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 552.50 Tm (break\). Flexible check-in is allowed up to 10:00 AM with team lead notice.) Tj ET
+0.851 0.588 0.118 rg
+52.00 535.00 4.00 4.00 re f
+BT 1 0 0 1 64.00 534.00 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Portal Check-In / Check-Out: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (All team members must log daily shifts from the) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 519.50 Tm (Attendance page in TeamSync. Include a brief note when working remotely or attending) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 505.00 Tm (client meetings.) Tj ET
+0.851 0.588 0.118 rg
+52.00 487.50 4.00 4.00 re f
+BT 1 0 0 1 64.00 486.50 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Leave & Time Off: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Submit planned leave notices at least 48 hours in advance so) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 472.00 Tm (managers can rebalance sprint tasks cleanly.) Tj ET
+0.949 0.722 0.294 rg
+46.00 443.50 4.00 14.00 re f
+0.067 0.094 0.153 rg
+BT /F2 13 Tf 1 0 0 1 58.00 446.50 Tm (3. Task Management & Delivery Standards) Tj ET
+0.886 0.910 0.941 RG
+0.8 w 46.00 438.50 m 549.00 438.50 l S
+0.851 0.588 0.118 rg
+52.00 422.50 4.00 4.00 re f
+BT 1 0 0 1 64.00 421.50 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Status Hygiene: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Keep assigned tasks updated in real time across To Do, In Progress,) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 407.00 Tm (and Completed inside the My Tasks dashboard.) Tj ET
+0.851 0.588 0.118 rg
+52.00 389.50 4.00 4.00 re f
+BT 1 0 0 1 64.00 388.50 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Priority Levels: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (High priority tasks require same-day progress updates; Medium and Low) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 374.00 Tm (items should stay on track ahead of due dates.) Tj ET
+0.851 0.588 0.118 rg
+52.00 356.50 4.00 4.00 re f
+BT 1 0 0 1 64.00 355.50 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Department Collaboration: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Coordinate cross-functional dependencies early through) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 341.00 Tm (department managers and real-time TeamSync Chats.) Tj ET
+0.949 0.722 0.294 rg
+46.00 312.50 4.00 14.00 re f
+0.067 0.094 0.153 rg
+BT /F2 13 Tf 1 0 0 1 58.00 315.50 Tm (4. Documents, Communication & Security) Tj ET
+0.886 0.910 0.941 RG
+0.8 w 46.00 307.50 m 549.00 307.50 l S
+0.851 0.588 0.118 rg
+52.00 291.50 4.00 4.00 re f
+BT 1 0 0 1 64.00 290.50 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Document Vault: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Use clear file titles and upload policies, specs, and reports to the) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 276.00 Tm (Documents portal. Mark sensitive files as Admin Only and general guides as Shared with) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 261.50 Tm (Team.) Tj ET
+0.851 0.588 0.118 rg
+52.00 244.00 4.00 4.00 re f
+BT 1 0 0 1 64.00 243.00 Tm 0.067 0.094 0.153 rg /F2 9.8 Tf (Workspace Security: ) Tj 0.216 0.255 0.318 rg /F1 9.8 Tf (Never share account credentials. Rotate your password periodically) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 64.00 228.50 Tm (from Settings > Security and log out when using shared systems.) Tj ET
+0.973 0.980 0.988 rg
+46.00 114.00 503.00 86.00 re f
+0.796 0.835 0.882 RG
+0.9 w 46.00 114.00 503.00 86.00 re S
+0.949 0.722 0.294 rg
+46.00 114.00 4.00 86.00 re f
+0.067 0.094 0.153 rg
+BT /F2 11 Tf 1 0 0 1 62.00 178.00 Tm (Quick Workspace Contacts & Links) Tj ET
+0.216 0.255 0.318 rg
+BT /F1 9.8 Tf 1 0 0 1 62.00 158.00 Tm (Workspace Portal:   https://team-sync-opal.vercel.app) Tj ET
+BT /F1 9.8 Tf 1 0 0 1 62.00 142.00 Tm (Admin & HR Desk:   ravsaheb@teamsync.com) Tj ET
+BT /F1 9.8 Tf 1 0 0 1 62.00 126.00 Tm (Supported Uploads: PDF, DOCX, XLSX, CSV, PPTX, PNG, JPG \(Max 10 MB\)) Tj ET
+0.886 0.910 0.941 RG
+0.75 w 46.00 48.00 m 549.00 48.00 l S
+0.392 0.455 0.545 rg
+BT /F1 8.5 Tf 1 0 0 1 46.00 30.00 Tm (TeamSync Workforce & Team Operations Platform) Tj ET
+BT /F1 8.5 Tf 1 0 0 1 417.00 30.00 Tm (Page 1 of 1  |  Internal Handbook) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+6128
+%%EOF
