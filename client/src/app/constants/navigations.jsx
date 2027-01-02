@@ -7,7 +7,6 @@ import {
   Building2,
   Users,
   CalendarCheck,
-  ContactRound,
 } from "lucide-react";
 
 export let employeeNavigation = [
@@ -30,11 +29,6 @@ export let employeeNavigation = [
     path: "/home/attendance",
     title: "Attendance",
     icon: CalendarCheck,
-  },
-  {
-    path: "/home/profile",
-    title: "Profile",
-    icon: ContactRound,
   },
   {
     path: "/home/setting",
