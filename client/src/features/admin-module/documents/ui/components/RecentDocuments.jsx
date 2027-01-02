@@ -70,6 +70,7 @@ const RecentDocuments = ({
             ariaLabel="Search documents"
             searchValue={search}
             onChangeHandler={setSearch}
+            variant="full"
           />
         </div>
       </div>

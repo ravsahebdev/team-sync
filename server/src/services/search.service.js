@@ -48,10 +48,12 @@ const globalSearchService = async (rawQuery = "", user) => {
       .select("title status priority dueDate")
       .sort({ createdAt: -1 })
       .limit(MAX_RESULTS_PER_GROUP),
-    Employee.find(employeeFilter)
-      .select("name email department role status")
-      .sort({ name: 1 })
-      .limit(MAX_RESULTS_PER_GROUP),
+    isAdmin
+      ? Employee.find(employeeFilter)
+          .select("name email department role status")
+          .sort({ name: 1 })
+          .limit(MAX_RESULTS_PER_GROUP)
+      : Promise.resolve([]),
     isAdmin
       ? Department.find(departmentFilter)
           .select("name description employees")

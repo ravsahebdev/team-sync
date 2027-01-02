@@ -130,6 +130,7 @@ const MyTasks = () => {
             ariaLabel="Search my tasks"
             searchValue={search}
             onChangeHandler={setSearch}
+            variant="full"
           />
         </div>
 

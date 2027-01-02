@@ -16,6 +16,8 @@ const SearchInput = ({
       "w-[98%] rounded-lg transition focus-within:border-(--tertiary) focus-within:ring-2 focus-within:ring-(--tertiary)/20",
 
     gray: "w-[min(100%,420px)] md:w-100 rounded-sm transition focus-within:border-(--bg-hover) focus-within:ring-3 focus-within:ring-(--bg-hover)/20",
+
+    full: "w-full rounded-xl transition focus-within:border-(--tertiary) focus-within:ring-2 focus-within:ring-(--tertiary)/20",
   };
 
   return (

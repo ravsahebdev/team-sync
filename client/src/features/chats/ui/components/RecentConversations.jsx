@@ -56,6 +56,7 @@ const RecentConversations = ({
           ariaLabel="Search conversations"
           searchValue={search}
           onChangeHandler={setSearch}
+          variant="full"
         />
       </div>
 
