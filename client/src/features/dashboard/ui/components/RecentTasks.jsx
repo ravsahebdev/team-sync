@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useSelector } from "react-redux";
 import { List, ArrowRight, ClipboardList } from "lucide-react";
  
 import RecentTasksBody from "./RecentTasksBody";
@@ -11,6 +12,7 @@ import {
 import ActionButton from "../../../../shared/ui/components/buttons/ActionButton";
 
 const RecentTasks = ({ recentTasks = [] }) => {
+  const isAdmin = useSelector((store) => store.auth.employee?.role === "admin");
   const tasks = recentTasks ?? [];
 
   return (
@@ -25,10 +27,10 @@ const RecentTasks = ({ recentTasks = [] }) => {
         </div>
 
         <ActionButton
-          label="View All"
+          label={isAdmin ? "View All" : "My Tasks"}
           icon={ArrowRight}
           iconPosition="right"
-          goTo="/home/tasks"
+          goTo={isAdmin ? "/home/tasks" : "/home/myTask"}
           className="px-[clamp(8px,3vw,12px)] py-[clamp(5px,2.7vw,8px)]"
         />
       </div>
