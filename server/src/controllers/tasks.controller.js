@@ -55,7 +55,11 @@ const deleteTaskController = asyncHandler(async (req, res) => {
 const assignTaskController = asyncHandler(async (req, res) => {
   const { assignedTo } = req.body;
 
-  const task = await assignTaskService(req.params.taskId, assignedTo);
+  const task = await assignTaskService(
+    req.params.taskId,
+    assignedTo,
+    req.employee._id,
+  );
 
   res
     .status(200)

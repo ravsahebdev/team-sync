@@ -10,7 +10,7 @@ const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
 const createDepartmentController = asyncHandler(async (req, res) => {
-  const department = await createDepartmentService(req.body);
+  const department = await createDepartmentService(req.body, req.employee._id);
 
   res
     .status(201)
@@ -26,7 +26,11 @@ const getDepartmentsController = asyncHandler(async (req, res) => {
 });
 
 const updateDepartmentController = asyncHandler(async (req, res) => {
-  const department = await updateDepartmentService(req.params.id, req.body);
+  const department = await updateDepartmentService(
+    req.params.id,
+    req.body,
+    req.employee._id,
+  );
 
   res
     .status(200)
@@ -44,7 +48,11 @@ const deleteDepartmentController = asyncHandler(async (req, res) => {
 const assignEmployeesController = asyncHandler(async (req, res) => {
   const { employees } = req.body;
 
-  const department = await assignEmployeesService(req.params.id, employees);
+  const department = await assignEmployeesService(
+    req.params.id,
+    employees,
+    req.employee._id,
+  );
   res
     .status(200)
     .json(

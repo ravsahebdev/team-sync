@@ -1,7 +1,9 @@
 const mongoose = require("mongoose");
 const Employee = require("../models/employee.model");
 const Department = require("../models/department.model");
+const Notification = require("../models/notification.model");
 const ApiError = require("../utils/ApiError");
+const { createNotificationsForUsers } = require("./notification.service");
 
 const ALLOWED_ROLES = new Set(["admin", "employee"]);
 const ALLOWED_STATUSES = new Set(["active", "inactive"]);
@@ -111,7 +113,7 @@ const singleEmployeeService = async (empId, currentUser) => {
   };
 };
 
-const createEmployeeService = async (data = {}) => {
+const createEmployeeService = async (data = {}, currentUser = null) => {
   const name = typeof data.name === "string" ? data.name.trim() : "";
   const email =
     typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
@@ -159,8 +161,41 @@ const createEmployeeService = async (data = {}) => {
       avatar,
     });
 
+    const safeEmployee = sanitizeEmployee(employee);
+
+    const admins = await Employee.find({
+      role: "admin",
+      status: "active",
+    }).select("_id");
+    const adminIds = admins.map((a) => a._id);
+
+    await Promise.all([
+      createNotificationsForUsers({
+        recipientIds: adminIds,
+        actorId: currentUser?._id || null,
+        category: "team",
+        type: "team_member_added",
+        preferenceKey: "teamActivity",
+        title: "New Team Member Added",
+        message: `${name} joined as ${role} in ${department}.`,
+        entityType: "employee",
+        entityId: employee._id,
+      }),
+      createNotificationsForUsers({
+        recipientIds: [employee._id],
+        actorId: currentUser?._id || null,
+        category: "team",
+        type: "team_member_added",
+        preferenceKey: "teamActivity",
+        title: "Welcome to TeamSync",
+        message: `Your account has been created in the ${department} department.`,
+        entityType: "employee",
+        entityId: employee._id,
+      }),
+    ]);
+
     return {
-      employee: sanitizeEmployee(employee),
+      employee: safeEmployee,
     };
   } catch (error) {
     if (error?.code === 11000) {
@@ -278,6 +313,7 @@ const deleteEmployeeService = async (empId, currentUser) => {
       { manager: employee._id },
       { $set: { manager: null } },
     ),
+    Notification.deleteMany({ recipient: employee._id }),
   ]);
 
   return null;

@@ -47,7 +47,7 @@ const getSingleEmployeeController = asyncHandler(async (req, res) => {
 
 // create employee controller
 const createEmployeeController = asyncHandler(async (req, res) => {
-  const { employee } = await createEmployeeService(req.body);
+  const { employee } = await createEmployeeService(req.body, req.employee);
 
   res
     .status(201)

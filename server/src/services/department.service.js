@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Department = require("../models/department.model");
 const Employee = require("../models/employee.model");
 const ApiError = require("../utils/ApiError");
+const { createNotificationsForUsers } = require("./notification.service");
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -53,7 +54,7 @@ const populateDepartmentQuery = (query) =>
     .populate("manager", "name email")
     .populate("employees", "name email role");
 
-const createDepartmentService = async (data = {}) => {
+const createDepartmentService = async (data = {}, actorId = null) => {
   const name = typeof data.name === "string" ? data.name.trim() : "";
   if (!name) {
     throw new ApiError(400, "Department name is required");
@@ -81,7 +82,24 @@ const createDepartmentService = async (data = {}) => {
       employees: employeeIds,
     });
 
-    return await populateDepartmentQuery(Department.findById(department._id));
+    const populatedDepartment = await populateDepartmentQuery(
+      Department.findById(department._id),
+    );
+
+    const recipients = [managerId, ...employeeIds].filter(Boolean);
+    await createNotificationsForUsers({
+      recipientIds: recipients.length > 0 ? recipients : [actorId],
+      actorId,
+      category: "departments",
+      type: "department_created",
+      preferenceKey: "departmentUpdates",
+      title: "New Department Created",
+      message: `Department "${name}" has been created and assigned.`,
+      entityType: "department",
+      entityId: department._id,
+    });
+
+    return populatedDepartment;
   } catch (error) {
     if (error?.code === 11000) {
       throw new ApiError(409, "Department already exists");
@@ -98,7 +116,11 @@ const getDepartmentsService = async () => {
   return departments;
 };
 
-const updateDepartmentService = async (departmentId, data = {}) => {
+const updateDepartmentService = async (
+  departmentId,
+  data = {},
+  actorId = null,
+) => {
   assertValidObjectId(departmentId, "department ID");
 
   const existingDepartment = await Department.findById(departmentId);
@@ -151,6 +173,23 @@ const updateDepartmentService = async (departmentId, data = {}) => {
       throw new ApiError(404, "Department not found");
     }
 
+    const recipients = [
+      updatedDepartment.manager?._id || updatedDepartment.manager,
+      ...(updatedDepartment.employees || []).map((emp) => emp?._id || emp),
+    ].filter(Boolean);
+
+    await createNotificationsForUsers({
+      recipientIds: recipients.length > 0 ? recipients : [actorId],
+      actorId,
+      category: "departments",
+      type: "department_updated",
+      preferenceKey: "departmentUpdates",
+      title: "Department Updated",
+      message: `Department "${updatedDepartment.name}" details were updated.`,
+      entityType: "department",
+      entityId: updatedDepartment._id,
+    });
+
     return updatedDepartment;
   } catch (error) {
     if (error?.code === 11000) {
@@ -171,7 +210,11 @@ const deleteDepartmentService = async (departmentId) => {
   return deletedDepartment;
 };
 
-const assignEmployeesService = async (departmentId, employees) => {
+const assignEmployeesService = async (
+  departmentId,
+  employees,
+  actorId = null,
+) => {
   assertValidObjectId(departmentId, "department ID");
   const employeeIds = normalizeEmployeeIds(employees);
 
@@ -192,6 +235,18 @@ const assignEmployeesService = async (departmentId, employees) => {
   );
 
   if (!department) throw new ApiError(404, "Department not found");
+
+  await createNotificationsForUsers({
+    recipientIds: employeeIds,
+    actorId,
+    category: "departments",
+    type: "department_assigned",
+    preferenceKey: "departmentUpdates",
+    title: "Added to Department",
+    message: `You were added to the "${department.name}" department.`,
+    entityType: "department",
+    entityId: department._id,
+  });
 
   return department;
 };

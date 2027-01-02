@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Task = require("../models/task.model");
 const Employee = require("../models/employee.model");
 const ApiError = require("../utils/ApiError");
+const { createNotificationsForUsers } = require("./notification.service");
 
 const ALLOWED_STATUSES = new Set(["todo", "in-progress", "completed"]);
 const ALLOWED_PRIORITIES = new Set(["low", "medium", "high"]);
@@ -70,7 +71,21 @@ const createTaskService = async (data = {}, empId) => {
     ...(dueDate ? { dueDate } : {}),
   });
 
-  return await populateTaskQuery(Task.findById(task._id));
+  const populatedTask = await populateTaskQuery(Task.findById(task._id));
+
+  await createNotificationsForUsers({
+    recipientIds: [assignedTo],
+    actorId: empId,
+    category: "tasks",
+    type: "task_assigned",
+    preferenceKey: "taskAssignments",
+    title: "New Task Assigned",
+    message: `You have been assigned "${title}" (${priority} priority).`,
+    entityType: "task",
+    entityId: task._id,
+  });
+
+  return populatedTask;
 };
 
 const getAllTasksService = async (query = {}, employee) => {
@@ -172,10 +187,34 @@ const updateTaskService = async (taskId, status, employee) => {
     throw new ApiError(403, "You can only update your assigned tasks");
   }
 
+  const previousStatus = task.status;
   task.status = normalizedStatus;
   await task.save();
 
-  return await populateTaskQuery(Task.findById(task._id));
+  const populatedTask = await populateTaskQuery(Task.findById(task._id));
+
+  if (previousStatus !== normalizedStatus) {
+    const actorIdStr = String(employee._id);
+    const recipients = [task.createdBy, task.assignedTo].filter(
+      (id) => id && String(id) !== actorIdStr,
+    );
+    const targetRecipients =
+      recipients.length > 0 ? recipients : [task.createdBy || employee._id];
+
+    await createNotificationsForUsers({
+      recipientIds: targetRecipients,
+      actorId: employee._id,
+      category: "tasks",
+      type: "task_status_updated",
+      preferenceKey: "taskUpdates",
+      title: "Task Status Updated",
+      message: `"${task.title}" moved from ${previousStatus} to ${normalizedStatus}.`,
+      entityType: "task",
+      entityId: task._id,
+    });
+  }
+
+  return populatedTask;
 };
 
 const deleteTaskService = async (taskId) => {
@@ -189,7 +228,7 @@ const deleteTaskService = async (taskId) => {
   return null;
 };
 
-const assignTaskService = async (taskId, assignedTo) => {
+const assignTaskService = async (taskId, assignedTo, actorId = null) => {
   assertValidObjectId(taskId, "task ID");
 
   const normalizedAssignee = assignedTo ? String(assignedTo).trim() : "";
@@ -209,7 +248,21 @@ const assignTaskService = async (taskId, assignedTo) => {
   task.assignedTo = normalizedAssignee;
   await task.save();
 
-  return await populateTaskQuery(Task.findById(task._id));
+  const populatedTask = await populateTaskQuery(Task.findById(task._id));
+
+  await createNotificationsForUsers({
+    recipientIds: [normalizedAssignee],
+    actorId,
+    category: "tasks",
+    type: "task_reassigned",
+    preferenceKey: "taskAssignments",
+    title: "Task Reassigned to You",
+    message: `Task "${task.title}" has been assigned to you.`,
+    entityType: "task",
+    entityId: task._id,
+  });
+
+  return populatedTask;
 };
 
 const kanbanService = async (employee) => {

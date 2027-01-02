@@ -7,6 +7,7 @@ let employeeRoutes = require("./routes/employee.routes");
 let dashboardRoutes = require("./routes/dashboard.routes");
 let tasksRoutes = require("./routes/tasks.routes");
 let departmentRoutes = require("./routes/departments.routes");
+let notificationRoutes = require("./routes/notification.routes");
 const errorMiddleware = require("./middlewares/error.middleware");
 const {
   swaggerUi,
@@ -60,6 +61,7 @@ app.use("/api/employee", employeeRoutes);
 app.use("/api/tasks", tasksRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/departments", departmentRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.use(errorMiddleware);
 
