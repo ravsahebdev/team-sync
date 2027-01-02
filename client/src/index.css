@@ -390,3 +390,56 @@ html {
    padding-top: 0.55rem;
    padding-bottom: 0.55rem;
 }
+
+/* =========================
+   TEAMSYNC TOASTIFY THEME
+========================= */
+
+:root {
+   --toastify-toast-width: min(300px, calc(100vw - 24px));
+   --toastify-toast-offset: 14px;
+   --toastify-toast-padding: 10px 14px;
+   --toastify-toast-min-height: 42px;
+   --toastify-toast-bd-radius: 12px;
+   --toastify-color-light: var(--bg-surface);
+   --toastify-text-color-light: var(--text-primary);
+   --toastify-color-success: var(--success);
+   --toastify-color-error: var(--danger);
+   --toastify-color-warning: var(--warning);
+   --toastify-font-family: inherit;
+}
+
+.Toastify__toast.teamsync-toast {
+   background: var(--bg-surface);
+   color: var(--text-primary);
+   border: 1px solid var(--border-color);
+   border-radius: 12px;
+   padding: 10px 30px 10px 12px;
+   min-height: 42px;
+   font-size: 13px;
+   font-weight: 500;
+   line-height: 1.35;
+   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+   backdrop-filter: blur(10px);
+}
+
+.Toastify__toast.teamsync-toast .Toastify__toast-icon {
+   width: 16px;
+   margin-inline-end: 8px;
+}
+
+.Toastify__toast.teamsync-toast .Toastify__close-button {
+   color: var(--text-muted);
+   opacity: 0.75;
+   top: 8px;
+   right: 8px;
+}
+
+.Toastify__toast.teamsync-toast .Toastify__close-button:hover {
+   color: var(--text-primary);
+   opacity: 1;
+}
+
+.Toastify__toast.teamsync-toast .Toastify__progress-bar--wrp {
+   height: 2.5px;
+}
