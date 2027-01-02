@@ -51,6 +51,20 @@ const conversationSchema = new mongoose.Schema(
         default: null,
       },
     },
+
+    pinnedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "employees",
+      },
+    ],
+
+    mutedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "employees",
+      },
+    ],
   },
   {
     timestamps: true,

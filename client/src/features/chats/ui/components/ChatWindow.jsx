@@ -1,15 +1,45 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Bell,
+  BellOff,
   Check,
   CheckCheck,
   Loader2,
   MessagesSquare,
+  Pin,
+  PinOff,
   Plus,
   Send,
+  Smile,
+  Trash2,
   Users,
 } from "lucide-react";
+import ActionDropdown from "../../../../shared/ui/components/dropdown/ActionDropdown";
 import { getInitials } from "../../../../shared/utils/getInitials";
+
+const QUICK_EMOJIS = [
+  "😀",
+  "😂",
+  "😍",
+  "🤔",
+  "👍",
+  "👏",
+  "🙌",
+  "🔥",
+  "🎉",
+  "🚀",
+  "💯",
+  "✅",
+  "❤️",
+  "🙏",
+  "😎",
+  "🤝",
+  "⚡",
+  "💡",
+  "🎯",
+  "✨",
+];
 
 const formatMsgTime = (value) => {
   if (!value) return "";
@@ -30,10 +60,16 @@ const ChatWindow = ({
   onTyping,
   onBack,
   onOpenNewChat,
+  onTogglePin,
+  onToggleMute,
+  onRequestDelete,
+  isMutatingConversation = false,
 }) => {
   const [draft, setDraft] = useState("");
+  const [isEmojiOpen, setIsEmojiOpen] = useState(false);
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
+  const emojiPickerRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,9 +86,36 @@ const ChatWindow = ({
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [draft]);
 
+  // Close emoji popover on outside click or Escape
+  useEffect(() => {
+    if (!isEmojiOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(event.target)
+      ) {
+        setIsEmojiOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsEmojiOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isEmojiOpen]);
+
   if (!conversation) {
     return (
-      <section className="flex min-h-105 min-w-0 flex-1 flex-col items-center justify-center px-5 py-12 text-center">
+      <section className="flex h-full min-h-115 min-w-0 flex-1 flex-col items-center justify-center px-5 py-12 text-center">
         <div className="mb-4 flex size-16 items-center justify-center rounded-2xl border border-(--tertiary)/20 bg-(--tertiary)/10 text-(--tertiary)">
           <MessagesSquare size={28} aria-hidden="true" />
         </div>
@@ -86,20 +149,50 @@ const ChatWindow = ({
     : other?.name || "Direct Message";
   const isOtherOnline = other ? onlineSet.has(String(other._id)) : false;
 
+  const chatMenuActions = [
+    {
+      label: conversation.isMuted ? "Unmute" : "Mute",
+      icon: conversation.isMuted ? Bell : BellOff,
+      onClick: () => onToggleMute?.(conversation._id),
+      disabled: isMutatingConversation,
+    },
+    {
+      label: conversation.isPinned ? "Unpin" : "Pin",
+      icon: conversation.isPinned ? PinOff : Pin,
+      onClick: () => onTogglePin?.(conversation._id),
+      disabled: isMutatingConversation,
+    },
+    {
+      label: "Delete",
+      icon: Trash2,
+      danger: true,
+      divider: true,
+      onClick: () => onRequestDelete?.(conversation),
+      disabled: isMutatingConversation,
+    },
+  ];
+
+  const handleInsertEmoji = (emoji) => {
+    setDraft((prev) => `${prev}${emoji}`);
+    setIsEmojiOpen(false);
+    textareaRef.current?.focus();
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
     if (!draft.trim() || isSending) return;
     onSendMessage(draft);
     setDraft("");
+    setIsEmojiOpen(false);
     if (textareaRef.current) {
       textareaRef.current.style.height = "";
     }
   };
 
   return (
-    <section className="flex min-h-115 max-h-145 min-w-0 flex-1 flex-col">
+    <section className="flex h-full min-h-120 lg:min-h-0 min-w-0 flex-1 flex-col">
       {/* Chat Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-4 py-3.5 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -122,9 +215,27 @@ const ChatWindow = ({
           </div>
 
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-(--text-primary) sm:text-base">
-              {headerTitle}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="truncate text-sm font-semibold text-(--text-primary) sm:text-base">
+                {headerTitle}
+              </h2>
+              {conversation.isPinned && (
+                <Pin
+                  size={13}
+                  title="Pinned chat"
+                  aria-label="Pinned chat"
+                  className="shrink-0 text-(--tertiary)"
+                />
+              )}
+              {conversation.isMuted && (
+                <BellOff
+                  size={13}
+                  title="Notifications muted"
+                  aria-label="Notifications muted"
+                  className="shrink-0 text-(--text-muted)"
+                />
+              )}
+            </div>
             <p className="truncate text-xs text-(--text-muted)">
               {isGroup
                 ? `${conversation.participants?.length || 0} members`
@@ -134,10 +245,18 @@ const ChatWindow = ({
             </p>
           </div>
         </div>
+
+        {/* 3-Dots Conversation Menu (Mute, Pin, Delete) */}
+        <div className="shrink-0">
+          <ActionDropdown
+            title="Conversation options"
+            actions={chatMenuActions}
+          />
+        </div>
       </div>
 
       {/* Messages Feed */}
-      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5">
+      <div className="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5">
         {isLoading ? (
           <div
             role="status"
@@ -265,45 +384,80 @@ const ChatWindow = ({
         onSubmit={handleSubmit}
         className="flex items-end gap-2.5 border-t border-(--border-color) p-3.5 sm:px-5"
       >
-        <label htmlFor="chat-message-input" className="sr-only">
-          Type a message
-        </label>
-        <textarea
-          ref={textareaRef}
-          id="chat-message-input"
-          rows={1}
-          value={draft}
-          maxLength={2000}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            onTyping();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) {
-                return;
+        <div className="relative flex min-w-0 flex-1 items-end gap-2 rounded-xl border border-(--border-color) bg-(--bg-main) px-3 py-1.5 transition-colors focus-within:border-(--tertiary)">
+          {/* Emoji Picker Trigger */}
+          <div ref={emojiPickerRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsEmojiOpen((prev) => !prev)}
+              aria-label="Insert emoji"
+              aria-expanded={isEmojiOpen}
+              title="Insert emoji"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) transition hover:bg-(--bg-hover) hover:text-(--text-primary)"
+            >
+              <Smile size={19} aria-hidden="true" />
+            </button>
+
+            {isEmojiOpen && (
+              <div
+                role="dialog"
+                aria-label="Choose an emoji"
+                className="absolute bottom-full left-0 z-40 mb-2 grid w-56 grid-cols-5 gap-1 rounded-xl border border-(--border-color) bg-(--bg-surface) p-2 shadow-xl"
+              >
+                {QUICK_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => handleInsertEmoji(emoji)}
+                    className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg transition hover:bg-(--bg-hover)"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <label htmlFor="chat-message-input" className="sr-only">
+            Type a message
+          </label>
+          <textarea
+            ref={textareaRef}
+            id="chat-message-input"
+            rows={1}
+            value={draft}
+            maxLength={2000}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              onTyping();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) {
+                  return;
+                }
+                e.currentTarget.form?.requestSubmit();
               }
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder="Type your message... (Shift+Enter for new line)"
-          style={{ fieldSizing: "content" }}
-          className="h-auto min-h-11 max-h-32 w-full min-w-0 flex-1 resize-none overflow-y-auto break-words rounded-xl border border-(--border-color) bg-(--bg-main) px-4 py-2.5 text-sm leading-6 text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none focus:border-(--tertiary)"
-        />
+            }}
+            placeholder="Type your message... (Shift+Enter for new line)"
+            style={{ fieldSizing: "content" }}
+            className="h-auto min-h-8 max-h-32 w-full min-w-0 flex-1 resize-none overflow-y-auto break-words bg-transparent py-1 text-sm leading-6 text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none"
+          />
+        </div>
 
         <button
           type="submit"
           disabled={!draft.trim() || isSending}
           aria-label="Send message"
-          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-(--primary-button-bg) px-4 text-sm font-semibold text-(--primary-button-text) transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          title="Send message"
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-(--primary-button-bg) text-(--primary-button-text) transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSending ? (
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
           ) : (
-            <Send size={16} aria-hidden="true" />
+            <Send size={18} aria-hidden="true" />
           )}
-          <span className="hidden sm:inline">Send</span>
         </button>
       </form>
     </section>

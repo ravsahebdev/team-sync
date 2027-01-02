@@ -224,10 +224,21 @@ const emitMessagesRead = ({ conversationId, readerId, participantIds = [] }) => 
   });
 };
 
+const emitConversationDeleted = ({ conversationId, participantIds = [] }) => {
+  if (!ioInstance) return;
+
+  participantIds.forEach((participantId) => {
+    ioInstance.to(`user:${participantId}`).emit("conversation:deleted", {
+      conversationId,
+    });
+  });
+};
+
 module.exports = {
   initSocketServer,
   emitNewMessage,
   emitConversationCreated,
   emitMessagesRead,
+  emitConversationDeleted,
   isAllowedOrigin,
 };

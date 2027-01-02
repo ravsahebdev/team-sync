@@ -1,13 +1,21 @@
 import { MessageSquarePlus } from "lucide-react";
 
 import PageHeader from "../../../../shared/ui/components/PageHeader";
+import DeleteConfirmModal from "../../../../shared/ui/components/modals/DeleteConfirmModal";
 import useChats from "../../hooks/useChats";
-import ChatCategories from "../components/ChatCategories";
-import ChatFooterInfo from "../components/ChatFooterInfo";
 import ChatSkeleton from "../components/ChatSkeleton";
 import ChatWindow from "../components/ChatWindow";
 import NewConversationModal from "../components/NewConversationModal";
 import RecentConversations from "../components/RecentConversations";
+
+const getDeleteTargetTitle = (conv, currentUserId) => {
+  if (!conv) return "";
+  if (conv.type === "group") return conv.name || "Untitled Group";
+  const other = (conv.participants || []).find(
+    (p) => String(p._id) !== String(currentUserId),
+  );
+  return other?.name || "this conversation";
+};
 
 const Chats = () => {
   const {
@@ -34,11 +42,16 @@ const Chats = () => {
     isCreatingGroup,
     handleSendMessage,
     isSending,
+    togglePinConversation,
+    toggleMuteConversation,
+    isMutatingConversation,
+    conversationToDelete,
+    setConversationToDelete,
+    handleConfirmDeleteConversation,
+    isDeletingConversation,
     emitTyping,
     typingInfo,
     onlineSet,
-    onlineCount,
-    socketConnected,
   } = useChats();
 
   if (isConversationsLoading) {
@@ -46,7 +59,7 @@ const Chats = () => {
   }
 
   return (
-    <main className="space-y-4 sm:space-y-5.5 pb-6 sm:pb-8">
+    <main className="space-y-4 sm:space-y-5 pb-4 sm:pb-6">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-4">
         <PageHeader
@@ -66,23 +79,19 @@ const Chats = () => {
         </button>
       </div>
 
-      {/* Category Filter Cards */}
-      <ChatCategories
-        activeType={activeType}
-        onSelectType={setActiveType}
-        counts={counts}
-      />
-
       {/* Chat Workspace */}
-      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:flex-row">
-        {/* Conversation List */}
+      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:h-[calc(100vh-12.5rem)] lg:min-h-130 lg:max-h-185 lg:flex-row">
+        {/* Conversation List Sidebar */}
         <aside
-          className={`border-b border-(--border-color) p-3.5 sm:p-5 lg:w-85 lg:shrink-0 lg:border-b-0 lg:border-r ${
-            selectedConversation ? "hidden lg:block" : "block"
+          className={`min-h-115 lg:min-h-0 border-b border-(--border-color) p-3.5 sm:p-4 lg:w-88 lg:shrink-0 lg:border-b-0 lg:border-r ${
+            selectedConversation ? "hidden lg:flex lg:flex-col" : "flex flex-col"
           }`}
         >
           <RecentConversations
             conversations={conversations}
+            counts={counts}
+            activeType={activeType}
+            onSelectType={setActiveType}
             currentUserId={currentUserId}
             selectedConversationId={selectedConversationId}
             onSelectConversation={setSelectedConversationId}
@@ -96,7 +105,7 @@ const Chats = () => {
 
         {/* Active Conversation Window */}
         <div
-          className={`min-w-0 flex flex-1 flex-col ${
+          className={`min-w-0 min-h-0 flex-1 flex-col ${
             selectedConversation ? "flex" : "hidden lg:flex"
           }`}
         >
@@ -112,15 +121,13 @@ const Chats = () => {
             onTyping={emitTyping}
             onBack={() => setSelectedConversationId(null)}
             onOpenNewChat={() => setIsNewChatOpen(true)}
+            onTogglePin={togglePinConversation}
+            onToggleMute={toggleMuteConversation}
+            onRequestDelete={setConversationToDelete}
+            isMutatingConversation={isMutatingConversation}
           />
         </div>
       </div>
-
-      {/* Footer Information */}
-      <ChatFooterInfo
-        socketConnected={socketConnected}
-        onlineCount={onlineCount}
-      />
 
       {isNewChatOpen && (
         <NewConversationModal
@@ -132,6 +139,18 @@ const Chats = () => {
           onCreateGroup={createGroupChat}
           isCreatingGroup={isCreatingGroup}
           onClose={() => setIsNewChatOpen(false)}
+        />
+      )}
+
+      {conversationToDelete && (
+        <DeleteConfirmModal
+          title="Delete Conversation"
+          itemName={getDeleteTargetTitle(conversationToDelete, currentUserId)}
+          isDeleting={isDeletingConversation}
+          onClose={() => {
+            if (!isDeletingConversation) setConversationToDelete(null);
+          }}
+          onConfirm={handleConfirmDeleteConversation}
         />
       )}
     </main>

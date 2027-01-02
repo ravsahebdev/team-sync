@@ -48,3 +48,24 @@ export const markConversationReadApi = async (conversationId) => {
   );
   return response.data.data;
 };
+
+export const togglePinConversationApi = async (conversationId) => {
+  const response = await axiosInstance.patch(
+    `/chats/conversations/${conversationId}/pin`,
+  );
+  return response.data.data;
+};
+
+export const toggleMuteConversationApi = async (conversationId) => {
+  const response = await axiosInstance.patch(
+    `/chats/conversations/${conversationId}/mute`,
+  );
+  return response.data.data;
+};
+
+export const deleteConversationApi = async (conversationId) => {
+  const response = await axiosInstance.delete(
+    `/chats/conversations/${conversationId}`,
+  );
+  return response.data.data;
+};

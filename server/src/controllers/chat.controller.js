@@ -6,11 +6,15 @@ const {
   getMessagesService,
   markConversationReadService,
   sendMessageService,
+  togglePinConversationService,
+  toggleMuteConversationService,
+  deleteConversationService,
 } = require("../services/chat.service");
 const {
   emitNewMessage,
   emitConversationCreated,
   emitMessagesRead,
+  emitConversationDeleted,
 } = require("../socket/socketServer");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
@@ -113,6 +117,57 @@ const sendMessageController = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, "Message sent successfully", message));
 });
 
+const togglePinConversationController = asyncHandler(async (req, res) => {
+  const result = await togglePinConversationService(
+    req.params.conversationId,
+    req.employee._id,
+  );
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        result.isPinned ? "Conversation pinned" : "Conversation unpinned",
+        result,
+      ),
+    );
+});
+
+const toggleMuteConversationController = asyncHandler(async (req, res) => {
+  const result = await toggleMuteConversationService(
+    req.params.conversationId,
+    req.employee._id,
+  );
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        result.isMuted ? "Conversation muted" : "Conversation unmuted",
+        result,
+      ),
+    );
+});
+
+const deleteConversationController = asyncHandler(async (req, res) => {
+  const result = await deleteConversationService(
+    req.params.conversationId,
+    req.employee._id,
+  );
+
+  emitConversationDeleted(result);
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(200, "Conversation deleted successfully", {
+        conversationId: result.conversationId,
+      }),
+    );
+});
+
 module.exports = {
   getChatUsersController,
   getConversationsController,
@@ -121,4 +176,7 @@ module.exports = {
   getMessagesController,
   markConversationReadController,
   sendMessageController,
+  togglePinConversationController,
+  toggleMuteConversationController,
+  deleteConversationController,
 };

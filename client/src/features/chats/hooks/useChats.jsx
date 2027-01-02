@@ -9,11 +9,14 @@ import { getAccessToken } from "../../../config/authTokens";
 import {
   createDirectConversationApi,
   createGroupConversationApi,
+  deleteConversationApi,
   getChatUsersApi,
   getConversationsApi,
   getMessagesApi,
   markConversationReadApi,
   sendMessageApi,
+  toggleMuteConversationApi,
+  togglePinConversationApi,
 } from "../api/chatApi";
 
 const getSocketBaseUrl = () => {
@@ -33,6 +36,7 @@ const useChats = () => {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [hasDismissedAutoSelect, setHasDismissedAutoSelect] = useState(false);
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
+  const [conversationToDelete, setConversationToDelete] = useState(null);
   const [onlineUserIds, setOnlineUserIds] = useState([]);
   const [socketConnected, setSocketConnected] = useState(false);
   const [typingInfo, setTypingInfo] = useState(null);
@@ -203,6 +207,17 @@ const useChats = () => {
       queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
     });
 
+    socket.on("conversation:deleted", ({ conversationId }) => {
+      if (!conversationId) return;
+      queryClient.removeQueries({
+        queryKey: ["chat-messages", conversationId],
+      });
+      setSelectedConversationId((prev) =>
+        prev === conversationId ? null : prev,
+      );
+      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
+    });
+
     socket.on("typing:start", ({ conversationId, userId, name }) => {
       if (
         conversationId === activeConvRef.current &&
@@ -312,6 +327,63 @@ const useChats = () => {
     },
   });
 
+  const pinMutation = useMutation({
+    mutationKey: ["toggle-pin-chat"],
+    mutationFn: togglePinConversationApi,
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
+      toast.success(result?.isPinned ? "Chat pinned." : "Chat unpinned.");
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message || "Failed to update pin status.",
+      );
+    },
+  });
+
+  const muteMutation = useMutation({
+    mutationKey: ["toggle-mute-chat"],
+    mutationFn: toggleMuteConversationApi,
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
+      toast.success(
+        result?.isMuted
+          ? "Chat notifications muted."
+          : "Chat notifications unmuted.",
+      );
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message || "Failed to update mute status.",
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationKey: ["delete-chat"],
+    mutationFn: deleteConversationApi,
+    onSuccess: (result) => {
+      const deletedId = result?.conversationId;
+      if (deletedId) {
+        queryClient.removeQueries({ queryKey: ["chat-messages", deletedId] });
+      }
+      setConversationToDelete(null);
+      setSelectedConversationId((prev) => (prev === deletedId ? null : prev));
+      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
+      toast.success("Conversation deleted.");
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message || "Failed to delete conversation.",
+      );
+    },
+  });
+
+  const handleConfirmDeleteConversation = () => {
+    if (!conversationToDelete?._id || deleteMutation.isPending) return;
+    deleteMutation.mutate(conversationToDelete._id);
+  };
+
   const emitTyping = () => {
     const socket = socketRef.current;
     if (!socket || !activeConversationId) return;
@@ -377,6 +449,16 @@ const useChats = () => {
     isCreatingGroup: groupMutation.isPending,
     handleSendMessage,
     isSending: sendMutation.isPending,
+    togglePinConversation: pinMutation.mutate,
+    toggleMuteConversation: muteMutation.mutate,
+    isMutatingConversation:
+      pinMutation.isPending ||
+      muteMutation.isPending ||
+      deleteMutation.isPending,
+    conversationToDelete,
+    setConversationToDelete,
+    handleConfirmDeleteConversation,
+    isDeletingConversation: deleteMutation.isPending,
     emitTyping,
     typingInfo,
     onlineSet,

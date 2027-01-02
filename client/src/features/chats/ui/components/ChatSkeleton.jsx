@@ -2,7 +2,6 @@ import { memo } from "react";
 import PageHeaderSkeleton from "../../../../shared/ui/components/skeleton/PageHeaderSkeleton";
 import Skeleton from "../../../../shared/ui/components/skeleton/Skeleton";
 
-const CATEGORY_CARDS = [0, 1, 2];
 const CONVERSATION_ROWS = [1, 2, 3, 4];
 
 const ChatSkeleton = () => {
@@ -10,42 +9,24 @@ const ChatSkeleton = () => {
     <main
       aria-busy="true"
       aria-label="Loading messages"
-      className="space-y-4 sm:space-y-5.5 pb-6 sm:pb-8"
+      className="space-y-4 sm:space-y-5 pb-4 sm:pb-6"
     >
       {/* Shared Page Header Skeleton (with New Chat action) */}
       <PageHeaderSkeleton showAction />
 
-      {/* 3 Category Filter Cards Skeleton */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:gap-4">
-        {CATEGORY_CARDS.map((index) => (
-          <div
-            key={index}
-            className={`flex min-h-16 sm:min-h-18 items-center gap-3 xl:gap-4 rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 xl:p-4 ${
-              index === 0 ? "sm:col-span-2 lg:col-span-1" : ""
-            }`}
-          >
-            <Skeleton className="size-10 xl:size-11.5 shrink-0 rounded-xl" />
-
-            <div className="min-w-0 flex-1 space-y-2">
-              <Skeleton className="h-4 w-32 rounded-md" />
-              <Skeleton className="h-3 w-40 rounded-md" />
-            </div>
-
-            <Skeleton className="size-8 xl:size-8.25 shrink-0 rounded-lg" />
-          </div>
-        ))}
-      </div>
-
-      {/* Chat Workspace Split Container Skeleton */}
-      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:flex-row">
+      {/* Split Chat Workspace Skeleton */}
+      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:h-[calc(100vh-12.5rem)] lg:min-h-130 lg:max-h-185 lg:flex-row">
         {/* Left Conversation Sidebar Skeleton */}
-        <aside className="border-b border-(--border-color) p-3.5 sm:p-5 lg:w-85 lg:shrink-0 lg:border-b-0 lg:border-r">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <Skeleton className="h-3.5 w-36 rounded-sm" />
-            <Skeleton className="h-6 w-14 rounded-lg" />
-          </div>
-
+        <aside className="border-b border-(--border-color) p-3.5 sm:p-4 lg:w-88 lg:shrink-0 lg:border-b-0 lg:border-r">
           <Skeleton className="mb-3 h-10.5 w-full rounded-xl" />
+
+          {/* Filter Pills + New Chat Circle Skeleton */}
+          <div className="mb-4 flex items-center gap-2">
+            <Skeleton className="h-8.5 w-14 rounded-full" />
+            <Skeleton className="h-8.5 w-20 rounded-full" />
+            <Skeleton className="h-8.5 w-20 rounded-full" />
+            <Skeleton className="ml-auto size-8.5 shrink-0 rounded-full" />
+          </div>
 
           <div className="space-y-2">
             {CONVERSATION_ROWS.map((row) => (
@@ -57,7 +38,7 @@ const ChatSkeleton = () => {
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Skeleton className="h-3.5 w-28 rounded-md" />
-                    <Skeleton className="h-3 w-10 rounded-sm" />
+                    <Skeleton className="h-3 w-12 rounded-sm" />
                   </div>
                   <Skeleton className="h-3 w-4/5 rounded-md" />
                 </div>
@@ -66,27 +47,36 @@ const ChatSkeleton = () => {
           </div>
         </aside>
 
-        {/* Right Chat Window Placeholder Skeleton */}
-        <section className="hidden min-h-105 flex-1 flex-col items-center justify-center px-5 py-12 lg:flex">
-          <Skeleton className="mb-4 size-16 rounded-2xl" />
-          <Skeleton className="h-5 w-44 rounded-md" />
-          <Skeleton className="mt-2.5 h-3.5 w-72 rounded-md" />
-          <Skeleton className="mt-1.5 h-3.5 w-52 rounded-md" />
-          <Skeleton className="mt-5 h-10 w-44 rounded-xl" />
-        </section>
-      </div>
-
-      {/* Footer Information Strip Skeleton */}
-      <div className="flex flex-col gap-3 rounded-xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <Skeleton className="size-10 shrink-0 rounded-xl" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-40 rounded-md" />
-            <Skeleton className="h-3 w-64 max-w-full rounded-md" />
+        {/* Right Chat Window Skeleton */}
+        <section className="hidden min-h-115 flex-1 flex-col lg:flex">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-36 rounded-md" />
+                <Skeleton className="h-3 w-20 rounded-md" />
+              </div>
+            </div>
+            <Skeleton className="size-9 rounded-full" />
           </div>
-        </div>
 
-        <Skeleton className="h-4 w-44 shrink-0 rounded-md" />
+          {/* Center Body */}
+          <div className="flex flex-1 flex-col justify-center gap-4 px-5 py-6">
+            <div className="flex justify-end">
+              <Skeleton className="h-16 w-2/3 max-w-md rounded-2xl" />
+            </div>
+            <div className="flex justify-start">
+              <Skeleton className="h-20 w-2/3 max-w-md rounded-2xl" />
+            </div>
+          </div>
+
+          {/* Composer */}
+          <div className="flex items-center gap-2.5 border-t border-(--border-color) px-5 py-3.5">
+            <Skeleton className="h-11 flex-1 rounded-xl" />
+            <Skeleton className="size-11 shrink-0 rounded-xl" />
+          </div>
+        </section>
       </div>
     </main>
   );

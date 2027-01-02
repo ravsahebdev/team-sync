@@ -8,6 +8,9 @@ const {
   getMessagesController,
   markConversationReadController,
   sendMessageController,
+  togglePinConversationController,
+  toggleMuteConversationController,
+  deleteConversationController,
 } = require("../controllers/chat.controller");
 
 const router = express.Router();
@@ -38,6 +41,21 @@ router.post(
   "/conversations/:conversationId/read",
   authMiddleware,
   markConversationReadController,
+);
+router.patch(
+  "/conversations/:conversationId/pin",
+  authMiddleware,
+  togglePinConversationController,
+);
+router.patch(
+  "/conversations/:conversationId/mute",
+  authMiddleware,
+  toggleMuteConversationController,
+);
+router.delete(
+  "/conversations/:conversationId",
+  authMiddleware,
+  deleteConversationController,
 );
 
 module.exports = router;

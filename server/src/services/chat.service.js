@@ -87,11 +87,23 @@ const getConversationsService = async (userId, query = {}) => {
     });
   }
 
-  const conversations = filtered.map((conv) => {
-    const obj = conv.toObject();
-    obj.unreadCount = unreadByConv.get(String(conv._id)) || 0;
-    return obj;
-  });
+  const normalizedUserId = String(userId);
+  const conversations = filtered
+    .map((conv) => {
+      const obj = conv.toObject();
+      obj.unreadCount = unreadByConv.get(String(conv._id)) || 0;
+      obj.isPinned = (conv.pinnedBy || []).some(
+        (id) => String(id) === normalizedUserId,
+      );
+      obj.isMuted = (conv.mutedBy || []).some(
+        (id) => String(id) === normalizedUserId,
+      );
+      return obj;
+    })
+    .sort((a, b) => {
+      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
 
   return {
     conversations,
@@ -288,6 +300,64 @@ const sendMessageService = async (conversationId, userId, rawText) => {
   };
 };
 
+const togglePinConversationService = async (conversationId, userId) => {
+  const conversation = await assertConversationMember(conversationId, userId);
+  const userStr = String(userId);
+  const alreadyPinned = (conversation.pinnedBy || []).some(
+    (id) => String(id) === userStr,
+  );
+
+  await Conversation.updateOne(
+    { _id: conversation._id },
+    alreadyPinned
+      ? { $pull: { pinnedBy: userId } }
+      : { $addToSet: { pinnedBy: userId } },
+    { timestamps: false },
+  );
+
+  return {
+    conversationId: String(conversation._id),
+    isPinned: !alreadyPinned,
+  };
+};
+
+const toggleMuteConversationService = async (conversationId, userId) => {
+  const conversation = await assertConversationMember(conversationId, userId);
+  const userStr = String(userId);
+  const alreadyMuted = (conversation.mutedBy || []).some(
+    (id) => String(id) === userStr,
+  );
+
+  await Conversation.updateOne(
+    { _id: conversation._id },
+    alreadyMuted
+      ? { $pull: { mutedBy: userId } }
+      : { $addToSet: { mutedBy: userId } },
+    { timestamps: false },
+  );
+
+  return {
+    conversationId: String(conversation._id),
+    isMuted: !alreadyMuted,
+  };
+};
+
+const deleteConversationService = async (conversationId, userId) => {
+  const conversation = await assertConversationMember(conversationId, userId);
+  const participantIds = conversation.participants.map((id) => String(id));
+  const deletedId = String(conversation._id);
+
+  await Promise.all([
+    Message.deleteMany({ conversation: conversation._id }),
+    Conversation.deleteOne({ _id: conversation._id }),
+  ]);
+
+  return {
+    conversationId: deletedId,
+    participantIds,
+  };
+};
+
 module.exports = {
   getChatUsersService,
   getConversationsService,
@@ -296,5 +366,8 @@ module.exports = {
   getMessagesService,
   markConversationReadService,
   sendMessageService,
+  togglePinConversationService,
+  toggleMuteConversationService,
+  deleteConversationService,
   assertConversationMember,
 };

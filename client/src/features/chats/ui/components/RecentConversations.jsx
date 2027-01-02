@@ -1,4 +1,4 @@
-import { MessageCircle, Plus, Users } from "lucide-react";
+import { BellOff, MessageCircle, Pin, Plus, Users } from "lucide-react";
 import { getInitials } from "../../../../shared/utils/getInitials";
 import SearchInput from "../../../../shared/ui/components/SearchInput";
 
@@ -22,8 +22,17 @@ const formatShortTime = (value) => {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 };
 
+const FILTER_TABS = [
+  { key: "all", label: "All", showCount: false },
+  { key: "direct", label: "Direct", showCount: true },
+  { key: "group", label: "Groups", showCount: true },
+];
+
 const RecentConversations = ({
   conversations = [],
+  counts = { all: 0, direct: 0, group: 0 },
+  activeType = "all",
+  onSelectType,
   currentUserId,
   selectedConversationId,
   onSelectConversation,
@@ -34,32 +43,71 @@ const RecentConversations = ({
   onOpenNewChat,
 }) => {
   return (
-    <div className="flex flex-col">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">
-          Recent Conversations
-        </p>
-
-        <button
-          type="button"
-          onClick={onOpenNewChat}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-(--tertiary)/10 px-2.5 py-1 text-xs font-semibold text-(--tertiary) transition hover:bg-(--tertiary)/20"
-        >
-          <Plus size={13} aria-hidden="true" />
-          <span>New</span>
-        </button>
-      </div>
-
+    <div className="flex h-full flex-col">
+      {/* Search Bar */}
       <div className="mb-3">
         <SearchInput
-          Inputplaceholder="Search conversations..."
-          ariaLabel="Search conversations"
+          Inputplaceholder="Search or start a new chat..."
+          ariaLabel="Search or start a new chat"
           searchValue={search}
           onChangeHandler={setSearch}
           variant="full"
         />
       </div>
 
+      {/* Category Filter Pills + Create New Chat Button */}
+      <div className="mb-4 flex items-center gap-1.5 sm:gap-2">
+        <div
+          role="tablist"
+          aria-label="Filter conversations"
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:gap-2"
+        >
+          {FILTER_TABS.map((tab) => {
+            const isActive = activeType === tab.key;
+            const count = counts[tab.key] ?? 0;
+
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onSelectType(tab.key)}
+                className={`inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition whitespace-nowrap ${
+                  isActive
+                    ? "border-(--tertiary) bg-(--tertiary)/15 text-(--tertiary)"
+                    : "border-(--border-color) bg-(--bg-main) text-(--text-secondary) hover:border-(--tertiary)/40 hover:text-(--text-primary)"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.showCount && (
+                  <span
+                    className={`inline-flex min-w-4.5 items-center justify-center rounded-full px-1 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                      isActive
+                        ? "bg-(--tertiary)/20 text-(--tertiary)"
+                        : "bg-(--bg-surface) text-(--text-muted)"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenNewChat}
+          title="Create New Chat"
+          aria-label="Create New Chat"
+          className="flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-(--border-color) bg-(--bg-main) text-(--text-secondary) transition hover:border-(--tertiary)/60 hover:bg-(--tertiary)/10 hover:text-(--tertiary)"
+        >
+          <Plus size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Conversations List */}
       {isLoading ? (
         <div className="space-y-2.5">
           {[1, 2, 3].map((row) => (
@@ -67,7 +115,7 @@ const RecentConversations = ({
           ))}
         </div>
       ) : conversations.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-(--border-color) px-3.5 py-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-(--border-color) px-3.5 py-8 text-center">
           <div className="mb-2 flex size-10 sm:size-12 items-center justify-center rounded-full bg-(--bg-hover)">
             <MessageCircle className="size-5 text-(--text-muted)" />
           </div>
@@ -81,7 +129,7 @@ const RecentConversations = ({
           </p>
         </div>
       ) : (
-        <ul className="max-h-115 space-y-1.5 overflow-y-auto pr-1">
+        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
           {conversations.map((conv) => {
             const title = getConversationTitle(conv, currentUserId);
             const other =
@@ -98,8 +146,8 @@ const RecentConversations = ({
                   onClick={() => onSelectConversation(conv._id)}
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition ${
                     isSelected
-                      ? "border-(--tertiary)/40 bg-(--tertiary)/10"
-                      : "border-transparent bg-(--bg-main) hover:border-(--border-color) hover:bg-(--row-hover-bg)"
+                      ? "border-(--tertiary)/55 bg-(--tertiary)/10"
+                      : "border-transparent bg-(--bg-main)/70 hover:border-(--border-color) hover:bg-(--row-hover-bg)"
                   }`}
                 >
                   <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-(--bg-hover) text-xs font-bold text-(--text-primary)">
@@ -118,9 +166,26 @@ const RecentConversations = ({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-sm font-semibold text-(--text-primary)">
-                        {title}
-                      </p>
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <p className="truncate text-sm font-semibold text-(--text-primary)">
+                          {title}
+                        </p>
+                        {conv.isPinned && (
+                          <Pin
+                            size={12}
+                            aria-label="Pinned"
+                            className="shrink-0 text-(--tertiary)"
+                          />
+                        )}
+                        {conv.isMuted && (
+                          <BellOff
+                            size={12}
+                            aria-label="Muted"
+                            className="shrink-0 text-(--text-muted)"
+                          />
+                        )}
+                      </div>
+
                       <span className="shrink-0 text-[11px] text-(--text-muted) tabular-nums">
                         {formatShortTime(
                           conv.lastMessage?.createdAt || conv.updatedAt,
@@ -134,7 +199,13 @@ const RecentConversations = ({
                       </p>
 
                       {conv.unreadCount > 0 && !isSelected && (
-                        <span className="flex min-w-5 h-5 shrink-0 items-center justify-center rounded-full bg-(--tertiary) px-1.5 text-[10px] font-bold text-black tabular-nums">
+                        <span
+                          className={`flex min-w-5 h-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
+                            conv.isMuted
+                              ? "bg-(--bg-hover) text-(--text-secondary)"
+                              : "bg-(--tertiary) text-black"
+                          }`}
+                        >
                           {conv.unreadCount}
                         </span>
                       )}
