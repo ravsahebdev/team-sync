@@ -9,6 +9,8 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  Sparkles,
+  UserRound,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import TeamSyncLogo from "../../../../assets/TeamSync_Logo.png";
@@ -38,11 +40,13 @@ const LoginPage = () => {
     handleSubmit,
     errors,
     isSubmitting,
+    activeLoginMode,
     authError,
     clearAuthError,
     showPassword,
     togglePasswordVisibility,
     onLoginSubmit,
+    onDemoLogin,
   } = useAuth();
 
   const currentYear = new Date().getFullYear();
@@ -299,7 +303,7 @@ const LoginPage = () => {
                 disabled={isSubmitting}
                 className="min-h-12 w-full rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
               >
-                {isSubmitting ? (
+                {activeLoginMode === "credentials" ? (
                   <>
                     <Loader2 size={18} aria-hidden="true" className="animate-spin" />
                     <span>Signing in...</span>
@@ -313,8 +317,50 @@ const LoginPage = () => {
               </button>
             </form>
 
+            {/* 1-Click Live Demo Access */}
+            <div className="mt-5">
+              <div className="relative flex items-center justify-center">
+                <div className="w-full border-t border-(--border-color)/70" />
+                <span className="inline-flex shrink-0 items-center gap-1.5 bg-(--bg-surface) px-3 text-[11px] font-medium uppercase tracking-wider text-(--text-muted)">
+                  <Sparkles size={12} aria-hidden="true" className="text-(--tertiary)" />
+                  Quick Demo Access
+                </span>
+                <div className="w-full border-t border-(--border-color)/70" />
+              </div>
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => onDemoLogin("admin")}
+                  className="min-h-11 rounded-xl border border-(--border-color) bg-(--bg-main) px-3 py-2 text-xs sm:text-sm font-semibold text-(--text-primary) transition hover:border-blue-500/60 hover:bg-blue-500/10 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                >
+                  {activeLoginMode === "admin" ? (
+                    <Loader2 size={16} aria-hidden="true" className="animate-spin text-blue-400" />
+                  ) : (
+                    <ShieldCheck size={16} aria-hidden="true" className="shrink-0 text-blue-400" />
+                  )}
+                  <span className="truncate">Demo Admin</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => onDemoLogin("employee")}
+                  className="min-h-11 rounded-xl border border-(--border-color) bg-(--bg-main) px-3 py-2 text-xs sm:text-sm font-semibold text-(--text-primary) transition hover:border-(--tertiary)/60 hover:bg-(--tertiary)/10 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                >
+                  {activeLoginMode === "employee" ? (
+                    <Loader2 size={16} aria-hidden="true" className="animate-spin text-(--tertiary)" />
+                  ) : (
+                    <UserRound size={16} aria-hidden="true" className="shrink-0 text-(--tertiary)" />
+                  )}
+                  <span className="truncate">Demo Employee</span>
+                </button>
+              </div>
+            </div>
+
             {/* Admin-Provisioned Workspace Notice */}
-            <div className="mt-6 border-t border-(--border-color)/70 pt-5 flex items-start gap-2.5 text-xs leading-relaxed text-(--text-muted)">
+            <div className="mt-5 border-t border-(--border-color)/70 pt-4 flex items-start gap-2.5 text-xs leading-relaxed text-(--text-muted)">
               <ShieldCheck
                 size={16}
                 aria-hidden="true"

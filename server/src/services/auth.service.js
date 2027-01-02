@@ -11,6 +11,23 @@ const DEFAULT_NOTIFICATION_PREFERENCES = {
   emailNotifications: false,
 };
 
+const DEMO_PROFILES = {
+  admin: {
+    name: "Demo Admin",
+    email: "demo.admin@teamsync.demo",
+    role: "admin",
+    department: "Management",
+    status: "active",
+  },
+  employee: {
+    name: "Ananya Deshmukh",
+    email: "ananya.deshmukh@teamsync.demo",
+    role: "employee",
+    department: "Engineering",
+    status: "active",
+  },
+};
+
 const ALLOWED_PREFERENCE_KEYS = Object.keys(DEFAULT_NOTIFICATION_PREFERENCES);
 
 const normalizeNotificationPreferences = (prefs) => {
@@ -66,6 +83,44 @@ const loginService = async (email, password) => {
 
   if (!isMatch) {
     throw new ApiError(401, "Invalid email or password");
+  }
+
+  const accessToken = generateAccessToken(employee._id);
+  const refreshToken = generateRefreshToken(employee._id);
+
+  employee.refreshToken = refreshToken;
+  await employee.save();
+
+  return {
+    employee: sanitizeEmployee(employee),
+    accessToken,
+    refreshToken,
+  };
+};
+
+const demoLoginService = async (role) => {
+  if (process.env.ENABLE_DEMO_LOGIN === "false") {
+    throw new ApiError(403, "Demo login is currently disabled.");
+  }
+
+  const normalizedRole =
+    typeof role === "string" ? role.trim().toLowerCase() : "";
+  const profile = DEMO_PROFILES[normalizedRole];
+
+  if (!profile) {
+    throw new ApiError(400, "Demo role must be either admin or employee");
+  }
+
+  let employee = await Employee.findOne({ email: profile.email });
+
+  if (!employee) {
+    employee = await Employee.create({
+      ...profile,
+      password: process.env.DEMO_USER_PASSWORD || "Demo@123",
+    });
+  } else if (employee.status !== "active" || employee.role !== profile.role) {
+    employee.status = "active";
+    employee.role = profile.role;
   }
 
   const accessToken = generateAccessToken(employee._id);
@@ -217,6 +272,7 @@ module.exports = {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
   loginService,
+  demoLoginService,
   accessTokenService,
   logoutService,
   changePasswordService,

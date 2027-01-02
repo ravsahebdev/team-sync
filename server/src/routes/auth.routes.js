@@ -1,6 +1,7 @@
 const express = require("express");
 const {
   loginController,
+  demoLoginController,
   getAccessTokenController,
   logoutController,
   changePasswordController,
@@ -21,6 +22,8 @@ router.get("/me", authMiddleware, (req, res) => {
 router.get("/get-accessToken", getAccessTokenController);
 
 router.post("/login", loginController);
+
+router.post("/demo-login", demoLoginController);
 
 router.post("/logout", logoutController);
 

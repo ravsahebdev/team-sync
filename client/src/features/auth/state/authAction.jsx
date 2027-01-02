@@ -17,6 +17,22 @@ export let loginEmployee = createAsyncThunk(
   },
 );
 
+export let demoLoginEmployee = createAsyncThunk(
+  "auth/demoLogin",
+  async (role, thunkApi) => {
+    try {
+      let res = await axiosInstance.post("/auth/demo-login", { role });
+      return res.data.data;
+    } catch (error) {
+      return thunkApi.rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to start demo session. Please try again.",
+      );
+    }
+  },
+);
+
 export let currentLoggedEmployee = createAsyncThunk(
   "auth/me",
   async (_, thunkApi) => {

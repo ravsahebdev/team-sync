@@ -100,6 +100,7 @@ app.use(
 );
 
 app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth/demo-login", loginLimiter);
 app.use("/api", apiLimiter);
 
 app.use("/api/auth", authRoutes);

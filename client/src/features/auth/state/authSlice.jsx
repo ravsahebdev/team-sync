@@ -1,5 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { currentLoggedEmployee, loginEmployee } from "./authAction";
+import {
+  currentLoggedEmployee,
+  demoLoginEmployee,
+  loginEmployee,
+} from "./authAction";
 
 let authSlice = createSlice({
   name: "auth",
@@ -29,6 +33,17 @@ let authSlice = createSlice({
         state.isLoading = false;
       })
       .addCase(loginEmployee.rejected, (state) => {
+        state.isLoggingIn = false;
+      })
+      .addCase(demoLoginEmployee.pending, (state) => {
+        state.isLoggingIn = true;
+      })
+      .addCase(demoLoginEmployee.fulfilled, (state, action) => {
+        state.employee = action.payload;
+        state.isLoggingIn = false;
+        state.isLoading = false;
+      })
+      .addCase(demoLoginEmployee.rejected, (state) => {
         state.isLoggingIn = false;
       })
       .addCase(currentLoggedEmployee.pending, (state) => {

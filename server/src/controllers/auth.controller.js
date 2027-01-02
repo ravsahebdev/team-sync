@@ -1,5 +1,6 @@
 const {
   loginService,
+  demoLoginService,
   accessTokenService,
   logoutService,
   changePasswordService,
@@ -40,6 +41,17 @@ const loginController = asyncHandler(async (req, res) => {
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
   res.status(200).json(new ApiResponse(200, "Employee loggedIn", employee));
+});
+
+const demoLoginController = asyncHandler(async (req, res) => {
+  const { role } = req.body || {};
+
+  const { employee, accessToken, refreshToken } = await demoLoginService(role);
+
+  res.cookie("accessToken", accessToken, accessCookieOptions);
+  res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
+  res.status(200).json(new ApiResponse(200, "Demo session started", employee));
 });
 
 const getAccessTokenController = asyncHandler(async (req, res) => {
@@ -111,6 +123,7 @@ const updatePreferencesController = asyncHandler(async (req, res) => {
 
 module.exports = {
   loginController,
+  demoLoginController,
   getAccessTokenController,
   logoutController,
   changePasswordController,
