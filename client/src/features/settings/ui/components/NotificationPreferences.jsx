@@ -1,5 +1,4 @@
 import {
-  Bell,
   Building2,
   CheckCircle2,
   ClipboardList,
@@ -58,91 +57,85 @@ const NotificationPreferences = () => {
   ).length;
 
   return (
-    <section className="space-y-6 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-5 sm:p-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-(--border-color) pb-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-            <Bell size={20} aria-hidden="true" />
-          </div>
-
+    <div className="space-y-6">
+      <section className="space-y-4">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-base font-semibold text-(--text-primary)">
+            <h2 className="text-base font-semibold text-(--text-primary) sm:text-lg">
               Notification Preferences
             </h2>
-            <p className="mt-0.5 text-xs text-(--text-muted)">
+            <p className="mt-1 text-xs text-(--text-muted) sm:text-sm">
               Control which real-time alerts appear in your notification center.
             </p>
           </div>
+
+          <span className="inline-flex w-fit items-center rounded-full border border-(--tertiary)/30 bg-(--tertiary)/8 px-3 py-1 text-xs font-medium text-(--tertiary) tabular-nums">
+            {enabledCount} of {PREFERENCE_ITEMS.length} enabled
+          </span>
         </div>
 
-        <span className="inline-flex w-fit items-center rounded-full border border-(--tertiary)/25 bg-(--tertiary)/10 px-3 py-1 text-xs font-semibold text-(--tertiary) tabular-nums">
-          {enabledCount} of {PREFERENCE_ITEMS.length} enabled
-        </span>
-      </div>
+        <div className="divide-y divide-(--border-color)/60 rounded-2xl border border-(--border-color)/75 bg-(--bg-surface)">
+          {PREFERENCE_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isChecked = Boolean(preferences[item.key]);
+            const isDisabled =
+              isLoading || (isSaving && pendingKey === item.key);
 
-      {/* Preference Rows */}
-      <div className="space-y-3">
-        {PREFERENCE_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isChecked = Boolean(preferences[item.key]);
-          const isDisabled = isLoading || (isSaving && pendingKey === item.key);
-
-          return (
-            <label
-              key={item.key}
-              className={`flex items-center justify-between gap-4 rounded-xl border p-4 transition ${
-                isChecked
-                  ? "border-(--tertiary)/30 bg-(--bg-main)"
-                  : "border-(--border-color) bg-(--bg-main)/70 hover:border-(--border-color)"
-              } ${isLoading ? "opacity-60" : "cursor-pointer hover:border-(--tertiary)/40"}`}
-            >
-              <div className="flex min-w-0 items-start gap-3.5">
-                <div
-                  className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition ${
-                    isChecked
-                      ? "bg-(--tertiary)/15 text-(--tertiary)"
-                      : "bg-(--bg-hover) text-(--text-muted)"
-                  }`}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-(--text-primary)">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-5 text-(--text-muted)">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-
-              <span
-                className={`relative inline-flex shrink-0 items-center ${
-                  isDisabled ? "cursor-not-allowed" : "cursor-pointer"
+            return (
+              <label
+                key={item.key}
+                className={`flex items-center justify-between gap-4 p-4 transition sm:px-5 sm:py-4.5 ${
+                  isLoading
+                    ? "opacity-60"
+                    : "cursor-pointer hover:bg-(--row-hover-bg)/40"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={isChecked}
-                  disabled={isDisabled}
-                  onChange={() => togglePreference(item.key)}
-                  className="peer sr-only"
-                />
+                <div className="flex min-w-0 items-start gap-3.5">
+                  <div
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition ${
+                      isChecked
+                        ? "bg-(--tertiary)/12 text-(--tertiary)"
+                        : "bg-(--bg-main) text-(--text-muted)"
+                    }`}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                  </div>
 
-                <span className="h-6 w-11 rounded-full border border-(--border-color) bg-(--bg-hover) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/30 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/50 peer-disabled:opacity-60" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-(--text-primary)">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-5 text-(--text-muted)">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
 
-                <span className="absolute left-1 size-4 rounded-full bg-(--text-muted) transition-transform peer-checked:translate-x-5 peer-checked:bg-(--tertiary)" />
-              </span>
-            </label>
-          );
-        })}
-      </div>
+                <span
+                  className={`relative inline-flex shrink-0 items-center ${
+                    isDisabled ? "cursor-not-allowed" : "cursor-pointer"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={isChecked}
+                    disabled={isDisabled}
+                    onChange={() => togglePreference(item.key)}
+                    className="peer sr-only"
+                  />
 
-      {/* Sync Footer */}
-      <div className="flex items-center justify-between gap-3 border-t border-(--border-color) pt-4 text-xs text-(--text-muted)">
+                  <span className="h-5.5 w-10 rounded-full border border-(--border-color) bg-(--bg-main) transition peer-checked:border-(--tertiary) peer-checked:bg-(--tertiary)/25 peer-focus-visible:ring-2 peer-focus-visible:ring-(--tertiary)/50 peer-disabled:opacity-60" />
+
+                  <span className="absolute left-0.5 size-4 rounded-full bg-(--text-muted) transition-transform peer-checked:translate-x-4.5 peer-checked:bg-(--tertiary)" />
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="flex items-center justify-between gap-3 border-t border-(--border-color)/60 pt-4 text-xs text-(--text-muted)">
         <p>
           {isLoading
             ? "Loading your preferences..."
@@ -150,7 +143,7 @@ const NotificationPreferences = () => {
               ? "Saving changes..."
               : isError
                 ? "Could not load saved preferences."
-                : "All changes sync automatically with your account."}
+                : "Changes sync automatically to your TeamSync account."}
         </p>
 
         {isError && (
@@ -164,7 +157,7 @@ const NotificationPreferences = () => {
           </button>
         )}
       </div>
-    </section>
+    </div>
   );
 };
 

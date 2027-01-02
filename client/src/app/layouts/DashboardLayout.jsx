@@ -22,6 +22,20 @@ const DashboardLayout = () => {
     }
   }, [mode]);
 
+  useEffect(() => {
+    try {
+      const savedDensity = localStorage.getItem("teamsync-density");
+      if (savedDensity === "compact") {
+        document.documentElement.dataset.density = "compact";
+      }
+      if (localStorage.getItem("teamsync-reduce-motion") === "true") {
+        document.documentElement.dataset.reduceMotion = "true";
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-[1600px] min-h-screen lg:grid lg:grid-cols-[1fr_minmax(0,7fr)]">
       <aside className="lg:self-start lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-gray-500 lg:pt-2 lg:px-0.5">
