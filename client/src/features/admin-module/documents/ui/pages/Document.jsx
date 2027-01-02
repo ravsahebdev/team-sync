@@ -5,6 +5,7 @@ import DeleteConfirmModal from "../../../../../shared/ui/components/modals/Delet
 import useDocuments from "../../hooks/useDocuments";
 import DocumentCategories from "../components/DocumentCategories";
 import DocumentFooterInfo from "../components/DocumentFooterInfo";
+import DocumentSkeleton from "../components/DocumentSkeleton";
 import DocumentStats from "../components/DocumentStats";
 import RecentDocuments from "../components/RecentDocuments";
 import UploadDocumentModal from "../components/UploadDocumentModal";
@@ -32,6 +33,10 @@ const Document = () => {
     handleConfirmDelete,
     isDeleting,
   } = useDocuments();
+
+  if (isLoading) {
+    return <DocumentSkeleton />;
+  }
 
   return (
     <main className="space-y-4 sm:space-y-5.5 pb-6 sm:pb-8">

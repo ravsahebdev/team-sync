@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   FileText,
   FileSpreadsheet,
@@ -6,30 +7,37 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import StatsGrid from "../../../../../shared/ui/components/cards/StatsGrid";
+import StatsCard from "../../../../../shared/ui/components/cards/StatsCard";
+
 const DOCUMENT_CATEGORIES = [
   {
     key: "documents",
     title: "Documents",
-    description: "PDFs, Word files and text documents.",
     icon: FileText,
+    color: "text-blue-500",
+    bg: "bg-blue-500/10",
   },
   {
     key: "spreadsheets",
     title: "Spreadsheets",
-    description: "Excel sheets, reports and data files.",
     icon: FileSpreadsheet,
+    color: "text-green-500",
+    bg: "bg-green-500/10",
   },
   {
     key: "presentations",
     title: "Presentations",
-    description: "Slides, proposals and presentations.",
     icon: Presentation,
+    color: "text-orange-500",
+    bg: "bg-orange-500/10",
   },
   {
     key: "media",
     title: "Media & Assets",
-    description: "Images, graphics and shared resources.",
     icon: Image,
+    color: "text-purple-500",
+    bg: "bg-purple-500/10",
   },
 ];
 
@@ -65,9 +73,8 @@ const DocumentCategories = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <StatsGrid className="lg:px-0">
         {DOCUMENT_CATEGORIES.map((category) => {
-          const Icon = category.icon;
           const isActive = activeCategory === category.key;
           const count = byCategory[category.key] ?? 0;
 
@@ -79,35 +86,25 @@ const DocumentCategories = ({
               onClick={() =>
                 onSelectCategory(isActive ? "all" : category.key)
               }
-              className={`group min-w-0 cursor-pointer rounded-xl border p-4 xl:p-5 text-left transition hover:-translate-y-0.5 ${
+              className={`block w-full min-w-0 cursor-pointer rounded-xl text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--tertiary) ${
                 isActive
-                  ? "border-(--tertiary) bg-(--tertiary)/10"
-                  : "border-(--border-color) bg-(--bg-main) hover:border-(--tertiary)/40"
+                  ? "[&>div]:border-(--tertiary) [&>div]:bg-(--tertiary)/10"
+                  : "[&>div]:bg-(--bg-main) hover:[&>div]:border-(--tertiary)/40"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex size-10 sm:size-12 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary) transition group-hover:bg-(--tertiary)/15">
-                  <Icon className="size-5 sm:size-5.5" aria-hidden="true" />
-                </div>
-
-                <span className="rounded-lg bg-(--bg-surface) px-2 py-0.5 text-xs font-semibold tabular-nums text-(--text-secondary)">
-                  {count}
-                </span>
-              </div>
-
-              <h3 className="mt-3 sm:mt-4 text-sm font-semibold text-(--text-primary)">
-                {category.title}
-              </h3>
-
-              <p className="mt-1.5 sm:mt-2 text-xs leading-5 text-(--text-muted)">
-                {category.description}
-              </p>
+              <StatsCard
+                title={category.title}
+                value={count}
+                icon={category.icon}
+                color={category.color}
+                bg={category.bg}
+              />
             </button>
           );
         })}
-      </div>
+      </StatsGrid>
     </section>
   );
 };
 
-export default DocumentCategories;
+export default memo(DocumentCategories);
