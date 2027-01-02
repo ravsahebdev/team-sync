@@ -3,7 +3,6 @@ import { Upload } from "lucide-react";
 import PageHeader from "../../../../../shared/ui/components/PageHeader";
 import DeleteConfirmModal from "../../../../../shared/ui/components/modals/DeleteConfirmModal";
 import useDocuments from "../../hooks/useDocuments";
-import DocumentCategories from "../components/DocumentCategories";
 import DocumentFooterInfo from "../components/DocumentFooterInfo";
 import DocumentSkeleton from "../components/DocumentSkeleton";
 import DocumentStats from "../components/DocumentStats";
@@ -61,14 +60,12 @@ const Document = () => {
 
       <DocumentStats stats={stats} />
 
-      <DocumentCategories
+      <RecentDocuments
+        documents={documents}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         byCategory={stats.byCategory}
-      />
-
-      <RecentDocuments
-        documents={documents}
+        totalDocuments={stats.totalDocuments}
         search={search}
         setSearch={setSearch}
         isLoading={isLoading}

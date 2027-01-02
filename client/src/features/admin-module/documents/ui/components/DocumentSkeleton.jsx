@@ -25,35 +25,18 @@ const DocumentSkeleton = () => {
         ))}
       </StatsGrid>
 
-      {/* Document Categories Section Skeleton */}
-      <section className="rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5">
-        <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-          <div className="min-w-0 space-y-2">
-            <Skeleton className="h-5 w-44 rounded-md" />
-            <Skeleton className="h-3.5 w-60 max-w-full rounded-md" />
-          </div>
-
-          <Skeleton className="h-7 w-32 shrink-0 rounded-full" />
-        </div>
-
-        <StatsGrid className="lg:px-0">
-          {STAT_CARDS.map((index) => (
-            <div key={index} className="[&>div]:bg-(--bg-main)">
-              <StatsCardSkeleton />
-            </div>
-          ))}
-        </StatsGrid>
-      </section>
-
       {/* Workspace Documents List Skeleton */}
       <section className="rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5">
-        <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-5 w-44 rounded-md" />
             <Skeleton className="h-3.5 w-64 max-w-full rounded-md" />
           </div>
 
-          <Skeleton className="h-10.5 w-full rounded-xl sm:max-w-xs" />
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+            <Skeleton className="h-10.5 w-full rounded-xl sm:w-64" />
+            <Skeleton className="h-10.5 w-44 shrink-0 rounded-lg" />
+          </div>
         </div>
 
         <ul className="divide-y divide-(--border-color)/60 rounded-xl border border-(--border-color) bg-(--bg-main)">

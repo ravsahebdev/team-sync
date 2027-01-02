@@ -1,3 +1,4 @@
+import { useCallback, useMemo, useState } from "react";
 import {
   Download,
   FileCheck,
@@ -16,6 +17,7 @@ import {
 
 import { useSelector } from "react-redux";
 import SearchInput from "../../../../../shared/ui/components/SearchInput";
+import CustomDropdown from "../../../../../shared/ui/components/dropdown/CustomDropdown";
 
 const CATEGORY_ICONS = {
   documents: FileText,
@@ -32,6 +34,10 @@ const formatFileSize = (bytes = 0) => {
 
 const RecentDocuments = ({
   documents = [],
+  activeCategory = "all",
+  onSelectCategory,
+  byCategory = {},
+  totalDocuments = 0,
   search = "",
   setSearch,
   isLoading = false,
@@ -46,9 +52,51 @@ const RecentDocuments = ({
   const currentUser = useSelector((store) => store.auth.employee);
   const currentUserId = currentUser?._id ?? currentUser?.id;
   const isAdmin = currentUser?.role === "admin";
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+
+  const toggleCategoryDropdown = useCallback(() => {
+    setIsCategoryOpen((prev) => !prev);
+  }, []);
+
+  const closeCategoryDropdown = useCallback(() => {
+    setIsCategoryOpen(false);
+  }, []);
+
+  const categoryOptions = useMemo(() => {
+    const items = [
+      { value: "all", name: "All Categories", count: totalDocuments ?? 0 },
+      { value: "documents", name: "Documents", count: byCategory.documents ?? 0 },
+      {
+        value: "spreadsheets",
+        name: "Spreadsheets",
+        count: byCategory.spreadsheets ?? 0,
+      },
+      {
+        value: "presentations",
+        name: "Presentations",
+        count: byCategory.presentations ?? 0,
+      },
+      { value: "media", name: "Media & Assets", count: byCategory.media ?? 0 },
+    ];
+
+    return items.map((item) => ({
+      value: item.value,
+      label: (
+        <span className="inline-flex items-center gap-2">
+          <span>{item.name}</span>
+          <span className="rounded-md bg-(--bg-main) px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-(--text-muted)">
+            {item.count}
+          </span>
+        </span>
+      ),
+    }));
+  }, [byCategory, totalDocuments]);
+
+  const hasActiveFilter = Boolean(search.trim()) || activeCategory !== "all";
+
   return (
     <section className="rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5">
-      <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-base sm:text-lg font-semibold text-(--text-primary)">
@@ -64,14 +112,27 @@ const RecentDocuments = ({
           </p>
         </div>
 
-        <div className="w-full sm:max-w-xs">
-          <SearchInput
-            Inputplaceholder="Search documents..."
-            ariaLabel="Search documents"
-            searchValue={search}
-            onChangeHandler={setSearch}
-            variant="full"
-          />
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+          <div className="w-full sm:w-64">
+            <SearchInput
+              Inputplaceholder="Search documents..."
+              ariaLabel="Search documents"
+              searchValue={search}
+              onChangeHandler={setSearch}
+              variant="full"
+            />
+          </div>
+
+          <div className="shrink-0">
+            <CustomDropdown
+              value={activeCategory}
+              onChange={onSelectCategory}
+              options={categoryOptions}
+              isOpen={isCategoryOpen}
+              onToggle={toggleCategoryDropdown}
+              onClose={closeCategoryDropdown}
+            />
+          </div>
         </div>
       </div>
 
@@ -102,16 +163,29 @@ const RecentDocuments = ({
           </div>
 
           <h3 className="text-sm font-semibold text-(--text-secondary)">
-            {search.trim() ? "No matching documents found" : "No documents uploaded yet"}
+            {hasActiveFilter
+              ? "No matching documents found"
+              : "No documents uploaded yet"}
           </h3>
 
           <p className="mt-1.5 sm:mt-2 max-w-sm text-xs leading-5 text-(--text-muted)">
-            {search.trim()
-              ? "Try a different keyword or clear the active category filter."
+            {hasActiveFilter
+              ? "Try a different keyword or switch back to All Categories."
               : "Upload PDFs, spreadsheets, slides, or media assets to share them securely with your team."}
           </p>
 
-          {!search.trim() && (
+          {hasActiveFilter ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                onSelectCategory?.("all");
+              }}
+              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-(--border-color) bg-(--bg-main) px-4 py-2 text-xs font-semibold text-(--text-primary) transition hover:bg-(--bg-hover)"
+            >
+              <span>Reset Filters</span>
+            </button>
+          ) : (
             <button
               type="button"
               onClick={onOpenUpload}
