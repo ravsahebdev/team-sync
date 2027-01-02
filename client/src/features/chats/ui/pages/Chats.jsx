@@ -4,6 +4,7 @@ import PageHeader from "../../../../shared/ui/components/PageHeader";
 import useChats from "../../hooks/useChats";
 import ChatCategories from "../components/ChatCategories";
 import ChatFooterInfo from "../components/ChatFooterInfo";
+import ChatSkeleton from "../components/ChatSkeleton";
 import ChatWindow from "../components/ChatWindow";
 import NewConversationModal from "../components/NewConversationModal";
 import RecentConversations from "../components/RecentConversations";
@@ -39,6 +40,10 @@ const Chats = () => {
     onlineCount,
     socketConnected,
   } = useChats();
+
+  if (isConversationsLoading) {
+    return <ChatSkeleton />;
+  }
 
   return (
     <main className="space-y-4 sm:space-y-5.5 pb-6 sm:pb-8">
