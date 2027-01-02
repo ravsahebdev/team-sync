@@ -11,72 +11,70 @@ const {
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
-let createTaskController = asyncHandler(async (req, res) => {
-  let task = await createTaskService(req.body, req.employee._id);
+const createTaskController = asyncHandler(async (req, res) => {
+  const task = await createTaskService(req.body, req.employee._id);
 
   res.status(201).json(new ApiResponse(201, "Task created successfully", task));
 });
 
-let getAllTasksController = asyncHandler(async (req, res) => {
-  let result = await getAllTasksService(req.query, req.employee);
+const getAllTasksController = asyncHandler(async (req, res) => {
+  const result = await getAllTasksService(req.query, req.employee);
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Task fetched successfully", result));
+    .json(new ApiResponse(200, "Tasks fetched successfully", result));
 });
 
-let singleTaskController = asyncHandler(async (req, res) => {
-  let task = await singleTaskService(req.params.taskId);
+const singleTaskController = asyncHandler(async (req, res) => {
+  const task = await singleTaskService(req.params.taskId, req.employee);
 
   res.status(200).json(new ApiResponse(200, "Task fetched successfully", task));
 });
 
-let updateTaskStatusController = asyncHandler(async (req, res) => {
-  let { status } = req.body;
+const updateTaskStatusController = asyncHandler(async (req, res) => {
+  const { status } = req.body;
 
-  let updatedTask = await updateTaskService(
+  const updatedTask = await updateTaskService(
     req.params.taskId,
     status,
-    req.employee
+    req.employee,
   );
   res
     .status(200)
     .json(
-      new ApiResponse(200, "Task status updated successfully", updatedTask)
+      new ApiResponse(200, "Task status updated successfully", updatedTask),
     );
 });
 
-let deleteTaskController = asyncHandler(async (req, res) => {
+const deleteTaskController = asyncHandler(async (req, res) => {
   await deleteTaskService(req.params.taskId);
 
   res.status(200).json(new ApiResponse(200, "Task deleted successfully"));
 });
 
-let assignTaskController = asyncHandler(async (req, res) => {
-  let { assignedTo } = req.body;
+const assignTaskController = asyncHandler(async (req, res) => {
+  const { assignedTo } = req.body;
 
-  let task = await assignTaskService(req.params.taskId, assignedTo);
+  const task = await assignTaskService(req.params.taskId, assignedTo);
 
   res
     .status(200)
     .json(new ApiResponse(200, "Task assigned successfully", task));
 });
 
-let kanbanController = asyncHandler(async (req, res) => {
-  console.log("------------------debug reached--------------------------");
-
-  let tasks = await kanbanService(req.employee);
+const kanbanController = asyncHandler(async (req, res) => {
+  const tasks = await kanbanService(req.employee);
 
   res.status(200).json(new ApiResponse(200, "Kanban tasks fetched", tasks));
 });
 
-let analyticsController = asyncHandler(async (req, res) => {
-  let analytics = await taskAnalyticService(req.employee);
+const analyticsController = asyncHandler(async (req, res) => {
+  const analytics = await taskAnalyticService(req.employee);
 
   res
     .status(200)
     .json(
-      new ApiResponse(200, "Task analytics fetched successfully", analytics)
+      new ApiResponse(200, "Task analytics fetched successfully", analytics),
     );
 });
 

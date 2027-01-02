@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const Employee = require("../models/employee.model");
 
-
 const authMiddleware = async (req, res, next) => {
   try {
     const accessToken = req.cookies.accessToken;
@@ -16,13 +15,20 @@ const authMiddleware = async (req, res, next) => {
     const decoded = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET);
 
     const employee = await Employee.findById(decoded.empId).select(
-      "-password"
+      "-password -refreshToken",
     );
 
     if (!employee) {
       return res.status(401).json({
         success: false,
         message: "Employee not found",
+      });
+    }
+
+    if (employee.status === "inactive") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is inactive. Please contact your administrator.",
       });
     }
 

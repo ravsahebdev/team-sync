@@ -35,16 +35,7 @@ const employeeSchema = new mongoose.Schema(
 
     department: {
       type: String,
-      enum: [
-        "sales",
-        "marketing",
-        "hr",
-        "developer",
-        "administrative",
-        "common",
-        "security",
-        "management"
-      ],
+      trim: true,
       default: "common",
     },
 

@@ -11,8 +11,8 @@ const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
 // all employee controller
-let getAllEmployeeController = asyncHandler(async (req, res) => {
-  let result = await allEmployeeService(req.query);
+const getAllEmployeeController = asyncHandler(async (req, res) => {
+  const result = await allEmployeeService(req.query);
 
   res
     .status(200)
@@ -20,22 +20,25 @@ let getAllEmployeeController = asyncHandler(async (req, res) => {
 });
 
 // upload employee profile avatar
-let uploadProfileController = asyncHandler(async (req, res) => {
-  if (!req.file) throw new ApiError(400, "file is required");
+const uploadProfileController = asyncHandler(async (req, res) => {
+  if (!req.file) throw new ApiError(400, "File is required");
 
-  let result = await uploadFileService(req.file);
+  const result = await uploadFileService(req.file);
 
   req.employee.avatar = result.url;
   await req.employee.save();
 
   res
     .status(200)
-    .json(new ApiResponse(200, "profile uploaded", { avatar: result.url }));
+    .json(new ApiResponse(200, "Profile uploaded", { avatar: result.url }));
 });
 
 // get single employee controller
-let getSingleEmployeeController = asyncHandler(async (req, res) => {
-  let { employee } = await singleEmployeeService(req.params.empId);
+const getSingleEmployeeController = asyncHandler(async (req, res) => {
+  const { employee } = await singleEmployeeService(
+    req.params.empId,
+    req.employee,
+  );
 
   res
     .status(200)
@@ -43,8 +46,8 @@ let getSingleEmployeeController = asyncHandler(async (req, res) => {
 });
 
 // create employee controller
-let createEmployeeController = asyncHandler(async (req, res) => {
-  let { employee } = await createEmployeeService(req.body);
+const createEmployeeController = asyncHandler(async (req, res) => {
+  const { employee } = await createEmployeeService(req.body);
 
   res
     .status(201)
@@ -52,17 +55,21 @@ let createEmployeeController = asyncHandler(async (req, res) => {
 });
 
 // update employee
-let updateEmployeeController = asyncHandler(async (req, res) => {
-  let { employee } = await updateEmployeeService(req.params.empId, req.body);
+const updateEmployeeController = asyncHandler(async (req, res) => {
+  const { employee } = await updateEmployeeService(
+    req.params.empId,
+    req.body,
+    req.employee,
+  );
 
-  res.status(200).json(new ApiResponse(200, "employee updated", employee));
+  res.status(200).json(new ApiResponse(200, "Employee updated", employee));
 });
 
 // delete employee
-let deleteEmployeeController = asyncHandler(async (req, res) => {
-  await deleteEmployeeService(req.params.empId);
+const deleteEmployeeController = asyncHandler(async (req, res) => {
+  await deleteEmployeeService(req.params.empId, req.employee);
 
-  res.status(200).json(new ApiResponse(200, "employee deleted"));
+  res.status(200).json(new ApiResponse(200, "Employee deleted"));
 });
 
 module.exports = {

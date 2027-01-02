@@ -1,57 +1,84 @@
+const mongoose = require("mongoose");
 const Employee = require("../models/employee.model");
+const Department = require("../models/department.model");
 const ApiError = require("../utils/ApiError");
 
-let allEmployeeService = async (query) => {
-  let page = Number(query.page) || 1;
-  let limit = Number(query.limit) || 20;
+const ALLOWED_ROLES = new Set(["admin", "employee"]);
+const ALLOWED_STATUSES = new Set(["active", "inactive"]);
 
-  let skip = (page - 1) * limit;
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const assertValidObjectId = (id, label = "employee ID") => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, `Invalid ${label}`);
+  }
+};
+
+const sanitizeEmployee = (employee) => {
+  const safeEmployee =
+    typeof employee.toObject === "function"
+      ? employee.toObject()
+      : { ...employee };
+  delete safeEmployee.password;
+  delete safeEmployee.refreshToken;
+  return safeEmployee;
+};
+
+const allEmployeeService = async (query = {}) => {
+  const parsedPage = Number.parseInt(query.page, 10);
+  const parsedLimit = Number.parseInt(query.limit, 10);
+
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const limit =
+    Number.isInteger(parsedLimit) && parsedLimit > 0
+      ? Math.min(parsedLimit, 1000)
+      : 20;
+
+  const skip = (page - 1) * limit;
 
   // FILTER VALUES
-  let search = query.search || "";
-  let role = query.role || "";
-  let department = query.department || "";
-  let status = query.status || "";
+  const search = typeof query.search === "string" ? query.search.trim() : "";
+  const role = typeof query.role === "string" ? query.role.trim() : "";
+  const department =
+    typeof query.department === "string" ? query.department.trim() : "";
+  const status = typeof query.status === "string" ? query.status.trim() : "";
 
   // DYNAMIC FILTER OBJECT
-  let filter = {};
+  const filter = {};
 
-  // SEARCH FILTER
   if (search) {
     filter.name = {
-      $regex: search,
+      $regex: escapeRegex(search),
       $options: "i",
     };
   }
 
-  // ROLE FILTER
   if (role) {
     filter.role = role;
   }
 
-  // DEPARTMENT FILTER
   if (department) {
-    filter.department = department;
+    filter.department = {
+      $regex: `^${escapeRegex(department)}$`,
+      $options: "i",
+    };
   }
 
-  // STATUS FILTER
   if (status) {
     filter.status = status;
   }
 
-  // FETCH EMPLOYEES
-  let employees = await Employee.find(filter)
-    .select("-password")
-    .skip(skip)
-    .limit(limit)
-    .sort({ createdAt: -1 });
-
-  // TOTAL COUNT
-  let totalEmployees = await Employee.countDocuments(filter);
+  const [employees, totalEmployees] = await Promise.all([
+    Employee.find(filter)
+      .select("-password -refreshToken")
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 }),
+    Employee.countDocuments(filter),
+  ]);
 
   return {
     employees,
-
     pagination: {
       total: totalEmployees,
       page,
@@ -61,55 +88,197 @@ let allEmployeeService = async (query) => {
   };
 };
 
-let singleEmployeeService = async (empId) => {
-  if (!empId) throw new ApiError(404, "employee id not found");
+const singleEmployeeService = async (empId, currentUser) => {
+  if (!empId) throw new ApiError(400, "Employee ID is required");
+  assertValidObjectId(empId, "employee ID");
 
-  let employee = await Employee.findById(empId);
+  if (
+    currentUser &&
+    currentUser.role !== "admin" &&
+    String(currentUser._id) !== String(empId)
+  ) {
+    throw new ApiError(403, "Access denied. Insufficient permissions");
+  }
 
-  if (!employee) throw new ApiError(404, "Employee not exists");
+  const employee = await Employee.findById(empId).select(
+    "-password -refreshToken",
+  );
+
+  if (!employee) throw new ApiError(404, "Employee not found");
 
   return {
     employee,
   };
 };
 
-let createEmployeeService = async (data) => {
-  if (!data) throw new ApiError(400, "all fields are required");
+const createEmployeeService = async (data = {}) => {
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  const email =
+    typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+  const password = typeof data.password === "string" ? data.password : "";
 
-  let existingEmployee = await Employee.findOne({
-    email: data.email,
-  });
+  if (!name || !email || !password) {
+    throw new ApiError(400, "Name, email, and password are required");
+  }
 
-  if (existingEmployee)
+  if (password.length < 6) {
+    throw new ApiError(400, "Password must be at least 6 characters");
+  }
+
+  const role = data.role !== undefined ? String(data.role).trim() : "employee";
+  if (!ALLOWED_ROLES.has(role)) {
+    throw new ApiError(400, "Invalid role");
+  }
+
+  const status =
+    data.status !== undefined ? String(data.status).trim() : "active";
+  if (!ALLOWED_STATUSES.has(status)) {
+    throw new ApiError(400, "Invalid status");
+  }
+
+  const department =
+    typeof data.department === "string" && data.department.trim()
+      ? data.department.trim()
+      : "common";
+
+  const avatar = typeof data.avatar === "string" ? data.avatar.trim() : "";
+
+  const existingEmployee = await Employee.findOne({ email });
+  if (existingEmployee) {
     throw new ApiError(409, "Employee already exists with this email");
+  }
 
-  let employee = await Employee.create(data);
+  try {
+    const employee = await Employee.create({
+      name,
+      email,
+      password,
+      role,
+      department,
+      status,
+      avatar,
+    });
 
-  return {
-    employee,
-  };
+    return {
+      employee: sanitizeEmployee(employee),
+    };
+  } catch (error) {
+    if (error?.code === 11000) {
+      throw new ApiError(409, "Employee already exists with this email");
+    }
+    throw error;
+  }
 };
 
-let updateEmployeeService = async (empId, data) => {
-  let employee = await Employee.findByIdAndUpdate(empId, data, {
-    new: true,
-  }).select("-password");
+const updateEmployeeService = async (empId, data = {}, currentUser) => {
+  assertValidObjectId(empId, "employee ID");
+
+  const isSelf = currentUser && String(currentUser._id) === String(empId);
+  const updateFields = {};
+
+  if (data.name !== undefined) {
+    const name = typeof data.name === "string" ? data.name.trim() : "";
+    if (!name) throw new ApiError(400, "Employee name is required");
+    updateFields.name = name;
+  }
+
+  if (data.email !== undefined) {
+    const email =
+      typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+    if (!email) throw new ApiError(400, "Email is required");
+
+    const duplicate = await Employee.findOne({
+      _id: { $ne: empId },
+      email,
+    });
+    if (duplicate) {
+      throw new ApiError(409, "Employee already exists with this email");
+    }
+
+    updateFields.email = email;
+  }
+
+  if (data.role !== undefined) {
+    const role = String(data.role).trim();
+    if (!ALLOWED_ROLES.has(role)) {
+      throw new ApiError(400, "Invalid role");
+    }
+    if (isSelf && role !== currentUser.role) {
+      throw new ApiError(400, "You cannot change your own role");
+    }
+    updateFields.role = role;
+  }
+
+  if (data.status !== undefined) {
+    const status = String(data.status).trim();
+    if (!ALLOWED_STATUSES.has(status)) {
+      throw new ApiError(400, "Invalid status");
+    }
+    if (isSelf && status === "inactive") {
+      throw new ApiError(400, "You cannot deactivate your own account");
+    }
+    updateFields.status = status;
+    if (status === "inactive") {
+      updateFields.refreshToken = "";
+    }
+  }
+
+  if (data.department !== undefined) {
+    const department =
+      typeof data.department === "string" ? data.department.trim() : "";
+    updateFields.department = department || "common";
+  }
+
+  if (data.avatar !== undefined) {
+    updateFields.avatar =
+      typeof data.avatar === "string" ? data.avatar.trim() : "";
+  }
+
+  try {
+    const employee = await Employee.findByIdAndUpdate(
+      empId,
+      { $set: updateFields },
+      { new: true, runValidators: true },
+    ).select("-password -refreshToken");
+
+    if (!employee) {
+      throw new ApiError(404, "Employee not found");
+    }
+
+    return {
+      employee,
+    };
+  } catch (error) {
+    if (error?.code === 11000) {
+      throw new ApiError(409, "Employee already exists with this email");
+    }
+    throw error;
+  }
+};
+
+const deleteEmployeeService = async (empId, currentUser) => {
+  assertValidObjectId(empId, "employee ID");
+
+  if (currentUser && String(currentUser._id) === String(empId)) {
+    throw new ApiError(400, "You cannot delete your own account");
+  }
+
+  const employee = await Employee.findByIdAndDelete(empId);
 
   if (!employee) {
     throw new ApiError(404, "Employee not found");
   }
 
-  return {
-    employee,
-  };
-};
-
-let deleteEmployeeService = async (empId) => {
-  let employee = await Employee.findByIdAndDelete(empId);
-
-  if (!employee) {
-    throw new ApiError(404, "Employee not found");
-  }
+  await Promise.all([
+    Department.updateMany(
+      { employees: employee._id },
+      { $pull: { employees: employee._id } },
+    ),
+    Department.updateMany(
+      { manager: employee._id },
+      { $set: { manager: null } },
+    ),
+  ]);
 
   return null;
 };
