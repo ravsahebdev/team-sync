@@ -204,9 +204,7 @@ const useDepartmentForm = () => {
             if (activeDepartmentIdRef.current !== targetDepartmentId) return;
             setShowErrorModal(false);
             setMutationError(null);
-            setFormData(mapDepartmentToFormData(null));
-            setSearch("");
-            navigate("/home/department", { replace: true, state: null });
+            navigate("/home/all-departments", { replace: true });
           },
           onError: (error) => {
             if (activeDepartmentIdRef.current !== targetDepartmentId) return;
