@@ -37,7 +37,7 @@ const DashboardLayout = () => {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] min-h-screen lg:grid lg:grid-cols-[1fr_minmax(0,7fr)]">
+    <div className="mx-auto w-full max-w-[2000px] min-h-screen lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
       <aside className="lg:self-start lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-gray-500 lg:pt-2 lg:px-0.5">
         <AsideNav isOpen={isAsideOpen} closeAside={closeAside} />
       </aside>
