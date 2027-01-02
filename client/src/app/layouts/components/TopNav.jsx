@@ -1,8 +1,8 @@
 import { Bell, CircleUserRound, Menu } from "lucide-react";
-import SearchInput from "../../../shared/ui/components/SearchInput";
 import TeamSyncLogo from "../../../assets/TeamSync_Logo.png";
 import { Link } from "react-router";
 import useUnreadNotificationCount from "../../../features/notifications/hooks/useUnreadNotificationCount";
+import GlobalSearch from "./GlobalSearch";
 
 const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
   const unreadCount = useUnreadNotificationCount();
@@ -17,11 +17,9 @@ const TopNav = ({ topSearch, setTopSearch, toggleAside }) => {
       </div>
 
       <div className="hidden lg:flex">
-        <SearchInput
-          Inputplaceholder="Search workspace..."
+        <GlobalSearch
           searchValue={topSearch}
           onChangeHandler={setTopSearch}
-          variant="gray"
         />
       </div>
 

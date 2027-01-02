@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { useSelector } from "react-redux";
 import SearchInput from "../../../../../shared/ui/components/SearchInput";
 
 const CATEGORY_ICONS = {
@@ -42,6 +43,9 @@ const RecentDocuments = ({
   onDownload,
   onDelete,
 }) => {
+  const currentUser = useSelector((store) => store.auth.employee);
+  const currentUserId = currentUser?._id ?? currentUser?.id;
+  const isAdmin = currentUser?.role === "admin";
   return (
     <section className="rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) p-3.5 sm:p-5">
       <div className="mb-4 sm:mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -183,15 +187,19 @@ const RecentDocuments = ({
                     <span>{isDownloading ? "Downloading..." : "Download"}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onDelete(doc)}
-                    aria-label={`Delete ${doc.title}`}
-                    title="Delete document"
-                    className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-(--border-color) bg-(--bg-surface) text-(--text-muted) transition hover:border-red-500/40 hover:text-red-400"
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                  </button>
+                  {(isAdmin ||
+                    String(doc.uploadedBy?._id || doc.uploadedBy) ===
+                      String(currentUserId)) && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(doc)}
+                      aria-label={`Delete ${doc.title}`}
+                      title="Delete document"
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-(--border-color) bg-(--bg-surface) text-(--text-muted) transition hover:border-red-500/40 hover:text-red-400"
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </li>
             );

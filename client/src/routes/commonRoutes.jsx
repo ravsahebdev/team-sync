@@ -1,5 +1,6 @@
 import Chats from "../features/chats/ui/pages/Chats";
 import DashboardPage from "../features/dashboard/ui/pages/DashboardPage";
+import Document from "../features/admin-module/documents/ui/pages/Document";
 import Attendance from "../features/employee-module/attendance/ui/pages/Attendance";
 import Notifications from "../features/notifications/ui/pages/Notifications";
 import MyProfile from "../features/profile/ui/pages/MyProfile";
@@ -29,5 +30,9 @@ export let commonRoutes = [
   {
     path: "attendance",
     element: <Attendance />,
+  },
+  {
+    path: "document",
+    element: <Document />,
   },
 ];

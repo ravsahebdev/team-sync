@@ -11,6 +11,7 @@ let notificationRoutes = require("./routes/notification.routes");
 let attendanceRoutes = require("./routes/attendance.routes");
 let documentRoutes = require("./routes/document.routes");
 let chatRoutes = require("./routes/chat.routes");
+let searchRoutes = require("./routes/search.routes");
 const errorMiddleware = require("./middlewares/error.middleware");
 const { isAllowedOrigin } = require("./socket/socketServer");
 const {
@@ -63,6 +64,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/chats", chatRoutes);
+app.use("/api/search", searchRoutes);
 
 app.use(errorMiddleware);
 

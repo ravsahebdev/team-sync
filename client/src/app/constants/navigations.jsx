@@ -31,6 +31,11 @@ export let employeeNavigation = [
     icon: CalendarCheck,
   },
   {
+    path: "/home/document",
+    title: "Documents",
+    icon: Files,
+  },
+  {
     path: "/home/setting",
     title: "Settings",
     icon: Settings,

@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import { Loader2, Upload, X } from "lucide-react";
 import { toast } from "react-toastify";
 
 import useModalFocus from "../../../../../shared/hooks/useModalFocus";
 
 const UploadDocumentModal = ({ isUploading, onClose, onUpload }) => {
+  const isAdmin = useSelector((store) => store.auth.employee?.role === "admin");
   const dialogRef = useRef(null);
   const titleInputRef = useRef(null);
 
@@ -169,12 +171,13 @@ const UploadDocumentModal = ({ isUploading, onClose, onUpload }) => {
               </label>
               <select
                 id="doc-visibility"
-                value={visibility}
+                value={isAdmin ? visibility : "team"}
+                disabled={!isAdmin}
                 onChange={(e) => setVisibility(e.target.value)}
-                className="min-h-10 w-full cursor-pointer rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-sm text-(--text-primary) outline-none focus:border-(--tertiary)"
+                className="min-h-10 w-full cursor-pointer rounded-xl border border-(--border-color) bg-(--bg-main) px-3 text-sm text-(--text-primary) outline-none focus:border-(--tertiary) disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <option value="team">Shared with Team</option>
-                <option value="admin">Admin Only</option>
+                {isAdmin && <option value="admin">Admin Only</option>}
               </select>
             </div>
           </div>
