@@ -1,11 +1,7 @@
-import React from "react";
+import MyProfile from "../../../../profile/ui/pages/MyProfile";
 
 const Profile = () => {
-  return (
-    <div>
-      <h1>Profile Page</h1>
-    </div>
-  );
+  return <MyProfile />;
 };
 
 export default Profile;

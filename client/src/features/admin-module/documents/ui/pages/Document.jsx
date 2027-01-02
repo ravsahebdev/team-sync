@@ -1,11 +1,38 @@
+import { Upload } from "lucide-react";
+
 import PageHeader from "../../../../../shared/ui/components/PageHeader";
+import DeleteConfirmModal from "../../../../../shared/ui/components/modals/DeleteConfirmModal";
+import useDocuments from "../../hooks/useDocuments";
 import DocumentCategories from "../components/DocumentCategories";
 import DocumentFooterInfo from "../components/DocumentFooterInfo";
 import DocumentStats from "../components/DocumentStats";
-import DocumentWelcome from "../components/DocumentWelcome";
 import RecentDocuments from "../components/RecentDocuments";
+import UploadDocumentModal from "../components/UploadDocumentModal";
 
 const Document = () => {
+  const {
+    documents,
+    stats,
+    activeCategory,
+    setActiveCategory,
+    search,
+    setSearch,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    isUploadOpen,
+    setIsUploadOpen,
+    handleUpload,
+    isUploading,
+    downloadingId,
+    handleDownload,
+    docToDelete,
+    setDocToDelete,
+    handleConfirmDelete,
+    isDeleting,
+  } = useDocuments();
+
   return (
     <main className="space-y-4 sm:space-y-5.5 pb-6 sm:pb-8">
       {/* Page Header */}
@@ -17,24 +44,59 @@ const Document = () => {
           vw="full"
         />
 
-        <div className="flex w-fit shrink-0 items-center gap-2 rounded-full border border-(--tertiary)/30 bg-(--tertiary)/10 px-3.5 py-1.5 sm:px-4 sm:py-2">
-          <span className="size-2 shrink-0 rounded-full bg-(--tertiary)" />
-
-          <span className="whitespace-nowrap text-xs font-semibold text-(--tertiary)">
-            Coming Soon
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsUploadOpen(true)}
+          className="inline-flex w-fit shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-(--primary-button-bg) px-4 py-2.5 text-xs font-semibold text-(--primary-button-text) transition hover:opacity-90 sm:text-sm"
+        >
+          <Upload size={16} aria-hidden="true" />
+          <span className="whitespace-nowrap">Upload Document</span>
+        </button>
       </div>
 
-      <DocumentStats />
+      <DocumentStats stats={stats} />
 
-      <DocumentCategories />
+      <DocumentCategories
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+        byCategory={stats.byCategory}
+      />
 
-      <RecentDocuments />
-
-      <DocumentWelcome />
+      <RecentDocuments
+        documents={documents}
+        search={search}
+        setSearch={setSearch}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={refetch}
+        onOpenUpload={() => setIsUploadOpen(true)}
+        downloadingId={downloadingId}
+        onDownload={handleDownload}
+        onDelete={setDocToDelete}
+      />
 
       <DocumentFooterInfo />
+
+      {isUploadOpen && (
+        <UploadDocumentModal
+          isUploading={isUploading}
+          onClose={() => setIsUploadOpen(false)}
+          onUpload={handleUpload}
+        />
+      )}
+
+      {docToDelete && (
+        <DeleteConfirmModal
+          title="Delete Document"
+          itemName={docToDelete.title}
+          isDeleting={isDeleting}
+          onClose={() => {
+            if (!isDeleting) setDocToDelete(null);
+          }}
+          onConfirm={handleConfirmDelete}
+        />
+      )}
     </main>
   );
 };

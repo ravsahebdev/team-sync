@@ -70,6 +70,11 @@ export let adminNavigation = [
     icon: Users,
   },
   {
+    path: "/home/attendance",
+    title: "Attendance",
+    icon: CalendarCheck,
+  },
+  {
     path: "/home/document",
     title: "Documents",
     icon: Files,

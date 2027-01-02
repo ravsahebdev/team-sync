@@ -14,6 +14,7 @@ dist-ssr
 .env
 .env.*
 *.local
+server/uploads
 
 # Editor directories and files
 .vscode/*

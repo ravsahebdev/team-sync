@@ -25,7 +25,7 @@ const errorMiddleware = (err, req, res, next) => {
     statusCode = 400;
     message =
       err.code === "LIMIT_FILE_SIZE"
-        ? "File size exceeds the 5MB limit"
+        ? "File size exceeds the maximum allowed limit"
         : err.message;
   }
 

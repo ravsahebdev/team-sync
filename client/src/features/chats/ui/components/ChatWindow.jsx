@@ -1,0 +1,222 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Loader2,
+  MessagesSquare,
+  Plus,
+  Send,
+  Users,
+} from "lucide-react";
+import { getInitials } from "../../../../shared/utils/getInitials";
+
+const formatMsgTime = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
+
+const ChatWindow = ({
+  conversation,
+  currentUserId,
+  messages = [],
+  isLoading = false,
+  onlineSet,
+  typingInfo,
+  onSendMessage,
+  isSending = false,
+  onTyping,
+  onBack,
+  onOpenNewChat,
+}) => {
+  const [draft, setDraft] = useState("");
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, typingInfo?.name]);
+
+  if (!conversation) {
+    return (
+      <section className="flex min-h-105 flex-1 flex-col items-center justify-center px-5 py-12 text-center">
+        <div className="mb-4 flex size-16 items-center justify-center rounded-2xl border border-(--tertiary)/20 bg-(--tertiary)/10 text-(--tertiary)">
+          <MessagesSquare size={28} aria-hidden="true" />
+        </div>
+        <h2 className="text-base font-bold text-(--text-primary) sm:text-lg">
+          Select a conversation
+        </h2>
+        <p className="mt-1.5 max-w-sm text-xs leading-5 text-(--text-muted) sm:text-sm">
+          Choose an existing chat on the left or start a new direct message or
+          team group conversation.
+        </p>
+        <button
+          type="button"
+          onClick={onOpenNewChat}
+          className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-(--primary-button-bg) px-4 py-2.5 text-xs font-semibold text-(--primary-button-text) transition hover:opacity-90"
+        >
+          <Plus size={15} aria-hidden="true" />
+          <span>Start New Conversation</span>
+        </button>
+      </section>
+    );
+  }
+
+  const isGroup = conversation.type === "group";
+  const other = !isGroup
+    ? (conversation.participants || []).find(
+        (p) => String(p._id) !== String(currentUserId),
+      )
+    : null;
+  const headerTitle = isGroup
+    ? conversation.name
+    : other?.name || "Direct Message";
+  const isOtherOnline = other ? onlineSet.has(String(other._id)) : false;
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!draft.trim() || isSending) return;
+    onSendMessage(draft);
+    setDraft("");
+  };
+
+  return (
+    <section className="flex min-h-115 max-h-145 flex-1 flex-col">
+      {/* Chat Header */}
+      <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to conversations"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-(--border-color) bg-(--bg-main) text-(--text-secondary) lg:hidden"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+
+          <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-(--tertiary)/15 text-xs font-bold text-(--tertiary)">
+            {isGroup ? (
+              <Users size={18} aria-hidden="true" />
+            ) : (
+              <span>{getInitials(headerTitle)}</span>
+            )}
+            {isOtherOnline && (
+              <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-(--bg-surface) bg-emerald-500" />
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold text-(--text-primary) sm:text-base">
+              {headerTitle}
+            </h2>
+            <p className="truncate text-xs text-(--text-muted)">
+              {isGroup
+                ? `${conversation.participants?.length || 0} members`
+                : isOtherOnline
+                  ? "Online"
+                  : other?.department || "Offline"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages Feed */}
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
+        {isLoading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((row) => (
+              <div key={row} className="h-12 w-2/3 rounded-xl skeleton-shimmer" />
+            ))}
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex h-full flex-col items-center justify-center py-10 text-center text-xs text-(--text-muted)">
+            No messages yet. Say hello to start the conversation!
+          </div>
+        ) : (
+          messages.map((msg) => {
+            const senderId = String(msg.sender?._id || msg.sender);
+            const isMine = senderId === String(currentUserId);
+
+            return (
+              <div
+                key={msg._id}
+                className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
+              >
+                {!isMine && isGroup && msg.sender?.name && (
+                  <span className="mb-1 px-1 text-[11px] font-medium text-(--text-muted)">
+                    {msg.sender.name}
+                  </span>
+                )}
+
+                <div
+                  className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[70%] ${
+                    isMine
+                      ? "rounded-br-sm bg-(--primary-button-bg) text-(--primary-button-text)"
+                      : "rounded-bl-sm border border-(--border-color) bg-(--bg-main) text-(--text-primary)"
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                  <span
+                    className={`mt-1 block text-right text-[10px] tabular-nums ${
+                      isMine ? "text-white/75" : "text-(--text-muted)"
+                    }`}
+                  >
+                    {formatMsgTime(msg.createdAt)}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+
+        {typingInfo?.name && (
+          <p className="text-xs italic text-(--tertiary)">
+            {typingInfo.name} is typing...
+          </p>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Composer */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2.5 border-t border-(--border-color) p-3.5 sm:px-5"
+      >
+        <input
+          type="text"
+          aria-label="Type a message"
+          value={draft}
+          maxLength={2000}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            onTyping();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              handleSubmit(e);
+            }
+          }}
+          placeholder="Type your message..."
+          className="min-h-11 flex-1 rounded-xl border border-(--border-color) bg-(--bg-main) px-4 text-sm text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none focus:border-(--tertiary)"
+        />
+
+        <button
+          type="submit"
+          disabled={!draft.trim() || isSending}
+          aria-label="Send message"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-(--primary-button-bg) px-4 text-sm font-semibold text-(--primary-button-text) transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSending ? (
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Send size={16} aria-hidden="true" />
+          )}
+          <span className="hidden sm:inline">Send</span>
+        </button>
+      </form>
+    </section>
+  );
+};
+
+export default ChatWindow;

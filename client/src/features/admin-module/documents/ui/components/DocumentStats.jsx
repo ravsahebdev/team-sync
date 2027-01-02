@@ -6,34 +6,34 @@ import {
   FileClock,
 } from "lucide-react";
 
-const documentStats = [
-  {
-    title: "Total Documents",
-    value: "--",
-    subtitle: "All workspace files",
-    icon: Files,
-  },
-  {
-    title: "Shared Files",
-    value: "--",
-    subtitle: "Available to your team",
-    icon: FolderOpen,
-  },
-  {
-    title: "Team Access",
-    value: "--",
-    subtitle: "Collaborating members",
-    icon: Users,
-  },
-  {
-    title: "Recent Uploads",
-    value: "--",
-    subtitle: "Recently added files",
-    icon: FileClock,
-  },
-];
+const DocumentStats = ({ stats }) => {
+  const documentStats = [
+    {
+      title: "Total Documents",
+      value: stats?.totalDocuments ?? "--",
+      subtitle: "All workspace files",
+      icon: Files,
+    },
+    {
+      title: "Shared Files",
+      value: stats?.sharedFiles ?? "--",
+      subtitle: "Available to your team",
+      icon: FolderOpen,
+    },
+    {
+      title: "Team Access",
+      value: stats?.teamAccess ?? "--",
+      subtitle: "Collaborating members",
+      icon: Users,
+    },
+    {
+      title: "Recent Uploads",
+      value: stats?.recentUploads ?? "--",
+      subtitle: "Added in last 7 days",
+      icon: FileClock,
+    },
+  ];
 
-const DocumentStats = () => {
   return (
     <section className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5 lg:gap-4">
       {documentStats.map((stat) => {
@@ -46,10 +46,14 @@ const DocumentStats = () => {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-                <Icon className="size-4.5 sm:size-5" />
+                <Icon className="size-4.5 sm:size-5" aria-hidden="true" />
               </div>
 
-              <ArrowUpRight size={17} className="shrink-0 text-(--text-muted)" />
+              <ArrowUpRight
+                size={17}
+                aria-hidden="true"
+                className="shrink-0 text-(--text-muted)"
+              />
             </div>
 
             <h2 className="mt-2.5 sm:mt-3 text-xl sm:text-2xl font-bold tabular-nums text-(--text-primary)">

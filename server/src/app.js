@@ -8,7 +8,11 @@ let dashboardRoutes = require("./routes/dashboard.routes");
 let tasksRoutes = require("./routes/tasks.routes");
 let departmentRoutes = require("./routes/departments.routes");
 let notificationRoutes = require("./routes/notification.routes");
+let attendanceRoutes = require("./routes/attendance.routes");
+let documentRoutes = require("./routes/document.routes");
+let chatRoutes = require("./routes/chat.routes");
 const errorMiddleware = require("./middlewares/error.middleware");
+const { isAllowedOrigin } = require("./socket/socketServer");
 const {
   swaggerUi,
   swaggerSpec,
@@ -23,13 +27,7 @@ app.use(cookieParser());
 app.use(
   cors({
     origin: function (origin, callback) {
-      const allowedOrigins = [
-        "https://walrus-app-xw4vh.ondigitalocean.app",
-        "http://localhost:5173",
-        "http://localhost:3000", // your production frontend
-        ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
-      ];
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
@@ -62,6 +60,9 @@ app.use("/api/tasks", tasksRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/documents", documentRoutes);
+app.use("/api/chats", chatRoutes);
 
 app.use(errorMiddleware);
 

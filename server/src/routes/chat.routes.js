@@ -1,0 +1,37 @@
+const express = require("express");
+const authMiddleware = require("../middlewares/auth.middleware");
+const {
+  getChatUsersController,
+  getConversationsController,
+  createDirectConversationController,
+  createGroupConversationController,
+  getMessagesController,
+  sendMessageController,
+} = require("../controllers/chat.controller");
+
+const router = express.Router();
+
+router.get("/users", authMiddleware, getChatUsersController);
+router.get("/conversations", authMiddleware, getConversationsController);
+router.post(
+  "/conversations/direct",
+  authMiddleware,
+  createDirectConversationController,
+);
+router.post(
+  "/conversations/group",
+  authMiddleware,
+  createGroupConversationController,
+);
+router.get(
+  "/conversations/:conversationId/messages",
+  authMiddleware,
+  getMessagesController,
+);
+router.post(
+  "/conversations/:conversationId/messages",
+  authMiddleware,
+  sendMessageController,
+);
+
+module.exports = router;
