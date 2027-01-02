@@ -55,7 +55,7 @@ const useMyTasks = () => {
     placeholderData: (prev) => prev,
   });
 
-  const { data: analyticsData } = useQuery({
+  const { data: analyticsData, isPending: isAnalyticsPending } = useQuery({
     queryKey: ["my-task-analytics"],
     queryFn: getMyTaskAnalyticsApi,
     staleTime: 60 * 1000,
@@ -136,6 +136,7 @@ const useMyTasks = () => {
     hasActiveFilters: Boolean(search || status || priority),
     resetFilters,
     isLoading: isPending && !taskListData,
+    isAnalyticsLoading: isAnalyticsPending && !analyticsData,
     isFetching,
     isError: isError && !taskListData,
     error,

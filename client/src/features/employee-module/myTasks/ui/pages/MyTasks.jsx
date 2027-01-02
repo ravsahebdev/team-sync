@@ -11,7 +11,10 @@ import {
 
 import PageHeader from "../../../../../shared/ui/components/PageHeader";
 import SearchInput from "../../../../../shared/ui/components/SearchInput";
+import StatsGrid from "../../../../../shared/ui/components/cards/StatsGrid";
+import StatsCard from "../../../../../shared/ui/components/cards/StatsCard";
 import useMyTasks from "../../hooks/useMyTasks";
+import MyTasksSkeleton from "../components/MyTasksSkeleton";
 
 const PRIORITY_STYLES = {
   high: "bg-red-500/15 text-red-400 border-red-500/25",
@@ -60,6 +63,7 @@ const MyTasks = () => {
     hasActiveFilters,
     resetFilters,
     isLoading,
+    isAnalyticsLoading,
     isFetching,
     isError,
     refetch,
@@ -67,28 +71,40 @@ const MyTasks = () => {
     handleStatusChange,
   } = useMyTasks();
 
-  const statCards = [
+  const taskStats = [
     {
-      label: "Total Assigned",
+      title: "Total Assigned",
       value: stats.total,
       icon: ClipboardList,
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
     },
     {
-      label: "To Do",
+      title: "To Do",
       value: stats.todo,
       icon: CircleDashed,
+      color: "text-orange-500",
+      bg: "bg-orange-500/10",
     },
     {
-      label: "In Progress",
+      title: "In Progress",
       value: stats.inProgress,
       icon: Clock,
+      color: "text-purple-500",
+      bg: "bg-purple-500/10",
     },
     {
-      label: "Completed",
+      title: "Completed",
       value: stats.completed,
       icon: CheckCircle2,
+      color: "text-green-500",
+      bg: "bg-green-500/10",
     },
   ];
+
+  if (isLoading || isAnalyticsLoading) {
+    return <MyTasksSkeleton />;
+  }
 
   return (
     <main className="w-full space-y-4 sm:space-y-5.5 pb-8">
@@ -98,29 +114,11 @@ const MyTasks = () => {
       />
 
       {/* Stats */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.label}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-4 sm:p-5"
-            >
-              <div>
-                <p className="text-xs font-medium text-(--text-muted)">
-                  {card.label}
-                </p>
-                <p className="mt-1.5 text-2xl font-bold text-(--text-primary) tabular-nums">
-                  {card.value}
-                </p>
-              </div>
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-                <Icon size={20} aria-hidden="true" />
-              </div>
-            </div>
-          );
-        })}
-      </section>
+      <StatsGrid>
+        {taskStats.map((stat) => (
+          <StatsCard key={stat.title} {...stat} />
+        ))}
+      </StatsGrid>
 
       {/* Toolbar */}
       <section className="flex flex-col gap-3 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
