@@ -39,10 +39,26 @@ export let demoLoginEmployee = createAsyncThunk(
 export let currentLoggedEmployee = createAsyncThunk(
   "auth/me",
   async (_, thunkApi) => {
-    try {
+    const fetchMe = async () => {
       let res = await axiosInstance.get("/auth/me");
       return res.data.user;
+    };
+
+    try {
+      return await fetchMe();
     } catch (error) {
+      const status = error?.response?.status;
+      const isTransient = !status || status >= 500;
+      if (isTransient) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        try {
+          return await fetchMe();
+        } catch (retryError) {
+          return thunkApi.rejectWithValue(
+            retryError.response?.data?.message || retryError.message,
+          );
+        }
+      }
       return thunkApi.rejectWithValue(
         error.response?.data?.message || error.message,
       );

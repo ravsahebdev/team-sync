@@ -38,7 +38,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     const employee = await Employee.findById(decoded.empId).select(
-      "-password -refreshToken",
+      "-password -refreshToken -refreshTokens",
     );
 
     if (!employee) {

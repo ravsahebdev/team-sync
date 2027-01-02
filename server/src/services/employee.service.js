@@ -23,6 +23,7 @@ const sanitizeEmployee = (employee) => {
       : { ...employee };
   delete safeEmployee.password;
   delete safeEmployee.refreshToken;
+  delete safeEmployee.refreshTokens;
   return safeEmployee;
 };
 
@@ -72,7 +73,7 @@ const allEmployeeService = async (query = {}) => {
 
   const [employees, totalEmployees] = await Promise.all([
     Employee.find(filter)
-      .select("-password -refreshToken")
+      .select("-password -refreshToken -refreshTokens")
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 }),
@@ -103,7 +104,7 @@ const singleEmployeeService = async (empId, currentUser) => {
   }
 
   const employee = await Employee.findById(empId).select(
-    "-password -refreshToken",
+    "-password -refreshToken -refreshTokens",
   );
 
   if (!employee) throw new ApiError(404, "Employee not found");
@@ -255,6 +256,7 @@ const updateEmployeeService = async (empId, data = {}, currentUser) => {
     updateFields.status = status;
     if (status === "inactive") {
       updateFields.refreshToken = "";
+      updateFields.refreshTokens = [];
     }
   }
 
@@ -274,7 +276,7 @@ const updateEmployeeService = async (empId, data = {}, currentUser) => {
       empId,
       { $set: updateFields },
       { new: true, runValidators: true },
-    ).select("-password -refreshToken");
+    ).select("-password -refreshToken -refreshTokens");
 
     if (!employee) {
       throw new ApiError(404, "Employee not found");

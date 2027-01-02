@@ -44,6 +44,11 @@ const employeeSchema = new mongoose.Schema(
       default: "",
     },
 
+    refreshTokens: {
+      type: [String],
+      default: [],
+    },
+
     status: {
       type: String,
       enum: ["active", "inactive"],

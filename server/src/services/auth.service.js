@@ -45,6 +45,8 @@ const normalizeNotificationPreferences = (prefs) => {
   }, {});
 };
 
+const MAX_ACTIVE_SESSIONS = 10;
+
 const sanitizeEmployee = (employee) => {
   const safeEmployee =
     typeof employee.toObject === "function"
@@ -52,10 +54,25 @@ const sanitizeEmployee = (employee) => {
       : { ...employee };
   delete safeEmployee.password;
   delete safeEmployee.refreshToken;
+  delete safeEmployee.refreshTokens;
   safeEmployee.notificationPreferences = normalizeNotificationPreferences(
     safeEmployee.notificationPreferences,
   );
   return safeEmployee;
+};
+
+const appendRefreshToken = (employee, newRefreshToken) => {
+  const existing = Array.isArray(employee.refreshTokens)
+    ? employee.refreshTokens.filter(Boolean)
+    : [];
+  if (employee.refreshToken && !existing.includes(employee.refreshToken)) {
+    existing.push(employee.refreshToken);
+  }
+  const next = [...existing.filter((t) => t !== newRefreshToken), newRefreshToken].slice(
+    -MAX_ACTIVE_SESSIONS,
+  );
+  employee.refreshToken = newRefreshToken;
+  employee.refreshTokens = next;
 };
 
 const loginService = async (email, password) => {
@@ -88,7 +105,7 @@ const loginService = async (email, password) => {
   const accessToken = generateAccessToken(employee._id);
   const refreshToken = generateRefreshToken(employee._id);
 
-  employee.refreshToken = refreshToken;
+  appendRefreshToken(employee, refreshToken);
   await employee.save();
 
   return {
@@ -126,7 +143,7 @@ const demoLoginService = async (role) => {
   const accessToken = generateAccessToken(employee._id);
   const refreshToken = generateRefreshToken(employee._id);
 
-  employee.refreshToken = refreshToken;
+  appendRefreshToken(employee, refreshToken);
   await employee.save();
 
   return {
@@ -150,11 +167,15 @@ const accessTokenService = async (refreshToken) => {
 
   const employee = await Employee.findById(decoded.empId);
 
-  if (
-    !employee ||
-    !employee.refreshToken ||
-    refreshToken !== employee.refreshToken
-  ) {
+  const storedTokens = Array.isArray(employee?.refreshTokens)
+    ? employee.refreshTokens
+    : [];
+  const hasMatchingToken =
+    Boolean(employee) &&
+    (storedTokens.includes(refreshToken) ||
+      (Boolean(employee.refreshToken) && refreshToken === employee.refreshToken));
+
+  if (!hasMatchingToken) {
     throw new ApiError(401, "Invalid refresh token");
   }
 
@@ -175,7 +196,20 @@ const accessTokenService = async (refreshToken) => {
 const logoutService = async (refreshToken) => {
   if (!refreshToken) return null;
 
-  await Employee.findOneAndUpdate({ refreshToken }, { refreshToken: "" });
+  const employee = await Employee.findOne({
+    $or: [{ refreshTokens: refreshToken }, { refreshToken }],
+  });
+
+  if (!employee) return null;
+
+  const remaining = (employee.refreshTokens || []).filter(
+    (token) => token && token !== refreshToken,
+  );
+  employee.refreshTokens = remaining;
+  if (employee.refreshToken === refreshToken) {
+    employee.refreshToken = remaining[remaining.length - 1] || "";
+  }
+  await employee.save();
 
   return null;
 };
@@ -216,6 +250,7 @@ const changePasswordService = async (empId, currentPassword, newPassword) => {
 
   employee.password = newPassword;
   employee.refreshToken = refreshToken;
+  employee.refreshTokens = [refreshToken];
   await employee.save();
 
   return {

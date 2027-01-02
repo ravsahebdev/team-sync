@@ -11,11 +11,22 @@ export const axiosInstance = axios.create({
   withCredentials: true,
 });
 
+const setRequestHeader = (config, name, value) => {
+  if (!config) return;
+  if (!config.headers) {
+    config.headers = {};
+  }
+  if (typeof config.headers.set === "function") {
+    config.headers.set(name, value);
+  } else {
+    config.headers[name] = value;
+  }
+};
+
 axiosInstance.interceptors.request.use((config) => {
   const token = getAccessToken();
-  if (token && !config.headers?.Authorization) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    setRequestHeader(config, "Authorization", `Bearer ${token}`);
   }
   return config;
 });
@@ -64,8 +75,7 @@ axiosInstance.interceptors.response.use(
       }).then(() => {
         const freshToken = getAccessToken();
         if (freshToken) {
-          originalReq.headers = originalReq.headers || {};
-          originalReq.headers.Authorization = `Bearer ${freshToken}`;
+          setRequestHeader(originalReq, "Authorization", `Bearer ${freshToken}`);
         }
         return axiosInstance(originalReq);
       });
@@ -85,18 +95,22 @@ axiosInstance.interceptors.response.use(
         refreshRes.data?.data?.accessToken;
       if (newAccessToken) {
         setAccessToken(newAccessToken);
-        originalReq.headers = originalReq.headers || {};
-        originalReq.headers.Authorization = `Bearer ${newAccessToken}`;
+        setRequestHeader(originalReq, "Authorization", `Bearer ${newAccessToken}`);
       }
 
       processQueue(null);
 
       return axiosInstance(originalReq);
     } catch (refreshError) {
-      clearAuthTokens();
+      const status = refreshError?.response?.status;
+      const isAuthRejected = status === 401 || status === 403;
+
+      if (isAuthRejected) {
+        clearAuthTokens();
+      }
       processQueue(refreshError);
 
-      if (!isRedirecting && window.location.pathname !== "/") {
+      if (isAuthRejected && !isRedirecting && window.location.pathname !== "/") {
         isRedirecting = true;
         window.location.replace("/");
       }
