@@ -11,6 +11,79 @@ import ProfileCard from "../components/ProfileCard";
 import MyProfileSkeleton from "../components/MyProfileSkeleton";
 import PageHeader from "../../../../shared/ui/components/PageHeader";
 
+const MAX_AVATAR_DIMENSION = 512;
+const MAX_PASSTHROUGH_GIF_BYTES = 500 * 1024;
+
+const optimizeAvatarImage = (file) =>
+  new Promise((resolve) => {
+    if (file.type === "image/gif" && file.size <= MAX_PASSTHROUGH_GIF_BYTES) {
+      resolve(file);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const scale = Math.min(
+          1,
+          MAX_AVATAR_DIMENSION / Math.max(img.width || 1, img.height || 1),
+        );
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const targetType = "image/webp";
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob || (blob.size >= file.size && file.size <= 1024 * 1024)) {
+              resolve(file);
+              return;
+            }
+            const mimeType = blob.type || "image/jpeg";
+            const ext =
+              mimeType === "image/webp"
+                ? "webp"
+                : mimeType === "image/png"
+                  ? "png"
+                  : "jpg";
+            resolve(
+              new File([blob], `avatar.${ext}`, {
+                type: mimeType,
+              }),
+            );
+          },
+          targetType,
+          0.85,
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+
 const MyProfile = () => {
   const { employee, isLoading } = useSelector((store) => store.auth);
 
@@ -48,11 +121,12 @@ const MyProfile = () => {
         return;
       }
 
-      const formData = new FormData();
-      formData.append("avatar", file);
-
       try {
         setUploading(true);
+
+        const optimizedFile = await optimizeAvatarImage(file);
+        const formData = new FormData();
+        formData.append("avatar", optimizedFile);
 
         const response = await mutateAsync(formData);
 

@@ -1,12 +1,33 @@
 const sendFiles = require("../config/imagekit");
 const ApiError = require("../utils/ApiError");
 
-let uploadFileService = async (file) => {
-  if (!file) throw new ApiError(404, "file not found");
+const MAX_INLINE_AVATAR_BYTES = 1.5 * 1024 * 1024; // 1.5MB safety cap for DB fallback
 
-  let uploadedFile = await sendFiles(file.buffer, file.originalname);
+const uploadFileService = async (file) => {
+  if (!file || !file.buffer) {
+    throw new ApiError(400, "File is required");
+  }
 
-  return uploadedFile;
+  // Use ImageKit CDN when credentials are configured
+  if (sendFiles.isImageKitConfigured()) {
+    return await sendFiles(file.buffer, file.originalname);
+  }
+
+  // Persistent fallback (survives ephemeral hosts like Render free tier)
+  if (file.buffer.length > MAX_INLINE_AVATAR_BYTES) {
+    throw new ApiError(
+      400,
+      "Image is too large. Please upload an image under 1.5MB.",
+    );
+  }
+
+  const mimeType = file.mimetype || "image/jpeg";
+  const base64 = file.buffer.toString("base64");
+
+  return {
+    url: `data:${mimeType};base64,${base64}`,
+    storage: "inline",
+  };
 };
 
 module.exports = uploadFileService;
