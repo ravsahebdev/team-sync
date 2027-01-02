@@ -67,9 +67,22 @@ const ChatWindow = ({
 }) => {
   const [draft, setDraft] = useState("");
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
+  const [isWideScreen, setIsWideScreen] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 640px)").matches
+      : true,
+  );
   const bottomRef = useRef(null);
   const textareaRef = useRef(null);
   const emojiPickerRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const mediaQuery = window.matchMedia("(min-width: 640px)");
+    const handleChange = (event) => setIsWideScreen(event.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -440,7 +453,11 @@ const ChatWindow = ({
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder="Type your message... (Shift+Enter for new line)"
+            placeholder={
+              isWideScreen
+                ? "Type your message... (Shift+Enter for new line)"
+                : "Type your message..."
+            }
             style={{ fieldSizing: "content" }}
             className="h-auto min-h-8 max-h-32 w-full min-w-0 flex-1 resize-none overflow-y-auto break-words bg-transparent py-1 text-sm leading-6 text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none"
           />
