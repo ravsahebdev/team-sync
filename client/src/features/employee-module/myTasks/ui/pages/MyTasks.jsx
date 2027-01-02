@@ -131,7 +131,7 @@ const MyTasks = () => {
   }
 
   return (
-    <main className="w-full space-y-4 sm:space-y-5.5 pb-8">
+    <main className="w-full space-y-4 sm:space-y-5.5 pb-20">
       <PageHeader
         heading="My Tasks"
         subtitle="Track your assigned deliverables and keep your task status up to date."
