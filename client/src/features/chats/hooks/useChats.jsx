@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
 import { toast } from "react-toastify";
 
+import { getAccessToken } from "../../../config/authTokens";
+
 import {
   createDirectConversationApi,
   createGroupConversationApi,
@@ -70,12 +72,13 @@ const useChats = () => {
     staleTime: 10 * 1000,
   });
 
-  // Connect Socket.io with httpOnly cookie auth
+  // Connect Socket.io with cookie + Bearer token fallback (mobile browsers)
   useEffect(() => {
     if (!currentUserId) return undefined;
 
     const socket = io(getSocketBaseUrl(), {
       withCredentials: true,
+      auth: (cb) => cb({ token: getAccessToken() }),
       transports: ["websocket", "polling"],
     });
 

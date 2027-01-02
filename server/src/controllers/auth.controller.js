@@ -29,6 +29,20 @@ const refreshCookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
+const extractRefreshToken = (req) => {
+  const headerToken = req.headers["x-refresh-token"];
+  if (typeof headerToken === "string" && headerToken.trim()) {
+    return headerToken.trim();
+  }
+  if (req.cookies?.refreshToken) {
+    return req.cookies.refreshToken;
+  }
+  if (typeof req.body?.refreshToken === "string" && req.body.refreshToken.trim()) {
+    return req.body.refreshToken.trim();
+  }
+  return "";
+};
+
 const loginController = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -40,7 +54,10 @@ const loginController = asyncHandler(async (req, res) => {
   res.cookie("accessToken", accessToken, accessCookieOptions);
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
-  res.status(200).json(new ApiResponse(200, "Employee loggedIn", employee));
+  const response = new ApiResponse(200, "Employee loggedIn", employee);
+  response.tokens = { accessToken, refreshToken };
+
+  res.status(200).json(response);
 });
 
 const demoLoginController = asyncHandler(async (req, res) => {
@@ -51,21 +68,29 @@ const demoLoginController = asyncHandler(async (req, res) => {
   res.cookie("accessToken", accessToken, accessCookieOptions);
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
-  res.status(200).json(new ApiResponse(200, "Demo session started", employee));
+  const response = new ApiResponse(200, "Demo session started", employee);
+  response.tokens = { accessToken, refreshToken };
+
+  res.status(200).json(response);
 });
 
 const getAccessTokenController = asyncHandler(async (req, res) => {
-  const refreshToken = req.cookies.refreshToken;
+  const refreshToken = extractRefreshToken(req);
 
   const { newAccessToken } = await accessTokenService(refreshToken);
 
   res.cookie("accessToken", newAccessToken, accessCookieOptions);
 
-  res.status(200).json(new ApiResponse(200, "accessToken generated"));
+  const response = new ApiResponse(200, "accessToken generated", {
+    accessToken: newAccessToken,
+  });
+  response.tokens = { accessToken: newAccessToken };
+
+  res.status(200).json(response);
 });
 
 const logoutController = asyncHandler(async (req, res) => {
-  await logoutService(req.cookies.refreshToken);
+  await logoutService(extractRefreshToken(req));
 
   res.clearCookie("accessToken", baseCookieOptions);
   res.clearCookie("refreshToken", baseCookieOptions);
@@ -85,9 +110,10 @@ const changePasswordController = asyncHandler(async (req, res) => {
   res.cookie("accessToken", accessToken, accessCookieOptions);
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
-  res
-    .status(200)
-    .json(new ApiResponse(200, "Password updated successfully"));
+  const response = new ApiResponse(200, "Password updated successfully");
+  response.tokens = { accessToken, refreshToken };
+
+  res.status(200).json(response);
 });
 
 const getPreferencesController = asyncHandler(async (req, res) => {

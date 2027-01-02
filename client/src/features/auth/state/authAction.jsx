@@ -1,11 +1,13 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../../config/axiosInstance";
+import { setAuthTokens } from "../../../config/authTokens";
 
 export let loginEmployee = createAsyncThunk(
   "auth/login",
   async (credentials, thunkApi) => {
     try {
       let res = await axiosInstance.post("/auth/login", credentials);
+      setAuthTokens(res.data?.tokens);
       return res.data.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -22,6 +24,7 @@ export let demoLoginEmployee = createAsyncThunk(
   async (role, thunkApi) => {
     try {
       let res = await axiosInstance.post("/auth/demo-login", { role });
+      setAuthTokens(res.data?.tokens);
       return res.data.data;
     } catch (error) {
       return thunkApi.rejectWithValue(

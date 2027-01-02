@@ -1,8 +1,23 @@
 import axios from "axios";
+import {
+  clearAuthTokens,
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+} from "./authTokens";
 
 export const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:4000/api",
   withCredentials: true,
+});
+
+axiosInstance.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token && !config.headers?.Authorization) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 let isRefreshing = false;
@@ -46,19 +61,39 @@ axiosInstance.interceptors.response.use(
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
-      }).then(() => axiosInstance(originalReq));
+      }).then(() => {
+        const freshToken = getAccessToken();
+        if (freshToken) {
+          originalReq.headers = originalReq.headers || {};
+          originalReq.headers.Authorization = `Bearer ${freshToken}`;
+        }
+        return axiosInstance(originalReq);
+      });
     }
 
     originalReq._retry = true;
     isRefreshing = true;
 
     try {
-      await axiosInstance.get("/auth/get-accessToken");
+      const refreshToken = getRefreshToken();
+      const refreshRes = await axiosInstance.get("/auth/get-accessToken", {
+        headers: refreshToken ? { "X-Refresh-Token": refreshToken } : undefined,
+      });
+
+      const newAccessToken =
+        refreshRes.data?.tokens?.accessToken ||
+        refreshRes.data?.data?.accessToken;
+      if (newAccessToken) {
+        setAccessToken(newAccessToken);
+        originalReq.headers = originalReq.headers || {};
+        originalReq.headers.Authorization = `Bearer ${newAccessToken}`;
+      }
 
       processQueue(null);
 
       return axiosInstance(originalReq);
     } catch (refreshError) {
+      clearAuthTokens();
       processQueue(refreshError);
 
       if (!isRedirecting && window.location.pathname !== "/") {

@@ -1,10 +1,12 @@
 import { axiosInstance } from "../../../config/axiosInstance";
+import { setAuthTokens } from "../../../config/authTokens";
 
 export const changePasswordApi = async ({ currentPassword, newPassword }) => {
   const response = await axiosInstance.patch("/auth/change-password", {
     currentPassword,
     newPassword,
   });
+  setAuthTokens(response.data?.tokens);
   return response.data;
 };
 

@@ -1,18 +1,41 @@
 const jwt = require("jsonwebtoken");
 const Employee = require("../models/employee.model");
 
+const extractBearerToken = (authHeader = "") => {
+  if (typeof authHeader !== "string") return "";
+  if (!authHeader.startsWith("Bearer ")) return "";
+  return authHeader.slice(7).trim();
+};
+
 const authMiddleware = async (req, res, next) => {
   try {
-    const accessToken = req.cookies.accessToken;
+    const bearerToken = extractBearerToken(req.headers.authorization);
+    const cookieToken = req.cookies?.accessToken || "";
+    const candidates = [bearerToken, cookieToken].filter(Boolean);
 
-    if (!accessToken) {
+    if (candidates.length === 0) {
       return res.status(401).json({
         success: false,
         message: "Access token not found",
       });
     }
 
-    const decoded = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET);
+    let decoded = null;
+    for (const token of candidates) {
+      try {
+        decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        break;
+      } catch {
+        // Try next token source
+      }
+    }
+
+    if (!decoded) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid access token",
+      });
+    }
 
     const employee = await Employee.findById(decoded.empId).select(
       "-password -refreshToken",

@@ -78,12 +78,30 @@ const initSocketServer = (httpServer) => {
   ioInstance.use(async (socket, next) => {
     try {
       const cookies = parseCookieHeader(socket.handshake.headers?.cookie);
-      const token = cookies.accessToken;
-      if (!token) {
+      const authToken =
+        typeof socket.handshake.auth?.token === "string"
+          ? socket.handshake.auth.token.trim()
+          : "";
+      const candidates = [authToken, cookies.accessToken].filter(Boolean);
+
+      if (candidates.length === 0) {
         return next(new Error("Unauthorized"));
       }
 
-      const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+      let decoded = null;
+      for (const token of candidates) {
+        try {
+          decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+          break;
+        } catch {
+          // Try next token source
+        }
+      }
+
+      if (!decoded) {
+        return next(new Error("Unauthorized"));
+      }
+
       const employee = await Employee.findById(decoded.empId).select(
         "_id name email role status",
       );
