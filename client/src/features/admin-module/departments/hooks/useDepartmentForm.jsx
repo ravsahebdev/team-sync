@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 
 import useAllEmployees from "../../employees/hooks/useAllEmployees";
@@ -13,6 +13,7 @@ import { normalizeDepartmentError } from "../utils/departmentError";
 
 const useDepartmentForm = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const departmentToEdit = location.state?.department ?? null;
   const editDepartmentId = departmentToEdit?._id ?? null;
   const isEditMode = Boolean(editDepartmentId);
@@ -203,6 +204,9 @@ const useDepartmentForm = () => {
             if (activeDepartmentIdRef.current !== targetDepartmentId) return;
             setShowErrorModal(false);
             setMutationError(null);
+            setFormData(mapDepartmentToFormData(null));
+            setSearch("");
+            navigate("/home/department", { replace: true, state: null });
           },
           onError: (error) => {
             if (activeDepartmentIdRef.current !== targetDepartmentId) return;
@@ -246,6 +250,7 @@ const useDepartmentForm = () => {
     editDepartmentId,
     updateDepartment,
     createDepartment,
+    navigate,
   ]);
 
   // Submit department

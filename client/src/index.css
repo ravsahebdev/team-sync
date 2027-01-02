@@ -330,7 +330,7 @@ html {
    DISPLAY & READABILITY PREFS
 ========================= */
 
-[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *:not(.Toastify__progress-bar):not(.Toastify__progress-bar--animated),
 [data-reduce-motion="true"] *::before,
 [data-reduce-motion="true"] *::after {
    animation-duration: 0.01ms !important;
