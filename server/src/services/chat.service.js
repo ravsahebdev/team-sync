@@ -216,10 +216,10 @@ const assertConversationMember = async (conversationId, userId) => {
   return conversation;
 };
 
-const getMessagesService = async (conversationId, userId) => {
-  await assertConversationMember(conversationId, userId);
+const markConversationReadService = async (conversationId, userId) => {
+  const conversation = await assertConversationMember(conversationId, userId);
 
-  await Message.updateMany(
+  const result = await Message.updateMany(
     {
       conversation: conversationId,
       readBy: { $nin: [userId] },
@@ -229,12 +229,26 @@ const getMessagesService = async (conversationId, userId) => {
     },
   );
 
+  return {
+    conversationId: String(conversation._id),
+    readerId: String(userId),
+    participantIds: conversation.participants.map((id) => String(id)),
+    modifiedCount: result.modifiedCount || 0,
+  };
+};
+
+const getMessagesService = async (conversationId, userId) => {
+  const readReceipt = await markConversationReadService(conversationId, userId);
+
   const messages = await Message.find({ conversation: conversationId })
     .populate("sender", "name email role avatar")
     .sort({ createdAt: 1 })
     .limit(200);
 
-  return messages;
+  return {
+    messages,
+    readReceipt,
+  };
 };
 
 const sendMessageService = async (conversationId, userId, rawText) => {
@@ -280,6 +294,7 @@ module.exports = {
   createDirectConversationService,
   createGroupConversationService,
   getMessagesService,
+  markConversationReadService,
   sendMessageService,
   assertConversationMember,
 };

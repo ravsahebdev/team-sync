@@ -4,11 +4,13 @@ const {
   createDirectConversationService,
   createGroupConversationService,
   getMessagesService,
+  markConversationReadService,
   sendMessageService,
 } = require("../services/chat.service");
 const {
   emitNewMessage,
   emitConversationCreated,
+  emitMessagesRead,
 } = require("../socket/socketServer");
 const ApiResponse = require("../utils/ApiResponse");
 const asyncHandler = require("../utils/asyncHandler");
@@ -68,14 +70,33 @@ const createGroupConversationController = asyncHandler(async (req, res) => {
 });
 
 const getMessagesController = asyncHandler(async (req, res) => {
-  const messages = await getMessagesService(
+  const { messages, readReceipt } = await getMessagesService(
     req.params.conversationId,
     req.employee._id,
   );
 
+  if (readReceipt?.modifiedCount > 0) {
+    emitMessagesRead(readReceipt);
+  }
+
   res
     .status(200)
     .json(new ApiResponse(200, "Messages fetched successfully", messages));
+});
+
+const markConversationReadController = asyncHandler(async (req, res) => {
+  const readReceipt = await markConversationReadService(
+    req.params.conversationId,
+    req.employee._id,
+  );
+
+  if (readReceipt.modifiedCount > 0) {
+    emitMessagesRead(readReceipt);
+  }
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, "Conversation marked as read", readReceipt));
 });
 
 const sendMessageController = asyncHandler(async (req, res) => {
@@ -98,5 +119,6 @@ module.exports = {
   createDirectConversationController,
   createGroupConversationController,
   getMessagesController,
+  markConversationReadController,
   sendMessageController,
 };

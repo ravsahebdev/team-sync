@@ -96,7 +96,7 @@ const Chats = () => {
 
         {/* Active Conversation Window */}
         <div
-          className={`flex flex-1 flex-col ${
+          className={`min-w-0 flex flex-1 flex-col ${
             selectedConversation ? "flex" : "hidden lg:flex"
           }`}
         >

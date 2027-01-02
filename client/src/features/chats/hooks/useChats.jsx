@@ -12,6 +12,7 @@ import {
   getChatUsersApi,
   getConversationsApi,
   getMessagesApi,
+  markConversationReadApi,
   sendMessageApi,
 } from "../api/chatApi";
 
@@ -88,6 +89,9 @@ const useChats = () => {
       setSocketConnected(true);
       if (activeConvRef.current) {
         socket.emit("conversation:join", activeConvRef.current);
+        if (document.visibilityState === "visible") {
+          socket.emit("conversation:read", activeConvRef.current);
+        }
       }
     });
 
@@ -102,10 +106,53 @@ const useChats = () => {
     socket.on("message:new", ({ conversationId, message }) => {
       if (!conversationId || !message) return;
 
+      const senderId = String(message.sender?._id || message.sender);
+      const isIncomingInActiveChat =
+        conversationId === activeConvRef.current &&
+        senderId !== String(currentUserId) &&
+        document.visibilityState === "visible";
+
+      const enrichedMessage = isIncomingInActiveChat
+        ? {
+            ...message,
+            readBy: Array.from(
+              new Set([
+                ...(message.readBy || []).map((id) => String(id?._id || id)),
+                String(currentUserId),
+              ]),
+            ),
+          }
+        : message;
+
       queryClient.setQueryData(["chat-messages", conversationId], (prev) => {
         if (!Array.isArray(prev)) return prev;
-        if (prev.some((m) => m._id === message._id)) return prev;
-        return [...prev, message];
+        if (prev.some((m) => m._id === enrichedMessage._id)) return prev;
+        return [...prev, enrichedMessage];
+      });
+
+      if (isIncomingInActiveChat) {
+        socket.emit("conversation:read", conversationId);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
+    });
+
+    socket.on("messages:read", ({ conversationId, readerId }) => {
+      if (!conversationId || !readerId) return;
+      const normalizedReader = String(readerId);
+
+      queryClient.setQueryData(["chat-messages", conversationId], (prev) => {
+        if (!Array.isArray(prev)) return prev;
+        return prev.map((msg) => {
+          const existing = (msg.readBy || []).map((id) =>
+            String(id?._id || id),
+          );
+          if (existing.includes(normalizedReader)) return msg;
+          return {
+            ...msg,
+            readBy: [...existing, normalizedReader],
+          };
+        });
       });
 
       queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
@@ -137,18 +184,38 @@ const useChats = () => {
     };
   }, [currentUserId, queryClient]);
 
-  // Join/leave active conversation room
+  // Join/leave active conversation room & mark messages as read
   useEffect(() => {
     const socket = socketRef.current;
     setTypingInfo(null);
 
-    if (!socket || !selectedConversationId) return undefined;
+    if (!selectedConversationId) return undefined;
 
-    socket.emit("conversation:join", selectedConversationId);
+    if (socket) {
+      socket.emit("conversation:join", selectedConversationId);
+      socket.emit("conversation:read", selectedConversationId);
+    } else {
+      markConversationReadApi(selectedConversationId).catch(() => {});
+    }
     queryClient.invalidateQueries({ queryKey: ["chat-conversations"] });
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && activeConvRef.current) {
+        if (socketRef.current?.connected) {
+          socketRef.current.emit("conversation:read", activeConvRef.current);
+        } else {
+          markConversationReadApi(activeConvRef.current).catch(() => {});
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
-      socket.emit("conversation:leave", selectedConversationId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (socket) {
+        socket.emit("conversation:leave", selectedConversationId);
+      }
     };
   }, [selectedConversationId, queryClient]);
 

@@ -6,6 +6,7 @@ const {
   createDirectConversationController,
   createGroupConversationController,
   getMessagesController,
+  markConversationReadController,
   sendMessageController,
 } = require("../controllers/chat.controller");
 
@@ -32,6 +33,11 @@ router.post(
   "/conversations/:conversationId/messages",
   authMiddleware,
   sendMessageController,
+);
+router.post(
+  "/conversations/:conversationId/read",
+  authMiddleware,
+  markConversationReadController,
 );
 
 module.exports = router;

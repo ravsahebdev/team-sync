@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Check,
+  CheckCheck,
   Loader2,
   MessagesSquare,
   Plus,
@@ -31,14 +33,26 @@ const ChatWindow = ({
 }) => {
   const [draft, setDraft] = useState("");
   const bottomRef = useRef(null);
+  const textareaRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, typingInfo?.name]);
 
+  // Keep textarea height synced cleanly on browsers without field-sizing support
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    if (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content")) {
+      return;
+    }
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [draft]);
+
   if (!conversation) {
     return (
-      <section className="flex min-h-105 flex-1 flex-col items-center justify-center px-5 py-12 text-center">
+      <section className="flex min-h-105 min-w-0 flex-1 flex-col items-center justify-center px-5 py-12 text-center">
         <div className="mb-4 flex size-16 items-center justify-center rounded-2xl border border-(--tertiary)/20 bg-(--tertiary)/10 text-(--tertiary)">
           <MessagesSquare size={28} aria-hidden="true" />
         </div>
@@ -77,10 +91,13 @@ const ChatWindow = ({
     if (!draft.trim() || isSending) return;
     onSendMessage(draft);
     setDraft("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "";
+    }
   };
 
   return (
-    <section className="flex min-h-115 max-h-145 flex-1 flex-col">
+    <section className="flex min-h-115 max-h-145 min-w-0 flex-1 flex-col">
       {/* Chat Header */}
       <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-4 py-3.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
@@ -120,7 +137,7 @@ const ChatWindow = ({
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5">
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((row) => (
@@ -135,11 +152,20 @@ const ChatWindow = ({
           messages.map((msg) => {
             const senderId = String(msg.sender?._id || msg.sender);
             const isMine = senderId === String(currentUserId);
+            const otherReaderCount = (msg.readBy || [])
+              .map((id) => String(id?._id || id))
+              .filter((id) => id !== String(currentUserId)).length;
+            const isSeen = otherReaderCount > 0;
+            const receiptTitle = isSeen
+              ? isGroup
+                ? `Seen by ${otherReaderCount}`
+                : "Seen"
+              : "Sent";
 
             return (
               <div
                 key={msg._id}
-                className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
+                className={`flex min-w-0 flex-col ${isMine ? "items-end" : "items-start"}`}
               >
                 {!isMine && isGroup && msg.sender?.name && (
                   <span className="mb-1 px-1 text-[11px] font-medium text-(--text-muted)">
@@ -148,20 +174,45 @@ const ChatWindow = ({
                 )}
 
                 <div
-                  className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[70%] ${
+                  className={`min-w-0 max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[70%] ${
                     isMine
                       ? "rounded-br-sm bg-(--primary-button-bg) text-(--primary-button-text)"
                       : "rounded-bl-sm border border-(--border-color) bg-(--bg-main) text-(--text-primary)"
                   }`}
                 >
-                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
-                  <span
-                    className={`mt-1 block text-right text-[10px] tabular-nums ${
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                    {msg.text}
+                  </p>
+                  <div
+                    className={`mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums ${
                       isMine ? "text-white/75" : "text-(--text-muted)"
                     }`}
                   >
-                    {formatMsgTime(msg.createdAt)}
-                  </span>
+                    <span>{formatMsgTime(msg.createdAt)}</span>
+                    {isMine && (
+                      <span
+                        title={receiptTitle}
+                        aria-label={receiptTitle}
+                        className="inline-flex items-center"
+                      >
+                        {isSeen ? (
+                          <CheckCheck
+                            size={15}
+                            strokeWidth={2.4}
+                            aria-hidden="true"
+                            className="text-sky-300"
+                          />
+                        ) : (
+                          <Check
+                            size={14}
+                            strokeWidth={2.2}
+                            aria-hidden="true"
+                            className="text-white/70"
+                          />
+                        )}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -180,11 +231,15 @@ const ChatWindow = ({
       {/* Composer */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2.5 border-t border-(--border-color) p-3.5 sm:px-5"
+        className="flex items-end gap-2.5 border-t border-(--border-color) p-3.5 sm:px-5"
       >
-        <input
-          type="text"
-          aria-label="Type a message"
+        <label htmlFor="chat-message-input" className="sr-only">
+          Type a message
+        </label>
+        <textarea
+          ref={textareaRef}
+          id="chat-message-input"
+          rows={1}
           value={draft}
           maxLength={2000}
           onChange={(e) => {
@@ -192,20 +247,24 @@ const ChatWindow = ({
             onTyping();
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              handleSubmit(e);
+              if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) {
+                return;
+              }
+              e.currentTarget.form?.requestSubmit();
             }
           }}
-          placeholder="Type your message..."
-          className="min-h-11 flex-1 rounded-xl border border-(--border-color) bg-(--bg-main) px-4 text-sm text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none focus:border-(--tertiary)"
+          placeholder="Type your message... (Shift+Enter for new line)"
+          style={{ fieldSizing: "content" }}
+          className="h-auto min-h-11 max-h-32 w-full min-w-0 flex-1 resize-none overflow-y-auto break-words rounded-xl border border-(--border-color) bg-(--bg-main) px-4 py-2.5 text-sm leading-6 text-(--text-primary) placeholder:text-(--text-muted)/70 outline-none focus:border-(--tertiary)"
         />
 
         <button
           type="submit"
           disabled={!draft.trim() || isSending}
           aria-label="Send message"
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-(--primary-button-bg) px-4 text-sm font-semibold text-(--primary-button-text) transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-(--primary-button-bg) px-4 text-sm font-semibold text-(--primary-button-text) transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSending ? (
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />

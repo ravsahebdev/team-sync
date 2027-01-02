@@ -1,7 +1,10 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const Employee = require("../models/employee.model");
-const { assertConversationMember } = require("../services/chat.service");
+const {
+  assertConversationMember,
+  markConversationReadService,
+} = require("../services/chat.service");
 
 let ioInstance = null;
 const onlineUsers = new Map();
@@ -142,6 +145,21 @@ const initSocketServer = (httpServer) => {
       }
     });
 
+    socket.on("conversation:read", async (conversationId) => {
+      if (!conversationId) return;
+      try {
+        const receipt = await markConversationReadService(
+          conversationId,
+          userId,
+        );
+        if (receipt.modifiedCount > 0) {
+          emitMessagesRead(receipt);
+        }
+      } catch {
+        // Ignore unauthorized or invalid read receipt attempts
+      }
+    });
+
     socket.on("typing:start", ({ conversationId } = {}) => {
       if (!conversationId) return;
       socket.to(`conv:${conversationId}`).emit("typing:start", {
@@ -195,9 +213,21 @@ const emitConversationCreated = ({ participantIds = [], conversation }) => {
   });
 };
 
+const emitMessagesRead = ({ conversationId, readerId, participantIds = [] }) => {
+  if (!ioInstance) return;
+
+  participantIds.forEach((participantId) => {
+    ioInstance.to(`user:${participantId}`).emit("messages:read", {
+      conversationId,
+      readerId,
+    });
+  });
+};
+
 module.exports = {
   initSocketServer,
   emitNewMessage,
   emitConversationCreated,
+  emitMessagesRead,
   isAllowedOrigin,
 };

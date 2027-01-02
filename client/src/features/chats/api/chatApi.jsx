@@ -41,3 +41,10 @@ export const sendMessageApi = async ({ conversationId, text }) => {
   );
   return response.data.data;
 };
+
+export const markConversationReadApi = async (conversationId) => {
+  const response = await axiosInstance.post(
+    `/chats/conversations/${conversationId}/read`,
+  );
+  return response.data.data;
+};
