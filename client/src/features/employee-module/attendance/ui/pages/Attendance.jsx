@@ -13,6 +13,7 @@ import PageHeader from "../../../../../shared/ui/components/PageHeader";
 import StatsGrid from "../../../../../shared/ui/components/cards/StatsGrid";
 import StatsCard from "../../../../../shared/ui/components/cards/StatsCard";
 import useAttendance from "../../hooks/useAttendance";
+import AttendanceSkeleton from "../components/AttendanceSkeleton";
 
 const STATUS_BADGE = {
   present: "bg-(--status-active-bg) text-(--status-active-text)",
@@ -116,6 +117,10 @@ const Attendance = () => {
       bg: "bg-purple-500/10",
     },
   ];
+
+  if (isLoading || (isAdmin && isTeamLoading)) {
+    return <AttendanceSkeleton isAdmin={isAdmin} />;
+  }
 
   return (
     <main className="w-full space-y-4 sm:space-y-5.5 pb-8">
