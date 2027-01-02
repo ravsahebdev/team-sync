@@ -80,11 +80,13 @@ const Chats = () => {
       </div>
 
       {/* Chat Workspace */}
-      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:h-[calc(100vh-12.5rem)] lg:min-h-130 lg:max-h-185 lg:flex-row">
+      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) min-[900px]:h-[calc(100vh-12.5rem)] min-[900px]:min-h-130 min-[900px]:max-h-185 min-[900px]:flex-row">
         {/* Conversation List Sidebar */}
         <aside
-          className={`min-h-115 lg:min-h-0 border-b border-(--border-color) p-3.5 sm:p-4 lg:w-88 lg:shrink-0 lg:border-b-0 lg:border-r ${
-            selectedConversation ? "hidden lg:flex lg:flex-col" : "flex flex-col"
+          className={`min-h-115 min-[900px]:min-h-0 border-b border-(--border-color) p-3.5 sm:p-4 min-[900px]:w-84 xl:w-88 min-[900px]:shrink-0 min-[900px]:border-b-0 min-[900px]:border-r ${
+            selectedConversation
+              ? "hidden min-[900px]:flex min-[900px]:flex-col"
+              : "flex flex-col"
           }`}
         >
           <RecentConversations
@@ -106,7 +108,7 @@ const Chats = () => {
         {/* Active Conversation Window */}
         <div
           className={`min-w-0 min-h-0 flex-1 flex-col ${
-            selectedConversation ? "flex" : "hidden lg:flex"
+            selectedConversation ? "flex" : "hidden min-[900px]:flex"
           }`}
         >
           <ChatWindow

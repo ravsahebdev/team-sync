@@ -203,7 +203,7 @@ const ChatWindow = ({
   };
 
   return (
-    <section className="flex h-full min-h-120 lg:min-h-0 min-w-0 flex-1 flex-col">
+    <section className="flex h-full min-h-120 min-[900px]:min-h-0 min-w-0 flex-1 flex-col">
       {/* Chat Header */}
       <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
@@ -211,7 +211,7 @@ const ChatWindow = ({
             type="button"
             onClick={onBack}
             aria-label="Back to conversations"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-(--border-color) bg-(--bg-main) text-(--text-secondary) lg:hidden"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-(--border-color) bg-(--bg-main) text-(--text-secondary) min-[900px]:hidden"
           >
             <ArrowLeft size={16} aria-hidden="true" />
           </button>

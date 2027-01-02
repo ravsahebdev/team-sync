@@ -15,9 +15,9 @@ const ChatSkeleton = () => {
       <PageHeaderSkeleton showAction />
 
       {/* Split Chat Workspace Skeleton */}
-      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) lg:h-[calc(100vh-12.5rem)] lg:min-h-130 lg:max-h-185 lg:flex-row">
+      <div className="flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-(--border-color) bg-(--bg-surface) min-[900px]:h-[calc(100vh-12.5rem)] min-[900px]:min-h-130 min-[900px]:max-h-185 min-[900px]:flex-row">
         {/* Left Conversation Sidebar Skeleton */}
-        <aside className="border-b border-(--border-color) p-3.5 sm:p-4 lg:w-88 lg:shrink-0 lg:border-b-0 lg:border-r">
+        <aside className="border-b border-(--border-color) p-3.5 sm:p-4 min-[900px]:w-84 xl:w-88 min-[900px]:shrink-0 min-[900px]:border-b-0 min-[900px]:border-r">
           <Skeleton className="mb-3 h-10.5 w-full rounded-xl" />
 
           {/* Filter Pills + New Chat Circle Skeleton */}
@@ -48,7 +48,7 @@ const ChatSkeleton = () => {
         </aside>
 
         {/* Right Chat Window Skeleton */}
-        <section className="hidden min-h-115 flex-1 flex-col lg:flex">
+        <section className="hidden min-h-115 flex-1 flex-col min-[900px]:flex">
           {/* Header */}
           <div className="flex items-center justify-between gap-3 border-b border-(--border-color) px-5 py-3.5">
             <div className="flex items-center gap-3">

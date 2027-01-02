@@ -63,10 +63,19 @@ const useChats = () => {
     [convData?.conversations],
   );
 
-  // Auto-open the latest conversation on desktop once conversations load
-  const isDesktopViewport =
-    typeof window !== "undefined" &&
-    window.matchMedia("(min-width: 1024px)").matches;
+  const [isSplitViewport, setIsSplitViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 900px)").matches
+      : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const mediaQuery = window.matchMedia("(min-width: 900px)");
+    const handleChange = (event) => setIsSplitViewport(event.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   const activeConversationId = useMemo(() => {
     if (selectedConversationId) {
@@ -74,7 +83,7 @@ const useChats = () => {
     }
     if (
       !hasDismissedAutoSelect &&
-      isDesktopViewport &&
+      isSplitViewport &&
       conversations.length > 0
     ) {
       return conversations[0]._id;
@@ -83,7 +92,7 @@ const useChats = () => {
   }, [
     selectedConversationId,
     hasDismissedAutoSelect,
-    isDesktopViewport,
+    isSplitViewport,
     conversations,
   ]);
 
