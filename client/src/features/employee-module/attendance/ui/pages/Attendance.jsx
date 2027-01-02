@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 
 import PageHeader from "../../../../../shared/ui/components/PageHeader";
+import StatsGrid from "../../../../../shared/ui/components/cards/StatsGrid";
+import StatsCard from "../../../../../shared/ui/components/cards/StatsCard";
 import useAttendance from "../../hooks/useAttendance";
 
 const STATUS_BADGE = {
@@ -84,14 +86,34 @@ const Attendance = () => {
     year: "numeric",
   });
 
-  const summaryCards = [
-    { label: "Total Logged Days", value: summary.totalDays, icon: CalendarCheck },
-    { label: "On-Time Present", value: summary.presentDays, icon: UserCheck },
-    { label: "Late Check-Ins", value: summary.lateDays, icon: Clock },
+  const attendanceStats = [
     {
-      label: "Avg. Shift Hours",
+      title: "Logged Days",
+      value: summary.totalDays,
+      icon: CalendarCheck,
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
+    },
+    {
+      title: "On-Time",
+      value: summary.presentDays,
+      icon: UserCheck,
+      color: "text-green-500",
+      bg: "bg-green-500/10",
+    },
+    {
+      title: "Late Check-Ins",
+      value: summary.lateDays,
+      icon: Clock,
+      color: "text-orange-500",
+      bg: "bg-orange-500/10",
+    },
+    {
+      title: "Avg. Shift",
       value: formatDurationMinutes(summary.averageWorkMinutes),
       icon: Timer,
+      color: "text-purple-500",
+      bg: "bg-purple-500/10",
     },
   ];
 
@@ -188,29 +210,11 @@ const Attendance = () => {
       </section>
 
       {/* Monthly Summary Stats */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {summaryCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.label}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-(--border-color) bg-(--bg-surface) p-4 sm:p-5"
-            >
-              <div>
-                <p className="text-xs font-medium text-(--text-muted)">
-                  {card.label}
-                </p>
-                <p className="mt-1.5 text-2xl font-bold text-(--text-primary) tabular-nums">
-                  {card.value}
-                </p>
-              </div>
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--tertiary)/10 text-(--tertiary)">
-                <Icon size={20} aria-hidden="true" />
-              </div>
-            </div>
-          );
-        })}
-      </section>
+      <StatsGrid>
+        {attendanceStats.map((stat) => (
+          <StatsCard key={stat.title} {...stat} />
+        ))}
+      </StatsGrid>
 
       {/* My Attendance History */}
       <section className="overflow-hidden rounded-2xl border border-(--border-color) bg-(--bg-surface)">
