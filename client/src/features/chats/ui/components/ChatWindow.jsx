@@ -169,11 +169,11 @@ const ChatWindow = ({
 
             <div
               aria-hidden="true"
-              className="mt-4 flex items-center justify-center gap-2"
+              className="mt-4 flex h-8 items-center justify-center gap-2"
             >
-              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-500" />
-              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-indigo-500" />
-              <span className="chat-wave-dot h-4 w-1.5 rounded-full bg-gradient-to-b from-indigo-400 to-sky-400" />
+              <span className="chat-wave-dot h-3.5 w-1.5 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-500" />
+              <span className="chat-wave-dot h-3.5 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-indigo-500" />
+              <span className="chat-wave-dot h-3.5 w-1.5 rounded-full bg-gradient-to-b from-indigo-400 to-sky-400" />
             </div>
           </div>
         ) : messages.length === 0 ? (
